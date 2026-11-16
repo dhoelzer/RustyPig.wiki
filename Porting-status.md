@@ -2,8 +2,8 @@
 
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
 fe29cbe7403a`, 2026-11-05). Original size: **1141 `.cc` + 992 `.h` files, ~550k
-lines**. Current state of this repository: **209 tracked files, of which `src/` is
-~22,500 lines of Rust (38 test files on top); 52 commits; 349 tests green; clippy 0
+lines**. Current state of this repository: **215 tracked files, of which `src/` is
+~23,750 lines of Rust (39 test files on top); 53 commits; 352 tests green; clippy 0
 warnings.**
 
 Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
@@ -72,6 +72,7 @@ replay test diffs against byte-for-byte.
 | ✅ **utils/stats/response_buf.{h,cc} (row 17f)** — `std::streambuf` subclass chunking stats output under STD_BUF | the ORIGINAL upstream suite (`src/utils/stats/test/response_buf_test.cc`, 5 `[stats_response_buf]` cases / 12 assertions) IS the gate — zero stubs needed; 16-line transcript (md5 591a73538b…) replayed byte-for-byte plus all 5 TEST_CASEs translated Rust-side; 1023-slot capacity, `%s` NUL-truncation, NUL-chunk skip, failed-flush-keeps-put-area + dtor re-send pair pinned |
 | ✅ **utils/stats snapshot + text renderer + framework/counts (row 17g)** — Value variant, Counter/Table/Group/Section model, Builder, text layout | the ORIGINAL upstream suite (`[stats_output_text]`, 6 cases / 37 assertions) compiled verbatim is the gate — zero stubs (test ships its own witnesses, `#include`s the .cc); 44-line transcript (md5 523e29b3f0…) replayed byte-for-byte; byte-level first-column truncation, tab+percent geometry, pct-ignored-by-text-renderer, exact 'Summary Statistics' MemoryCap trigger, tables-before-counters + group-skip semantics pinned |
 | ✅ **utils/stats JSON renderer + json_stream (row 17h)** — render_json over the existing JsonStream port | gate = THREE upstream suites verbatim (11 `[stats_output_json]` + 6 embedded `[Json_Stream]` escape + `[json_stream]` basic: 73 assertions / 18 cases, zero stubs); 22-record transcript (md5 66a093ff05…) replayed byte-for-byte incl. `<LN>` lengths pinning the level-0 endl; percent-key, silent-empty-put, tables-array-shape, byte-escape (`\u007f`, `\u0080`) pinned |
+| ✅ **utils/util_jsnorm.{h,cc} (row 17i)** — JS obfuscation normalizer (JSNorm FSM → nested SFCC/Unescape decoders → PNorm) | zero-seam pure-FSM TU compiled twice in-harness (probe + `-DUNIT_TEST` gate running the TU's OWN `[util_jsnorm]` suite); 21-line HEX transcript (md5 c239efde57…) replayed byte-for-byte; char-signedness asymmetry between the `%ff`-via-SFCC and `%ff`-via-unescape paths, levels/mixed-encoding alerts, quote-anchored `+` collapse, null-js contract, `unicode_map` gated at `iNorm>0xff` all pinned |
 
 ## Not yet ported
 

@@ -304,3 +304,32 @@ entries. Reviewers should treat this list as the audit surface:
   escaping follows C-locale `isprint` over raw bytes — `\u007f` and
   `\u0080` are escaped, `~` is not.
 
+
+## utils/util_jsnorm (row 17i)
+
+- C threads ONE shared byte buffer through the nested decodes by
+  pointer aliasing (SFCC output = Unescape src = Unescape dst;
+  Unescape output = PNorm src/dst). Rust passes a per-stage snapshot
+  read view plus the same write buffer — safe because each scan step
+  writes at most one byte where it already consumed one, so the write
+  cursor never overtakes the stage's read cursor.
+- All C pointer arithmetic (`overwrite`, `cur_ptr`, `outBounds`)
+  becomes plain index arithmetic over `size`/`len` ceilings;
+  `iis_unicode_map` becomes `Option<&[u8]>`. C's `unicode_map[iNorm]`
+  for `iNorm` up to 0xffff would walk off any real table (UB); the
+  port substitutes the NON-ASCII fallback for out-of-table indexes
+  (unreachable with the pinned 256-byte map).
+- `ConvertToChar`'s `buf[buflen] = ANY` can write one slot past the
+  C `uint8_t buf[8]` (stack OOB, value never read); the Rust buffer
+  carries the extra slot so the store is literal, not UB. `strtoul`
+  runs as a hand-rolled same-radix accumulation over the FSM-
+  class-checked digits.
+- Transcribed quirks, not fixed: `hex_lookup[c] = -1` on a non-hex
+  byte poisons every `iNorm` bit (and class-marker rows literally
+  match control bytes 0x01–0x04 via `event == uc`); the `iNorm == -1`
+  check after a `u8` map read is dead upstream and kept; the
+  Unescape `RET_INV` step-back is commented out in C and stays
+  commented; `PNORM_ACT_WITHIN_QUOTES` falls through to `default`;
+  `UNESC_ACT_SPACE` early-returns before the trailing `prev_event`
+  store; the 65535-byte scratch vector is allocated on every
+  `JSNorm_exec` call whatever the action, exactly as C does.
