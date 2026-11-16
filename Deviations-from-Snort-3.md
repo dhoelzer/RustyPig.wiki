@@ -154,3 +154,45 @@ entries. Reviewers should treat this list as the audit surface:
 - Harness-only scaffolding (never reached by locked vectors): witness
   `daq_common.h` PODs, a `flowz/flow_fwd.h` witness for the members
   `packet.h`'s inlines touch, and a `layer::get_inner_ip6_frag` link witness.
+
+
+## framework/codec (row 17d)
+
+- Protocol enums are NOT enums. C aliases `IpProtocol::IP == HOPOPTS ==
+  ETHERTYPE_NOT_SET == 0` and `PROTO_NOT_SET == RESERVED == PORT_SCAN ==
+  255`, and `IPV6ExtensionOrder` depends on the `(ProtocolId)ip_proto`
+  cast landing on those duplicates. Rust enums forbid duplicate
+  discriminants, so the ported subset is `pub type` + consts modules that
+  keep the aliases and the cast exactly. Full protocol tables arrive with
+  the codecs layer.
+- The `Codec` base class keeps only the free machinery from codec.cc
+  (`codec_event` and the two IPv6 check helpers as free functions; `Buffer`,
+  `EncState`, `CodecData`, tables). The virtual `decode/encode/update/
+  format` vtable and `CodecApi` plugin-struct belong to plugin loading,
+  which is a later row — the harness reaches the protected checks through a
+  ProbeCodec subclass with `using` declarations, so the probe exercises the
+  real member bodies.
+- `CodecData`/`EncState` drop the never-dereferenced `conf`/`IpApi` refs in
+  the pinned vectors; `RawData` drops `daq_msg` (DAQ is a later row);
+  `Layer` inside `CompoundLayer` waits for the packet layers.
+- Quirks pinned by the locked transcript rather than "fixed":
+  1. hop-by-hop `switch` default FALLS THROUGH into the TLV length check —
+     an unknown option type latches `CODEC_IP6_BAD_OPT` + one 279 event and
+     still runs the TLV walk (H3 vs H2 separate 279-only vs 295-only).
+  2. `raw.len < total_octets` queues `DECODE_IPV6_TRUNCATED_EXT` and does
+     NOT return — the walk continues and can still emit 295 and return
+     true via the skip rule (H6).
+  3. `CODEC_LAYERS_EXCEEDED` is `0x400` upstream, i.e. it duplicates the
+     `CODEC_IP6_EXT_OOO` bit — kept as written.
+  4. `Buffer` base starts one byte past the array (inside-out encoder);
+     `allocate()` leaves the public `off` alone, `clear()` zeroes it.
+- `CheckIPv6ExtensionOrder`'s second-"Destination Options" exception needs
+  BOTH a seen routing header AND the NEXT protocol's order == MAX: with
+  `next_prot_id=DSTOPTS` (order 2) the repeats fire
+  `DECODE_IPV6_UNORDERED_EXTENSIONS` (once, gated by `CODEC_IP6_EXT_OOO`);
+  with `next_prot_id=IPV6` they are silent. Pinning both sides in vectors
+  keeps any future reordering honest.
+- Harness witness seams: real `codec.cc` compiled twice (probe + the
+  upstream `UNIT_TEST` Catch gate) but `queue_event`, `snort_catch`
+  installer, `snort_strdup`/messages, and `layer::get_inner_ip6_frag` are
+  minimal witnesses — none of the hidden paths is exercised by the vectors.
