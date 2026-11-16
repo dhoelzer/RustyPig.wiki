@@ -284,3 +284,23 @@ entries. Reviewers should treat this list as the audit surface:
   with "Summary Statistics" EXACTLY; `render_text` brackets with
   `set_log_conn(conn)` then `set_log_conn(nullptr)`.
 
+## utils/stats JSON renderer + json_stream touch (row 17h)
+
+- `render_json` is a literal transcription on top of the already-
+  ported `JsonStream`; the only port-side API touch is
+  `put_string_bytes(&[u8])`, because C `std::string` is a BYTE
+  container and pinned probe inputs (0x01–0x03, 0x80) are not valid
+  UTF-8 — a `&str`-only API could not feed them faithfully.
+- Deviations kept honest: C's unreachable trailing `else json.put
+  (key)` variant arm vanishes into Rust's exhaustive match; the gate
+  links the `-DUNIT_TEST` CU of `json_stream.cc` in PLACE of the plain
+  object (same TU — linking both duplicates symbols).
+- Pinned, not fixed: JSON emits the `percent` key the text renderer
+  ignores; empty string VALUES render `""` (put_string) while empty
+  COLUMNS are fully silent including the separator (early-returning
+  overload); null `char*` emits `null`, empty `char*` emits nothing;
+  the `tables` array opens even when every table inside is row-less
+  and filtered; `close()` endls only at level 0 with no open arrays;
+  escaping follows C-locale `isprint` over raw bytes — `\u007f` and
+  `\u0080` are escaped, `~` is not.
+
