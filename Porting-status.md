@@ -2,8 +2,8 @@
 
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
 fe29cbe7403a`, 2026-11-05). Original size: **1141 `.cc` + 992 `.h` files, ~550k
-lines**. Current state of this repository: **184 tracked files, of which `src/` is
-~21,500 lines of Rust (34 test files on top); 48 commits; 321 tests green; clippy 0
+lines**. Current state of this repository: **190 tracked files of which `src/` is
+~21500 lines of Rust (35 test files on top); 49 commits; 323 tests green; clippy 0
 warnings.**
 
 Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
@@ -67,7 +67,8 @@ replay test diffs against byte-for-byte.
 | ✅ **rule-tree core (plan row 17)** — `detection/{rules,sfrim,treenodes,signature}`, full `parse_rule.cc`, `parser.cc` RTN lifecycle, RuleStateMap/RuleIndexMap/OtnLookup/reduce_rtns | ~4k-line subsystem; 300-line deterministic transcript + upstream Catch gate 11/11 (36 assertions) in `tools/rules_harness`; whole-transcript replay incl. 3 FATAL subprocess channels |
 | ✅ **parse_stream tokenizer FSM (row 17b)** | original `parse_stream.cc` compiled verbatim in the harness; end-to-end `parse_rules_string` through the real FSM; FATAL-through-FSM channel |
 | ✅ **rtn_checks check arms (row 17c)** — `detection/rtn_checks.{h,cc}` | original `rtn_checks.cc` compiled verbatim + real `packet.h` struct / `ip.cc`; 300-line transcript (md5 8936b7026c…) replayed byte-for-byte; chain shapes, `s_ignore` cross-stream leak, CheckProto raw-mask return, dead-chain-tail-after-Bidi quirk all pinned |
-| ✅ **framework/codec.{h,cc} (row 17d)** — Buffer inside-out encoder buffer, EncState/get_ttl, CodecData, CheckIPV6HopOptions/CheckIPv6ExtensionOrder | original `codec.cc` compiled twice in-harness (probe + UNIT_TEST gate: the 4 upstream `[buffer]` Catch2 cases pass, 10 assertions); 66-line transcript (md5 02fd64c187…) replayed byte-for-byte; hop-by-hop default-fallthrough, truncation-no-return, DSTOPTS-exception geometry, `CODEC_LAYERS_EXCEEDED`=`0x400` duplicate-bit quirk all pinned |
+| ✅ **framework/codec.{h,cc} (row 17d)** — Buffer inside-out encoder buffer, EncState/get_ttl, CodecData, CheckIPV6HopOptions/CheckIPv6ExtensionOrder | original `codec.cc` compiled twice in-harness (probe + UNIT_TEST gate: the 4 upstream `[buffer]` Catch2 cases pass, 10 assertions); 66-line transcript (md5 28c79a7f88c8…) replayed byte-for-byte; hop-by-hop default-fallthrough, truncation-no-return, DSTOPTS-exception geometry, `CODEC_LAYERS_EXCEEDED`=`0x400` duplicate-bit quirk all pinned |
+| ✅ **time/periodic.{h,cc} (row 17e)** — priority-sorted periodic handler list + countdown | zero witness seams: original `periodic.cc` compiled twice (probe + its own `CATCH_TEST_BUILD` suite — `[periodic]`, 7 assertions — runs green in-harness); 32-line transcript (md5 2ab2c2d318…) replayed byte-for-byte; LIFO-per-priority-band insert, fire-every-p+1 cadence, deref-arg-at-fire-time, unregister-by-hook-pointer (removes ALL matches) pinned |
 
 ## Not yet ported
 

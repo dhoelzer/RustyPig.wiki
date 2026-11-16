@@ -196,3 +196,28 @@ entries. Reviewers should treat this list as the audit surface:
   upstream `UNIT_TEST` Catch gate) but `queue_event`, `snort_catch`
   installer, `snort_strdup`/messages, and `layer::get_inner_ip6_frag` are
   minimal witnesses — none of the hidden paths is exercised by the vectors.
+
+## time/periodic (row 17e)
+
+- The file-scope `static std::list<PeriodicHookNode>` becomes a
+  `thread_local!` `Vec` — same iteration order, `insert(idx)` for
+  `list::emplace(it, …)`, `retain` for `remove_if`. Snort's periodic
+  machinery is single-threader; no pinned vector observes cross-thread
+  sharing.
+- Rust compares the registered hook pointers with
+  `std::ptr::fn_addr_eq`, the defined spelling of C's pointer `==` on
+  function pointers (bare `!=` on `fn` items is linted for codegen-unit
+  instability).
+- Nothing else deviates: `priority` is `u16`, `period`/`time_left` are
+  `u32` exactly as the C header declares, and the harness needed zero
+  witness seams — the original TU compiles as probe AND as its own
+  `CATCH_TEST_BUILD` Catch suite (`TEST_CASE("periodic", "[periodic]")`,
+  7 assertions, green both sides).
+- Pinned quirks: equal-priority `register_handler` inserts BEFORE the
+  existing equal-priority node (scan stops at first `>=`), so each priority
+  band is LIFO; `check()` fires-then-reloads `time_left = period`, so a
+  period-`p` handler fires once every `p+1` checks and `period == 0` fires
+  on every check; the arg is dereferenced at fire time, not at register
+  time; `unregister_handler` removes EVERY node whose hook matches the
+  passed function pointer, regardless of arg or period.
+
