@@ -2,8 +2,8 @@
 
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
 fe29cbe7403a`, 2026-11-05). Original size: **1141 `.cc` + 992 `.h` files, ~550k
-lines**. Current state of this repository: **215 tracked files, of which `src/` is
-~23,750 lines of Rust (39 test files on top); 53 commits; 352 tests green; clippy 0
+lines**. Current state of this repository: **221 tracked files, of which `src/` is
+~23,950 lines of Rust (40 test files on top); 54 commits; 363 tests green; clippy 0
 warnings.**
 
 Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
@@ -73,6 +73,7 @@ replay test diffs against byte-for-byte.
 | ✅ **utils/stats snapshot + text renderer + framework/counts (row 17g)** — Value variant, Counter/Table/Group/Section model, Builder, text layout | the ORIGINAL upstream suite (`[stats_output_text]`, 6 cases / 37 assertions) compiled verbatim is the gate — zero stubs (test ships its own witnesses, `#include`s the .cc); 44-line transcript (md5 523e29b3f0…) replayed byte-for-byte; byte-level first-column truncation, tab+percent geometry, pct-ignored-by-text-renderer, exact 'Summary Statistics' MemoryCap trigger, tables-before-counters + group-skip semantics pinned |
 | ✅ **utils/stats JSON renderer + json_stream (row 17h)** — render_json over the existing JsonStream port | gate = THREE upstream suites verbatim (11 `[stats_output_json]` + 6 embedded `[Json_Stream]` escape + `[json_stream]` basic: 73 assertions / 18 cases, zero stubs); 22-record transcript (md5 66a093ff05…) replayed byte-for-byte incl. `<LN>` lengths pinning the level-0 endl; percent-key, silent-empty-put, tables-array-shape, byte-escape (`\u007f`, `\u0080`) pinned |
 | ✅ **utils/util_jsnorm.{h,cc} (row 17i)** — JS obfuscation normalizer (JSNorm FSM → nested SFCC/Unescape decoders → PNorm) | zero-seam pure-FSM TU compiled twice in-harness (probe + `-DUNIT_TEST` gate running the TU's OWN `[util_jsnorm]` suite); 21-line HEX transcript (md5 c239efde57…) replayed byte-for-byte; char-signedness asymmetry between the `%ff`-via-SFCC and `%ff`-via-unescape paths, levels/mixed-encoding alerts, quote-anchored `+` collapse, null-js contract, `unicode_map` gated at `iNorm>0xff` all pinned |
+| ✅ **time/{clock_defs.h,stopwatch.h} (row 17j)** — clock vocabulary + generic `Stopwatch<Clock>` template (default non-TSC config: ns int64 steady_clock ticks) | gate = the ORIGINAL upstream `stopwatch_test.cc` verbatim (fake injected clock, 35 assertions, zero stubs — header-only, no production .cc); 11-line probe transcript (md5 c4afde06b5…) pinning the macro layer upstream never tests: ns/us duration_cast truncation, `TIME_POINT_ZERO`=i64::MIN, scale helpers, real-clock state machine (no wall-clock values ever printed); one Rust #[test] per upstream leaf SECTION |
 
 ## Not yet ported
 

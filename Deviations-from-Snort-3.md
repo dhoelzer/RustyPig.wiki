@@ -333,3 +333,33 @@ entries. Reviewers should treat this list as the audit surface:
   `UNESC_ACT_SPACE` early-returns before the trailing `prev_event`
   store; the 65535-byte scratch vector is allocated on every
   `JSNorm_exec` call whatever the action, exactly as C does.
+
+## time/{clock_defs.h,stopwatch.h} (row 17j)
+
+- Default build config only (`USE_TSC_CLOCK` undefined): `SnortClock`
+  == libstdc++ `steady_clock`, `duration`/`time_point` are signed
+  `int64` NANOSECOND ticks — ported as plain `i64` aliases. The TSC
+  flavor (`TscClock`, `uint64_t` raw ticks, `clock_scale()!=1`) is a
+  separate, documented, unported configuration.
+- The C macro layer (`TO_TICKS/TO_USECS/TO_NSECS/TO_DURATION`,
+  `operator""_ticks`, `TIME_POINT_ZERO/CLOCK_ZERO/DURA_ZERO`) becomes
+  `clock_defs` fns/consts. `TO_DURATION(v,t)` is micro→nano at every
+  production site (the duration-typed first arg can only select that
+  same conversion), so it is inlined as ×1000.
+- `SnortClock::now()`: C++ steady_clock and Rust `Instant` both have
+  unspecified epochs (C++ typically boot-based; there is NO C++
+  steady_clock wall-clock epoch). No locked row prints an absolute
+  tick, so the port anchors `Instant` lazily and returns ns since
+  that anchor — every pinned delta/equality reproduces.
+- `Stopwatch<Clock>` uses the clock only statically in C++; Rust
+  carries an unread `PhantomData<C>` carrier. C signed `elapsed +=
+  delta` (gcc wrap) is kept literal as `wrapping_add`/`wrapping_sub`.
+- Pinned, not fixed: `DURA_ZERO` expands to the scope-dependent
+  `Clock::duration::zero()` (compiles only where a name `Clock` is in
+  scope) — the harness pins it via the equal literal `0_ticks` rather
+  than inventing an alias; `cancel()` on a STOPPED stopwatch keeps
+  accumulated lap time (only `reset()` clears `elapsed`), the last
+  upstream SECTION's shape; never-started `start_time` is 0 in both
+  configs (TSC explicit `= CLOCK_ZERO`; chrono `time_point` default
+  value-initializes rep) — verified with a scratch `-DUSE_TSC_CLOCK`
+  probe against the same copy tree.
