@@ -251,3 +251,36 @@ entries. Reviewers should treat this list as the audit surface:
   a chunk whose first byte is NUL (the pending area is reset regardless);
   embedded NULs truncate what `%s` delivers; capacity is sizeof-1 slots.
 
+## utils/stats snapshot + text renderer + framework/counts (row 17g)
+
+- `Value` = the C++ `std::variant` as a Rust enum; `Counter` mirrors the
+  C borrowed/owned name split (`&'static str` spelling of
+  `const char*`'s lifetime contract — every pinned call site passes a
+  literal), and `get_name()` prefers borrowed exactly as C does.
+- The renderer's externals are deliberate trait seams, not placeholders:
+  `StatsLogSink` for `set_log_conn`/`LogLabel`/`LogText`/`LogCount`/
+  `LogStat` (log_stats' THREAD_LOCAL `s_ctrlcon` routing and `LogStat`'s
+  formatting live on the seam's implementation side — a later row), and
+  `MemoryReport` for `MemoryCap::print`. The
+  `SnortConfig::log_verbose()` static becomes a `RenderEnv` field.
+- C++ iomanipulators are stream state (`setw` next-insert only,
+  alignment sticky, `line.flags()` save/restore); the Rust port
+  replaces the state machine with per-insert format strings —
+  observationally identical strings, different mechanism. The 44-line
+  transcript is byte-exact both sides.
+- `CountType`'s C unscoped enumerators can't be global in Rust; enum
+  order + explicit discriminants preserve the numbering.
+- The gate is the upstream suite compiled verbatim — which itself
+  `#include`s the renderer .cc, so upstream chose the FILE STATICS as
+  the tested surface; the Rust port exposes those helpers `pub` for the
+  same reason. Harness config headers are the proven rules_harness
+  grafts reused verbatim, with `log_verbose()` grafted with its real
+  upstream body and `LOGGING_FLAG__VERBOSE = 0x1`.
+- Pinned quirks (unchanged, not "fixed"): first-column truncation is a
+  byte `resize(25)`; `counter.percent` is ignored by the text renderer
+  (only `total` routes LogStat vs LogCount); a fully non-renderable
+  group emits nothing (no label) while its section label still prints;
+  the `MemoryCap::print` side effect requires section name equality
+  with "Summary Statistics" EXACTLY; `render_text` brackets with
+  `set_log_conn(conn)` then `set_log_conn(nullptr)`.
+
