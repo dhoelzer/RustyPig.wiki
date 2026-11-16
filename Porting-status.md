@@ -2,8 +2,8 @@
 
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
 fe29cbe7403a`, 2026-11-05). Original size: **1141 `.cc` + 992 `.h` files, ~550k
-lines**. Current state of this repository: **190 tracked files of which `src/` is
-~21500 lines of Rust (35 test files on top); 49 commits; 323 tests green; clippy 0
+lines**. Current state of this repository: **196 tracked files, of which `src/` is
+~21,500 lines of Rust (36 test files on top); 50 commits; 329 tests green; clippy 0
 warnings.**
 
 Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
@@ -69,6 +69,7 @@ replay test diffs against byte-for-byte.
 | ✅ **rtn_checks check arms (row 17c)** — `detection/rtn_checks.{h,cc}` | original `rtn_checks.cc` compiled verbatim + real `packet.h` struct / `ip.cc`; 300-line transcript (md5 8936b7026c…) replayed byte-for-byte; chain shapes, `s_ignore` cross-stream leak, CheckProto raw-mask return, dead-chain-tail-after-Bidi quirk all pinned |
 | ✅ **framework/codec.{h,cc} (row 17d)** — Buffer inside-out encoder buffer, EncState/get_ttl, CodecData, CheckIPV6HopOptions/CheckIPv6ExtensionOrder | original `codec.cc` compiled twice in-harness (probe + UNIT_TEST gate: the 4 upstream `[buffer]` Catch2 cases pass, 10 assertions); 66-line transcript (md5 28c79a7f88c8…) replayed byte-for-byte; hop-by-hop default-fallthrough, truncation-no-return, DSTOPTS-exception geometry, `CODEC_LAYERS_EXCEEDED`=`0x400` duplicate-bit quirk all pinned |
 | ✅ **time/periodic.{h,cc} (row 17e)** — priority-sorted periodic handler list + countdown | zero witness seams: original `periodic.cc` compiled twice (probe + its own `CATCH_TEST_BUILD` suite — `[periodic]`, 7 assertions — runs green in-harness); 32-line transcript (md5 2ab2c2d318…) replayed byte-for-byte; LIFO-per-priority-band insert, fire-every-p+1 cadence, deref-arg-at-fire-time, unregister-by-hook-pointer (removes ALL matches) pinned |
+| ✅ **utils/stats/response_buf.{h,cc} (row 17f)** — `std::streambuf` subclass chunking stats output under STD_BUF | the ORIGINAL upstream suite (`src/utils/stats/test/response_buf_test.cc`, 5 `[stats_response_buf]` cases / 12 assertions) IS the gate — zero stubs needed; 16-line transcript (md5 591a73538b…) replayed byte-for-byte plus all 5 TEST_CASEs translated Rust-side; 1023-slot capacity, `%s` NUL-truncation, NUL-chunk skip, failed-flush-keeps-put-area + dtor re-send pair pinned |
 
 ## Not yet ported
 

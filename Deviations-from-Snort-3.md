@@ -221,3 +221,33 @@ entries. Reviewers should treat this list as the audit surface:
   time; `unregister_handler` removes EVERY node whose hook matches the
   passed function pointer, regardless of arg or period.
 
+## utils/stats/response_buf (row 17f)
+
+- `ControlConn` and the global `snort::LogMessage` become traits
+  (`ControlConn::respond(chunk)` / `LogSink::log_message(chunk)`) at
+  exactly the C externals. The C call site is the single
+  `respond("%s", data)`, so the chunk arrives pre-formatted and no
+  varargs machinery is ported; full `ControlConn` is the control layer's
+  later row.
+- The probe/test drives the buffer through `std::ostream`, which is
+  libstdc++ — not portable in the strict sense of "the TU". `EmuOstream`
+  reproduces `__ostream_insert`/`__ostream_write` and `ostream::write`
+  (sentry skips once bad; `sputn != n` sets badbit), with bodies read
+  from the installed `/usr/include/c++/14` headers, and `xsputn` is the
+  verbatim `bits/streambuf.tcc` loop. badbit stays the stream's flag,
+  not the buffer's.
+- C++ vtable dispatch of the protected `overflow`/`sync` becomes direct
+  methods; `flush()` snapshots the buffer before the sink call (borrow
+  split, identical bytes); the destructor flush is an explicit `dtor()`
+  placed at the C destruction point — notably AFTER the upstream suite's
+  CHECKs, which the replay and translated tests preserve.
+- The gate is the ORIGINAL upstream suite compiled verbatim: it carries
+  its own `ControlConn` and `LogMessage` implementations, so linking it
+  against verbatim `response_buf.o` needed zero stubs.
+- Pinned upstream oddities (not "fixed"): a failed flush leaves the put
+  area intact, so the destructor flush re-sends the same 1023 bytes the
+  failed `respond()` already rejected — the upstream suite never asserts
+  this pair, but the locked transcript does; `send_chunk` silently skips
+  a chunk whose first byte is NUL (the pending area is reset regardless);
+  embedded NULs truncate what `%s` delivers; capacity is sizeof-1 slots.
+
