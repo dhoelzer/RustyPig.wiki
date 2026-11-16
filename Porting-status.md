@@ -1,0 +1,82 @@
+# Porting status
+
+Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
+fe29cbe7403a`, 2026-11-05). Original size: **1141 `.cc` + 992 `.h` files, ~550k
+lines**. The port today: **~20.5k lines of Rust across 176 tracked files, 45
+commits, 320 tests green, clippy 0 warnings.**
+
+Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
+`N-line transcript` = the size of the locked C++ ground-truth transcript the Rust
+replay test diffs against byte-for-byte.
+
+## Base layers (helpers/utils) — all done
+
+| Layer | Notes |
+|---|---|
+| ✅ bitop, boyer_moore, base64 | upstream test tables ported 1:1 |
+| ✅ ring + ring_logic, lockless_ring, ring2 | multithreaded upstream sections ported; ring2 Miri-clean (strict provenance) |
+| ✅ utf (iconv bridge pending) | discriminants numerically pinned |
+| ✅ util_cstring, util_unfold | 21-line unfold_harness transcript |
+| ✅ json_stream | 43 Catch sections; `std::quoted` emulated |
+| ✅ ber + framework/cursor core | cap-check quirks pinned |
+| ✅ literal_search + boyer_moore_search | 14 CppUTest cases; hyperscan backend out of scope |
+| ✅ grouped_list | 16 Catch sections; index-arena port |
+| ✅ streambuf | 17 TEST_CASEs / 832 assertions — the upstream suite itself is the ground truth |
+| ✅ memcap_allocator, obfuscator, util.cc | util rotate_file deferred |
+| ✅ value + parameter subset + bits | glibc strtol/strtoul base-0 quirks probe-pinned |
+| ✅ sflsq (SF_LIST) | 17-line transcript; no upstream suite |
+
+## Hash layer — all done
+
+| Layer | Notes |
+|---|---|
+| ✅ hash_key_operations + ghash + primetable | 184-line harness vectors + 3/3 ghash CppUTest cases; primetables extracted verbatim |
+| ✅ xhash + zhash + hash_lru_cache + hash_defs | 16 ported CppUTest cases; ANR walk bound 64 pinned; `full()` = free-list-empty quirk |
+| ✅ lru_cache_local / lru_cache_shared / segmented | stats-never-updated quirk pinned; Local-vs-Shared prune asymmetry |
+| ✅ fnv1a | (hashes.{h,cc} deferred: OpenSSL EVP-backed) |
+
+## SFIP + ports — all done
+
+| Layer | Notes |
+|---|---|
+| ✅ sfip (SfIp/SfCidr/returns) | the full 114-row `sf_ip_test.cc` table passing |
+| ✅ sf_ipvar + sf_vartable | all 6 embedded Catch sections ported 1:1 |
+| ✅ parse_ip | code-mapping quirks pinned |
+| ✅ ports + parse_ports | 147-line cpp_harness transcript (upstream has NO suite here) |
+
+## Framework + parser + log core — all done
+
+| Layer | Notes |
+|---|---|
+| ✅ ips_option core + pdu_section | `IPSAPI_VERSION=29` pin; hash() values from harness |
+| ✅ range (RangeCheck) | 11 embedded Catch cases + 41-line probe transcript |
+| ✅ arg_list | 60-line transcript; FIXIT-L rollback semantics pinned |
+| ✅ parse_utils | 72-line transcript; ERANGE-as-value returns |
+| ✅ parse_conf core + config_file | 161-line transcript; get_config_file I→F→C→W walk artifacts |
+| ✅ vars + var_dependency + ParseIpVar | 143-line transcript; stuck-state-after-abort semantics |
+| ✅ parse_so_rule (stub FSM) | upstream Catch gate (45 cases) + 152-line transcript |
+| ✅ messages/log_errors + cfmt | 133-line transcript; cfmt = zero-dep C-printf subset pinned against glibc |
+| ✅ text_log + thread.cc naming | 87-line transcript; stubbed-clock roll names |
+| ✅ ips_action registry + policy action-vars | 18-line transcript; wasted-index emplace quirk |
+
+## Rule engine core — the keystone, done
+
+| Layer | Notes |
+|---|---|
+| ✅ **rule-tree core (plan row 17)** — `detection/{rules,sfrim,treenodes,signature}`, full `parse_rule.cc`, `parser.cc` RTN lifecycle, RuleStateMap/RuleIndexMap/OtnLookup/reduce_rtns | ~4k-line subsystem; 246-line deterministic transcript + upstream Catch gate 11/11 (36 assertions) in `tools/rules_harness`; whole-transcript replay incl. 3 FATAL subprocess channels |
+| ✅ **parse_stream tokenizer FSM (row 17b)** | original `parse_stream.cc` compiled verbatim in the harness; end-to-end `parse_rules_string` through the real FSM; FATAL-through-FSM channel |
+
+## Not yet ported
+
+| Plan row | Subsystem | Size |
+|---|---|---|
+| ✔️ N/A | plan row `16b` closed as stale: snort_types.h is pure macros; no LogLevels subsystem in this tree | — |
+| ⬜ 1a | `detection/rtn_checks.cc` CHECK arms (small) | ~200 |
+| ⬜ | remaining `helpers/{hyper_search,markup,...}` (hyperscan-dependent parts excluded by design) | — |
+| ⬜ 3 | ips_options meta modules (flowbits/sid/rev/msg/gid/metadata subset) + real `IpsManager` | — |
+| ⬜ 4 | `framework/codec.{h,cc}` (4 upstream Catch cases) | 231 |
+| ⬜ 5 | `detection/detection_options` + option tree, `filters/`, `managers/`, full `main/policy.cc` | big |
+| ⬜ 18 | codecs (IP/TCP/UDP normalization) | ~15k |
+| ⬜ 19 | detection option engines (subset) | ~30k+ |
+| ⬜ 20 | packet_io / DAQ (planned: AF_PACKET via libc) | platform |
+| ⬜ 21 | main CLI + `snort -q -c` end-to-end PCAP parity | — |
