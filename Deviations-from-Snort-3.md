@@ -122,3 +122,35 @@ entries. Reviewers should treat this list as the audit surface:
    alert diff planned at rows 18–21.
 
 ← Home · [Porting strategy](Porting-strategy) · [Building and testing](Building-and-testing)
+
+
+## rtn_checks (rule-header check arms, row 17c)
+
+- `Packet` itself is not ported this deep yet. The Rust check arms run against
+  a `PacketLite` that mirrors EXACTLY the four things `rtn_checks.cc` reads:
+  `proto_bits`, `ptrs.sp`, `ptrs.dp`, `ip_api.get_src()/get_dst()`. `IpApiLite`
+  keeps ip.h's `IAT_NONE` null-gates and the real `IpApi::set` semantics. The
+  harness side compiles ORIGINAL `rtn_checks.cc` + original `ip.cc` (mock
+  packets are calloc'd `Packet`s whose fields the real code then fills).
+- The C fp_list hand-linked chain is modeled as the `Vec<RuleFpList>` that
+  `setup_rtn_func_list` installs; `fp_list->next->RuleHeadFunc(...)` becomes
+  `call_head(i + 1)`. Production entry mirrors `fp_detect.cc:355`.
+- Two upstream quirks kept verbatim because vectors pin them:
+  1. **`CheckBidirectional` never continues the chain.** Its `RuleFpList*`
+     parameter is unnamed/unused and the body ends `return 1;`, so on a
+     `<>` rule the `Proto`/`End` nodes linked after it never execute — a
+     bidirectional tcp rule + an icmp packet still returns match. Pinned by
+     `RC922 icmp eval pb=104 ... cp1=1`.
+  2. **`CheckProto` returns the raw mask AND**, not 1: observed returns 2, 4,
+     32, 64 depending on rule proto vs packet proto. A faithful Rust port that
+     "cleaned this up" to `!= 0` would silently change fp_detect semantics.
+- `s_ignore` (file static of `parse_rule.cc`) **leaks across stream parse
+  calls**: an incomplete/invalid rule that EOFs mid-stream leaves the latch
+  set, and the first rule parsed in-process afterward is silently swallowed
+  (proto/nets/ports return early; open returns null; that rule's own close
+  eats the latch). Upstream production C shares the same static across
+  `parse_rules_string` calls, so Rust reproduces the leak; pinned by
+  `RCswallow lookup920=0`.
+- Harness-only scaffolding (never reached by locked vectors): witness
+  `daq_common.h` PODs, a `flowz/flow_fwd.h` witness for the members
+  `packet.h`'s inlines touch, and a `layer::get_inner_ip6_frag` link witness.

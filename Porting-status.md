@@ -2,8 +2,8 @@
 
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
 fe29cbe7403a`, 2026-11-05). Original size: **1141 `.cc` + 992 `.h` files, ~550k
-lines**. Current state of this repository: **176 tracked files, of which `src/` is
-~20,500 lines of Rust (33 test files on top); 45 commits; 320 tests green; clippy 0
+lines**. Current state of this repository: **177 tracked files, of which `src/` is
+~20,900 lines of Rust (33 test files on top); 47 commits; 320 tests green; clippy 0
 warnings.**
 
 Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
@@ -64,15 +64,15 @@ replay test diffs against byte-for-byte.
 
 | Layer | Notes |
 |---|---|
-| ✅ **rule-tree core (plan row 17)** — `detection/{rules,sfrim,treenodes,signature}`, full `parse_rule.cc`, `parser.cc` RTN lifecycle, RuleStateMap/RuleIndexMap/OtnLookup/reduce_rtns | ~4k-line subsystem; 246-line deterministic transcript + upstream Catch gate 11/11 (36 assertions) in `tools/rules_harness`; whole-transcript replay incl. 3 FATAL subprocess channels |
+| ✅ **rule-tree core (plan row 17)** — `detection/{rules,sfrim,treenodes,signature}`, full `parse_rule.cc`, `parser.cc` RTN lifecycle, RuleStateMap/RuleIndexMap/OtnLookup/reduce_rtns | ~4k-line subsystem; 300-line deterministic transcript + upstream Catch gate 11/11 (36 assertions) in `tools/rules_harness`; whole-transcript replay incl. 3 FATAL subprocess channels |
 | ✅ **parse_stream tokenizer FSM (row 17b)** | original `parse_stream.cc` compiled verbatim in the harness; end-to-end `parse_rules_string` through the real FSM; FATAL-through-FSM channel |
+| ✅ **rtn_checks check arms (row 17c)** — `detection/rtn_checks.{h,cc}` | original `rtn_checks.cc` compiled verbatim + real `packet.h` struct / `ip.cc`; 300-line transcript (md5 8936b7026c…) replayed byte-for-byte; chain shapes, `s_ignore` cross-stream leak, CheckProto raw-mask return, dead-chain-tail-after-Bidi quirk all pinned |
 
 ## Not yet ported
 
 | Plan row | Subsystem | Size |
 |---|---|---|
 | ✔️ N/A | plan row `16b` closed as stale: snort_types.h is pure macros; no LogLevels subsystem in this tree | — |
-| ⬜ 1a | `detection/rtn_checks.cc` CHECK arms (small) | ~200 |
 | ⬜ | remaining `helpers/{hyper_search,markup,...}` (hyperscan-dependent parts excluded by design) | — |
 | ⬜ 3 | ips_options meta modules (flowbits/sid/rev/msg/gid/metadata subset) + real `IpsManager` | — |
 | ⬜ 4 | `framework/codec.{h,cc}` (4 upstream Catch cases) | 231 |
