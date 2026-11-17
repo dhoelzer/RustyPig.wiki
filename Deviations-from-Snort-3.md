@@ -413,3 +413,23 @@ entries. Reviewers should treat this list as the audit surface:
   modeled as typed vectors (field order proven equivalent to the
   C flat walk by the pinned NFLAT=22550 layout).
 
+## file_api/file_identifier (row 17n)
+
+- The harness grafts the header's private section to public for BOTH
+  probe and gate builds: access control only. It lets the probe grow
+  a witness trie through production `calloc_mem` so the public find
+  traversal gets pinned rows (production never fills the trie — the
+  six upstream gate cases are tautologies for exactly that reason).
+- GHash's dead `!static_hash` branch still needs `get_random_seed()`
+  (global) and `snort::get_instance_id()` at link time ->
+  namespaced pinned witnesses; `SnortConfig::static_hash()` shim
+  keeps the branch unreached.
+- calloc'd raw node arena → `Rc<RefCell<IdentifierNode>>` (the
+  `void** context` node identity survives across find calls; drop
+  covers the dtor's `snort_free` loop). `memory_usage()` costs nodes
+  at the C `sizeof(IdentifierNode)` = 2064, pinned from the
+  transcript, not the Rust shape.
+- `file_stats_term`-style production quirk set: id 0 is never
+  findable via `get_rule_from_id` and never duplicate-checked (slot
+  `.id` stays 0) — reproduced literally.
+
