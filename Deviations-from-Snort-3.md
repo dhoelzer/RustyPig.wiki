@@ -433,3 +433,27 @@ entries. Reviewers should treat this list as the audit surface:
   findable via `get_rule_from_id` and never duplicate-checked (slot
   `.id` stays 0) — reproduced literally.
 
+## file_api/file_lib (row 17o)
+
+- Two-mode harness: the gate runs the TU's own `[file_info]` suite
+  (19 cases / 334 assertions) with a private->public header graft
+  (access control only); the probe excises the UNIT_TEST block and
+  witnesses only the monoliths (FileCache/FileService/FileFlows/
+  FileInspect-ctor/InspectorManager/DetectionEngine/PacketTracer/
+  trace/DataBus/clock). Witness bodies for FileCache mirror the real
+  FileInfo-observing effects (file_id==0 lookup gate, fc->verdict
+  assignment) — the hash-table bookkeeping itself is row 17p scope.
+- FileInfo string members are `Vec<u8>` in Rust: the transcript carries
+  raw 0xFF BOM and UTF-16LE bytes no `String` can hold. The UTF-8 print
+  path stays behind the FileContext seam until its row.
+- Pinned UB becomes loud panics: the serialize/deserialize raw memcpys
+  are unguarded upstream; the port's slice indexing is equivalent but a
+  truncated buffer panics instead of reading OOB. Transcripts stay in
+  bounds; fuzz rows must treat this as panic-by-construction.
+- `sha256` is `Option<[u8; 32]>` standing in for new[]/delete[]; the
+  copy-conditional (a null src digest never clears a dst digest) and
+  reset_sha's conditional sig_state flip are transcription-literal.
+- FileContext is deliberately NOT ported yet (no half-seam type): the
+  harness G-blocks pin its observable behavior for rows 17p+.
+- VerdictName includes the FILE_VERDICT_MAX -> "INVALID" slot (8
+  entries; A_VNAMES pins index 7).
