@@ -457,3 +457,56 @@ entries. Reviewers should treat this list as the audit surface:
   harness G-blocks pin its observable behavior for rows 17p+.
 - VerdictName includes the FILE_VERDICT_MAX -> "INVALID" slot (8
   entries; A_VNAMES pins index 7).
+
+
+## file_api/file_cache (row 17p)
+
+- Two-mode harness `tools/fcache_harness` (the filib donor recipe
+  lifted): gate = `file_cache.cc` compiled `-DUNIT_TEST` VERBATIM, its
+  own 7 `[file_cache]` cases / 42 assertions runner-measured (the RECON
+  grep tally of 36 was an undercount); the donor `FileCache::*` witness
+  block from `tools/filib_harness/stubs.cc` is RETIRED at this link
+  (the real TU defines the symbols) and filib's committed 273-line
+  transcript is NOT touched — the vanished witness lines in the new
+  278-line transcript are the retirement signal.
+- The file-cache clock is packet time, not SnortClock: the probe links
+  REAL `time/packet_time.cc` whose THREAD_LOCAL `s_recent_packet` is armed
+  ONLY through `packet_time_update` (it clamps backwards calls); the
+  `CLK tv=...` vector steps pin every expiry math. The SnortClock
+  clock_gettime interposition carried from the filib donor is orthogonal.
+- `std::mutex cache_mutex`, `std::recursive_mutex user_file_data_mutex`
+  and the `std::atomic<int64_t>` block/lookup timeouts are NOT
+  reproduced: the port models the single-threaded data plane the gates
+  run with, Rust exclusive borrows standing in for the locks (precedent
+  `hash/lru_cache_shared.rs`). `CacheNodePin` keeps the C pin/unpin
+  accounting faithfully; M_PINNED_SKIP pins the pinned-entry expiry skip.
+- XHash's `void* data` slot carries an index into the wrapper's FileNode
+  arena instead of C's `(FileNode*)hnode->data` pointer cast; the C++
+  `ExpectedFileCache::is_node_recovery_ok` / `free_user_data` virtuals
+  are re-asserted by the wrapper around XHash's pin-list hook (an ANR
+  victim detected after the insert by its dead back-link drops the
+  FileContext exactly where C++ `delete`s it, file_cache.cc:68-91).
+- C `clear()` force-frees EVEN pinned entries (delete under a
+  paused-threads precondition, dangling by design upstream); Rust drops
+  the `Rc` instead — the freed=1/remaining=0 semantics replay exactly and
+  no dangling deref is constructible.
+- Pinned-not-fixed wire quirks: `make_key` keeps the deliberate
+  client/server swap (`dip=client_ip`, `sip=server_ip`) and the uint32
+  `addressSpaceId` -> uint16 `asid` truncation (file_cache.cc:363-372) —
+  F_ASID_TRUNC/F_ASID_SAME pin both sides.
+- THREAD_LOCAL `file_counts` is a driver-owned `&mut FileCounts` at every
+  counting site (rows 17m/17o discipline); C's `get_file` 4-arg/7-arg
+  overload split into `get_file` + `get_file_public`; the real
+  `ErrorMessage` inside `set_max_files` stays a comment until the log row
+  (the clamp itself is live and witnessed).
+- `FileInfo*` parameters that are FileContext handles in every real path
+  are threaded whole and alias-compared with `Rc::ptr_eq`; `FileContext`
+  itself stays the row-17o seam — only the members file_cache.cc touches
+  are carried, the full body lands with FileFlows (row 17q+).
+- Console dump path: `printf("%-20s")` byte-width semantics via `pad_c`,
+  byte-carrying names render `from_utf8_lossy` (raw 0xFF/UTF-16, 17o),
+  sha-hex matching is CASE-SENSITIVE (lowercase misses, uppercase hits) —
+  pinned, not normalized. FILE_DEBUG/file_trace lines omitted exactly as
+  in file_lib.rs (17o precedent; harness FILEDBG lines pin the format
+  strings C-side); `log_file_event`'s DataBus body is row 17q and the
+  call sites stay literal through `FileCacheEventSink`.
