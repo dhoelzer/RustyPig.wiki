@@ -381,3 +381,16 @@ entries. Reviewers should treat this list as the audit surface:
   harness witness prints raw formatted text, not production
   `LogEngine` decoration.
 
+## main/numa (row 17l)
+
+- The host has no numa/hwloc dev headers: the C harness's
+  `<numa.h>`/`<numaif.h>`/`<hwloc.h>` are declaration-only witnesses,
+  but the enumerator ABI (`MPOL_*` = 0/1/2/4) comes from the REAL
+  kernel UAPI `<linux/mempolicy.h>` — not restated constants.
+- `enum NumaMemPolicy : uint8_t` + C's implicit int->enum casts are
+  modeled as `u8` + named constants; `stringify`'s default arm
+  therefore also fires for kernel `MPOL_INTERLEAVE` (3), which the
+  upstream enum deliberately omits.
+- `NumaWrapper`/`HwlocWrapper` are virtual shims over syscalls: no
+  logic to port; the syscall shims remain documented, unported.
+
