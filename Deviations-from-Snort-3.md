@@ -394,3 +394,22 @@ entries. Reviewers should treat this list as the audit surface:
 - `NumaWrapper`/`HwlocWrapper` are virtual shims over syscalls: no
   logic to port; the syscall shims remain documented, unported.
 
+## file_api/file_stats (row 17m)
+
+- Gate and probe both `#include` `file_stats.cc` VERBATIM — the
+  upstream suite's own trick to reach the file-static totals; the
+  suite ships its own `file_type_name`/`FileCapture`/`FileService`
+  witnesses so the gate adds zero stubs (the probe swaps in
+  different constants where it needs distinguishable values).
+- `file_service.h`'s privates are grafted public for the probe only
+  (same discipline as `main/policy.h` elsewhere); gate semantics
+  unaffected.
+- Upstream hazard pinned: `file_stats_term()` frees the thread-local
+  global WITHOUT nulling it; calling `file_stats_clear()` afterwards
+  memsets freed heap (the first probe build SEGV'd at exit exactly
+  this way). Rust models the freed global as `None` and skips the
+  post-term memset — documented, never silent.
+- C file-statics/thread-locals → driver-owned env; `FileStats` is
+  modeled as typed vectors (field order proven equivalent to the
+  C flat walk by the pinned NFLAT=22550 layout).
+
