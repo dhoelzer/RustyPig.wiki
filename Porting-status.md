@@ -2,9 +2,7 @@
 
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
 fe29cbe7403a`, 2026-11-05). Original size: **1141 `.cc` + 992 `.h` files, ~550k
-lines**. Current state of this repository: **221 tracked files, of which `src/` is
-~23,950 lines of Rust (40 test files on top); 54 commits; 363 tests green; clippy 0
-warnings.**
+lines**. Current state of this repository: **227 tracked files**, of which `src/` is **~24,500 lines of Rust** (42 test files on top); **55 commits**; **370 tests green**; clippy 0 warnings.
 
 Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
 `N-line transcript` = the size of the locked C++ ground-truth transcript the Rust
@@ -74,6 +72,7 @@ replay test diffs against byte-for-byte.
 | ✅ **utils/stats JSON renderer + json_stream (row 17h)** — render_json over the existing JsonStream port | gate = THREE upstream suites verbatim (11 `[stats_output_json]` + 6 embedded `[Json_Stream]` escape + `[json_stream]` basic: 73 assertions / 18 cases, zero stubs); 22-record transcript (md5 66a093ff05…) replayed byte-for-byte incl. `<LN>` lengths pinning the level-0 endl; percent-key, silent-empty-put, tables-array-shape, byte-escape (`\u007f`, `\u0080`) pinned |
 | ✅ **utils/util_jsnorm.{h,cc} (row 17i)** — JS obfuscation normalizer (JSNorm FSM → nested SFCC/Unescape decoders → PNorm) | zero-seam pure-FSM TU compiled twice in-harness (probe + `-DUNIT_TEST` gate running the TU's OWN `[util_jsnorm]` suite); 21-line HEX transcript (md5 c239efde57…) replayed byte-for-byte; char-signedness asymmetry between the `%ff`-via-SFCC and `%ff`-via-unescape paths, levels/mixed-encoding alerts, quote-anchored `+` collapse, null-js contract, `unicode_map` gated at `iNorm>0xff` all pinned |
 | ✅ **time/{clock_defs.h,stopwatch.h} (row 17j)** — clock vocabulary + generic `Stopwatch<Clock>` template (default non-TSC config: ns int64 steady_clock ticks) | gate = the ORIGINAL upstream `stopwatch_test.cc` verbatim (fake injected clock, 35 assertions, zero stubs — header-only, no production .cc); 11-line probe transcript (md5 c4afde06b5…) pinning the macro layer upstream never tests: ns/us duration_cast truncation, `TIME_POINT_ZERO`=i64::MIN, scale helpers, real-clock state machine (no wall-clock values ever printed); one Rust #[test] per upstream leaf SECTION |
+| ✅ **utils/chunk.{h,cc} + lua/{lua.h,lua.cc} (row 17k)** — Lua chunk init/exec + the RAII `Lua::State`/`ManageStack` wrapper | ground truth needs REAL LuaJIT: built from source (clone + plain `make`; `make Q=1` poisons inner `HOST_CC` as `1gcc`), harness compiles ORIGINAL chunk.cc+lua.cc verbatim vs the static lib; gate = chunk.cc's own embedded `[chunk]` suite (6 assertions); 16-line transcript (md5 c5438d48d9…) replayed byte-for-byte; the 9-case decision table + ALIVE pinned on ONE shared state: empty-chunk-OK, init-not-function silent, loadbuffer label=name vs dostring label=source-text (`[string "args = {"]:1`), void-init-nil -> "returned false", ManageStack shrink-only restore of the never-popped ParseError slot |
 
 ## Not yet ported
 

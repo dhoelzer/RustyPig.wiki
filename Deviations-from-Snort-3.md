@@ -363,3 +363,21 @@ entries. Reviewers should treat this list as the audit surface:
   configs (TSC explicit `= CLOCK_ZERO`; chrono `time_point` default
   value-initializes rep) — verified with a scratch `-DUSE_TSC_CLOCK`
   probe against the same copy tree.
+
+## utils/chunk + lua wrappers (row 17k)
+
+- Real LuaJIT lives in the C harness (locally built at
+  `/opt/data/tools/luajit-src`), so transcript texts are the real
+  parser's. The **Rust side is not a LuaJIT port**: it is a
+  mini Lua-subset evaluator covering exactly the locked constructs
+  (`function NAME() [return <lit>] end`, `NAME = <lit>`, empty
+  chunks, global calls). Error texts for unlocked inputs are
+  generic LuaJIT-style strings; only locked strings are pinned.
+- `ManageStack` RAII modeled via `TopOfStack` + explicit
+  `ms.restore(state)` (Rust `Drop` cannot borrow a sibling);
+  `State`'s newstate-failure `FatalError` exit branch documented,
+  not ported.
+- `ParseError` routed through a `ChunkErrorSink` trait because the
+  harness witness prints raw formatted text, not production
+  `LogEngine` decoration.
+
