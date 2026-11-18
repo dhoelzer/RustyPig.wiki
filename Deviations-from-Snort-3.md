@@ -585,3 +585,45 @@ entries. Reviewers should treat this list as the audit surface:
   get_UTF8_fname :85): the fflows probe never crosses them; their bodies
   + the fflows call sites at file_flows.cc:473/:486/:531 land together
   in row 17r, so the semantics are never split across rows.
+## file_api/file_lib — heavy FileContext half (row 17r)
+
+- `process_file_signature_sha256` (file_lib.cc:1065) is OpenSSL EVP in C
+  (`EVP_DigestInit_ex`/`Update`/`Final_ex` against libcrypto); the Rust
+  side runs the dependency-free incremental `src/helpers/sha256.rs`,
+  whose known answers were cross-checked against the REAL libcrypto the
+  harness gate links (the M-block hashes in the vectors ARE libcrypto
+  ground truth).
+- C mixes allocators around the sha buffers (`new char[]` chains vs
+  stack arrays across the signature/print ladder); Rust pins the buffer
+  as ONE `Option<...>` field armed/disarmed at the exact C new/delete
+  points — no ladder observation sees a half-armed buffer.
+- `Rc<RefCell<..>>` Drop cannot replicate C `delete` at a call site:
+  every C delete-site in the heavy half (process-pair context deletes,
+  the find_file_type swap/restore consumer :1040/:1053) is mirrored by
+  an explicit `run_dtor()`/`owner_delete()` at the exact C line; Rc only
+  backstops the last release, the ORDER of every observation still
+  replays (17q precedent extended, not replaced).
+- C teardown is destructor-driven: the `~FileCache` ANR node-walk that
+  the heavy process paths trigger surfaces as `Drop for
+  ExpectedFileCache` in Rust — pinned walk order becomes a type
+  invariant; C's "destroyed-but-still-referenced" windows stay
+  structurally excluded while every vector line replays.
+- `FileMemPool`'s C datapool interleaves object magic inside ONE shared
+  byte arena, which is what makes the `obj_size < 8` overlap quirk
+  reachable; the Rust port keeps a parallel magic table over the byte
+  arena, so the overlap is STRUCTURALLY IMPOSSIBLE — the quirk is
+  recorded (comment + vectors), not reproduced.
+- `capture_mutex`/`capture_cv`/`std::thread* file_storer`
+  (file_lib.cc:55-60/:171) are not reproduced — single-threaded data
+  plane, rows 17m/17p/17q precedent; the N-block capture-ladder vectors
+  pin the state transitions the threads would serialize.
+- `FileCapture` proper remains a trait seam (`FileCaptureApi` +
+  `new_capture` in file_lib.rs): `process_file_capture` (:1169-1207)
+  runs through the seam and the vectors pin its ladder; the real TU —
+  the 4 `[file_capture]` cases (:808/:815/:820/:864) + the async-writer
+  determinism contract — is deferred to row 17s.
+- C threads live `packet`/`snort::ips` pointers through the heavy
+  signatures; Rust folds them into owned `PacketView`/`IpsContext`
+  values — every observed field (proto, lengths, policy refs) is
+  transcribed from pinned vectors, no live-pointer aliasing crosses the
+  fold.
