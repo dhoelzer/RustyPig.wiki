@@ -510,3 +510,78 @@ entries. Reviewers should treat this list as the audit surface:
   in file_lib.rs (17o precedent; harness FILEDBG lines pin the format
   strings C-side); `log_file_event`'s DataBus body is row 17q and the
   call sites stay literal through `FileCacheEventSink`.
+## file_api/file_flows (row 17q)
+
+- Two-mode harness `tools/fflows_harness` (fcache donor recipe lifted):
+  gate = `file_flows.cc` compiled `-DUNIT_TEST` VERBATIM — its own 8
+  `[file_flows][lifecycle]` cases / 22 assertions runner-measured pass
+  under the plain-catch shim; the block ships its own `FFTestAccessor`
+  friend struct + `FF_TEST_CONTEXT : public FileContext`, so NO
+  private->public graft is needed. Probe = the same TU with the block
+  inert, linked against the REAL `file_cache.cc` + `file_lib.cc` +
+  file_stats + capture closure.
+- The donor fcache `FileFlows::*` witness block is RETIRED at this link
+  only (the real TU defines the symbols); fcache's committed transcript
+  is NOT touched — vanished witness lines in the new transcript are the
+  retirement signal. `init_file_context` is a DEAD declaration upstream
+  (grep-proven: no definition, no call site) — the port records it as a
+  comment, not code.
+- The ONLY graft delta over the fcache closure donor: `flowz/flow_fwd.h`
+  Flow extended with `get_flow_data`/`set_flow_data` (flow.h:195/200, the
+  single-slot FlowData store); `FIXACC` extended to file_api.h
+  (access-only); new witnesses NetworkPolicy `get_base_file_policy`
+  pinned storage, `snort::get_file_processed_size` (file_service.cc:256),
+  PacketTracer get_time/restart_timer + armable is_daq_activated/
+  get_instance_id/get_max_file_depth/is_file_service_enabled,
+  DetectionEngine queue_event, FileService get_max_file_depth
+  passthrough.
+- C raw owning `FileContext*` slots (current/main/deferred_delete/ppc
+  map) -> `Rc<RefCell<FileContext>>`: the use-after-free windows the
+  upstream gate cases pin ("caller deref after remove is safe", the
+  retire-then-set orderings) are STRUCTURALLY EXCLUDED by Rc, but every
+  null/erase/park ORDER is transcribed literally and slot state replays
+  every transcript line (identity CHECKs via `Rc::ptr_eq`).
+- The `m3_new=%d` probe vector compares the fresh main_context against
+  the DANGLING old-main pointer; glibc hands `new FileContext` the
+  just-freed chunk so C reads them EQUAL (m3==m2 pinned 0 across every
+  rebuild). The pinned vector value is verbatim; the dangling compare
+  itself cannot and need not be constructed in Rust.
+- `std::mutex file_flow_context_mutex` (file_flows.h:61) is declared but
+  NEVER locked in this TU; Rust exclusivity models the field away
+  (rows 17m/17p precedent).
+- FileFlows lives in the Flow's FlowData slot in C; the C file-scope
+  statics `FileFlows::file_flow_data_id` (:56), THREAD_LOCAL
+  `max_file_id` (:57) and the factory's FlowData slot ride `FileEnvLite`
+  Cells plus a driver-passed slot handle at `get_file_flows`;
+  flow->service lookups ride the same Cells. The 17p CacheFlow Copy set
+  stays untouched.
+- The two `file_process` overloads split into `file_process_multi`
+  (file_id form, file_flows.cc:388) and `file_process` (single-file
+  form, :499) — Rust has no overloading.
+- `FilePolicyBase*` -> `FilePolicyHandle` (file_cache.rs): the C
+  add_ref/`delete_file_policy` pair (file_api.cc:28-41, file_flows.h:
+  120-126) runs through the handle at the exact C points (refs 1->2 at
+  B_CREATE, 2->1 at C5_DTOR); the C `delete policy` at count 0 = the
+  Box drop inside `delete_file_policy`. Same-store handles compare via
+  `Rc::ptr_eq`.
+- `std::unordered_map<uint64_t, FileContext*>
+  partially_processed_contexts` -> insertion-order Vec of (id, ctx):
+  every C observation is a point find / size() / count / the dtor retire
+  walk, and the pinned multi-entry walks retire equal-line contexts, so
+  hash order is unobservable (fcache OtnMap precedent).
+- `EventGen` REG_TEST-only members (events_generated, none_found,
+  get_raw, bitmask) compile out in the harness build config and are not
+  ported; `std::bitset<EVENT_MAX>` -> lazily sized Vec<bool>
+  (`helpers/event_gen.rs`; the bitset order is never observed).
+- FileConfig access is TWO views (FileConfigView read surface for the
+  flows ladder, FileConfigLite construction) because the C TU reads
+  `conf` globals through different owners than the 17p cache seam —
+  source-compat with the committed 17p witnesses is preserved via
+  defaulted PacketTracerApi methods.
+- The heavy FileContext half stays pinned-panic seams with C-line cites
+  (process pair :825/:986, find_file_type_from_ips :1004 — the swap/
+  restore consumer at :1040/:1053 — process_file_signature_sha256 :1065
+  EVP chain, capture ladder :1169-1207, print/iconv cluster :1226-1362 +
+  get_UTF8_fname :85): the fflows probe never crosses them; their bodies
+  + the fflows call sites at file_flows.cc:473/:486/:531 land together
+  in row 17r, so the semantics are never split across rows.
