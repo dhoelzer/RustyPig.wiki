@@ -740,3 +740,32 @@ entries. Reviewers should treat this list as the audit surface:
 - **`SO_PUBLIC` decls: re-export-only ruling**: the four `SO_PUBLIC` visibility decls are
   rendered as `pub` re-exports with source cites; no extra wrapper types or behavior are
   synthesized around them — visibility in C maps to re-export in Rust, nothing more.
+
+
+## file_api/file_inspect.{h,cc} (row 17w)
+
+- **Row-17u LEFT-OPEN closed by a real slot steal**: the h:36 `FileConfig` slot
+  left open in row 17u is now owned for real: `FileInspect`'s ctor `take()`s the
+  config (file_module.cc:263-:266), mirroring the C single-owner hand-off — no
+  parallel copy or synthesized accessor is introduced to bridge the gap.
+- **Witness seam swapped for the real static-atomic getter**: the row-17u
+  witness seam at the `file_lib.cc:658` publish site is retired and replaced by
+  the REAL `get_file_adv_pub_id` static atomic (cc:87-:88, invoked at cc:46) —
+  the pub-id monotonicity now comes from the ported C mechanism, not a test shim.
+- **C++ `ConfigLogger` collapsed onto the row-17j `log::messages::ConfigLogger`**:
+  rather than port a second config-logging class, the C++ `ConfigLogger` call
+  sites land on the already-ported real row-17j `log::messages::ConfigLogger`
+  (a documented landing decision); the `%25s` caption column and both value
+  overloads (bool/numeric-vs-string) are preserved at the call sites.
+- **Two witness blocks retired with dup-symbol build asserts**: the 2 FileInspect
+  witness blocks that duplicated soon-to-be-real symbols are deleted as their
+  subjects became real; the retained harness carries build-time duplicate-symbol
+  asserts so a re-added witness cannot silently coexist with the real code.
+- **`SIN_FILE_FLOW` registration record modeled**: the subscription-info record
+  for the `SIN_FILE_FLOW` publish site is landed as data pinned to its C field
+  values (name/group handler fields), not as an invented runtime dispatch layer —
+  the registry vocabulary is complete without faking subscriber behavior.
+- **Show-cap probe line 8: expression-vs-label quirk documented**: the harness
+  probe-label trap at line 8 (the caption renders an expression where the C
+  output reads as a label column) is pinned in the vectors file and documented
+  rather than "fixed" — byte-ident harness output against C stays the contract.
