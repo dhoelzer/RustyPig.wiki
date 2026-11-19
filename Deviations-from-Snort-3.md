@@ -627,3 +627,27 @@ entries. Reviewers should treat this list as the audit surface:
   values — every observed field (proto, lengths, policy refs) is
   transcribed from pinned vectors, no live-pointer aliasing crosses the
   fold.
+## file_api/file_capture — async writer (row 17s)
+
+- The C TU serializes the capture path with `capture_mutex`/`capture_cv`/
+  a dedicated `file_storer` thread; the Rust port keeps the SAME ladder as
+  a single-thread async model: `writer_step` is split at exactly the UT
+  hook sites the vectors exercise, and the `file_capture.cc:207` flush
+  predicate (`!is_empty` before pop) surfaces as an explicit drain call —
+  the ordering the condition variable enforced is now structural.
+- C's pop parks the storer thread and waits; a parked-pop in the
+  single-threaded Rust model would HANG, so that edge PANICS instead
+  (deviation pinned by vectors — no vector line crosses it, the
+  unreachable-by-construction argument is recorded in the code).
+- The `THREAD_LOCAL file_counts` merge deviates observably: the Rust merge
+  leaves value 1 where C leaves 0 — pinned in the vectors, not fixed
+  (C's thread-local reset timing is the side the fold drops).
+- `store_file_async` consumes its argument by `Box` (move) mirroring the
+  C hand-off-then-`delete` transfer; the borrow checker makes the C
+  double-ownership window structurally impossible while every queue
+  observation replays.
+- Struct sizes are pinned against the C ABI via `static_assert`s computed
+  from C `sizeof` (72/16/136) — `std::mem::size_of` reproduces the value,
+  but the pin source is the C header, following the 17m/17n precedent.
+- `FileMemPool`'s block-arena free list carries C's `Option<usize>`-style
+  link semantics verbatim (the 17r arena port extended, not replaced).
