@@ -769,3 +769,56 @@ entries. Reviewers should treat this list as the audit surface:
   probe-label trap at line 8 (the caption renders an expression where the C
   output reads as a label column) is pinned in the vectors file and documented
   rather than "fixed" — byte-ident harness output against C stays the contract.
+
+## file_api/file_policy.{h,cc} (row 17x)
+
+- **Zero-test-case TU closed**: the row TU has ZERO TEST_CASE/UNIT_TEST fragments
+  (combined grep measured twice, fpolicy PLAN section 0); the only oracle is the 27L
+  `tools/fpolicy_harness/vectors.txt` (md5 b989a8d5cddaf0a2289f5528121ddf35, tracked), which
+  compiles the row TU byte-VERBATIM (0 grafts, 0 seds); the Rust port commits new test files
+  only per PLAN section 4 — the frozen fcache4/fctx7/fflows8/filib4/fapi2 POLICY-line suites
+  stay unedited and green.
+- **Naming + visibility pins**: Rust `TypeIdSet` = C `struct FileVerdictWhen` (h:33-:37), Rust
+  `FileUse` = C `struct FileVerdictUse` (h:39-:45); `FileRule` matches C; the header `private:`
+  (h:82) becomes Rust `pub` — the same visibility the harness FIXACC step grants the probe
+  (build.sh :261, PLAN R6), stated with the cite.
+- **C++ ABI sizes pinned as literals, not `size_of`**: the `V1_size base=16 rule=48 policy=152
+  refs=1` line (vectors.txt:1, probe.cc:71-:73) rides pinned consts per the file_cache_share.rs:69
+  rule (no std::string ABI, no vptr — Rust `size_of::<FileRule>` = 40 differs); the one real
+  overlap, `FileUse` = 8, IS asserted (`const _: () = assert!`).
+- **R2 cascade pin**: `FileServiceLite::enable_file_capture` mirrors the REAL
+  file_service.cc:199-:204 body (sets capture AND calls enable_file_signature; the fpolicy donor
+  stubs.cc:602 compiles the cascade version itself). The pre-existing 17w `set_file_*_enabled`
+  NO-cascade witness arms (finspect stubs.cc:596-:598) stay byte-VERBATIM — the frozen finspect
+  show-ladder vectors (lines 68-:82) pin them. Two arms, two bodies, no silent drift; C
+  add_file_id/load call-sites (cc:103/:107/:110/:118/:122/:125) ride `enable_*` only.
+- **add_file_id quirks pinned**: cc:103-:104 `enable_file_type()` + `type_enabled = true`
+  UNCONDITIONAL on every rule (V3_add); signature/capture arms only on the rule's use flags
+  (cc:106-:110); std::stoi hex decode (cc:94) -> `from_str_radix` panicking on a malformed
+  nibble == the C throw arms (R7), odd-length tail submits the 1-char window like C's short
+  substr; file_shas keys stored as raw first-HASH_SIZE bytes in a BTreeMap (std::map is ordered).
+- **Verdict ladders exact**: verdict_delay cc:157-:160 PENDING x2 then table verdict with the
+  counter decremented PER call (V6 `left=0`); the signature_lookup LOG arm (:210-:212,
+  FILE_SIG_DEPTH_FAIL) wins BEFORE the table; type_lookup cc:181 copies the matched rule in C,
+  the port borrows (non-observable, same arm order) and pins the :182-:183 FileInfo
+  signature/capture RE-ARM (V8_rearm); signature_lookup cc:189's const REF (no copy) asymmetry
+  carried as a comment.
+- **Capture leg = 3-arm ladder** (cc:191-:208): reserve-OK -> store_file_async -> name-empty arm
+  size 0 (Box drop == C `delete captured`) else `set_extracted_cutoff(false)`; reserve-fail ->
+  one Option drop covers BOTH C delete arms (FileInfo::reserve_file returns the capture in dest
+  even on the with-capture fail arm, file_lib.rs:666); FileCounts Rc injected on FilePolicy —
+  C reaches the thread-static through FileInfo::reserve_file and C FilePolicy carries NO such
+  member (same convention as RealFileCaptureFactory::counts, file_capture.rs:1381).
+- **NetworkPolicy seam: WITNESS -> REAL, driver-side, pub names stable**: `NetworkPolicy` models
+  policy.h:215 / policy.cc:44 (new) / :51 delete_file_policy / :61-:62 accessor over the EXISTING
+  `NetworkPolicySeam` trait (file_lib.rs:1097) + `FileEnvLite::network_policy` slot (:1165)
+  UNTOUCHED, same `FilePolicyHandle` (new_boxed = policy.cc:57 at ref 1). The finspect
+  WitnessStubNetPol twins stay resident for the frozen fctx/fflows replays — both arms answer the
+  same trait; file_flows.rs:289/:1447 grep-verified UNCHANGED. `add_file_policy_rule`
+  (policy.h:198 -> policy.cc:66-:68) NOT ported: its only consumers are the out-of-scope
+  FilePolicyModule config ladder (main/modules.cc:2298/:2350, PLAN section 3.2).
+- **Dtor + log_file_action posture**: `~FilePolicy() override = default` (h:62) — no T lines in
+  the row .o (nm, R3), Rust uses the derived drop path with the heap-only /
+  delete_file_policy-drain posture doc (`assert(!ref_count)`, file_api.cc:31-:32, the
+  stubs.cc:374-:379 rule); C does NOT override `log_file_action` (h:64-:70) and the impl states
+  the base empty body explicitly (proof-via-StubFilePolicy, PLAN section 1).
