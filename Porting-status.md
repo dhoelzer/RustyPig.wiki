@@ -2,7 +2,7 @@
 
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
 fe29cbe7403a`, 2026-11-05). Original size: **1141 `.cc` + 992 `.h` files, ~550k
-lines**. Current state of this repository: **276 tracked files**, of which `src/` is **~34,000 lines of Rust** (49 test suites on top); **74 commits**; **415 tests green**; clippy 0 warnings.**283 tracked files**, of which `src/` is **35,473 lines of Rust** (51 test suites on top); **76 commits**; **431 tests green**; clippy 0 warnings.
+lines**. Current state of this repository: **283 tracked files**, of which `src/` is **35,473 lines of Rust** (51 test suites on top); **76 commits**; **431 tests green**; clippy 0 warnings.
 
 Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
 `N-line transcript` = the size of the locked C++ ground-truth transcript the Rust
