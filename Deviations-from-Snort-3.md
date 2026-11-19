@@ -712,3 +712,31 @@ entries. Reviewers should treat this list as the audit surface:
   `file_inspect` config slot this TU feeds is not yet ported, and the config reaches
   `FileContext` through a second path (the `FileContext.config` duality); both are
   left open as seams here and land with their owning rows, not silently stubbed.
+## file_api.{h,cc} umbrella TU (row 17v)
+
+- **Umbrella TU, not a factory (label correction)**: the earlier scoping note called
+  `file_api.{h,cc}` a factory; the C reality is an umbrella vocabulary TU — it declares
+  the shared enums, traits and free helpers that the rest of file_api consumes, and hosts
+  no creation logic. The row is labeled accordingly and the correction is kept visible.
+- **Canonical-home `pub use` re-point map**: `FilePolicyApi`/`FilePolicyHandle` move
+  verbatim out of `file_cache.rs` into `file_api.rs` as their canonical home, and
+  `file_lib`/`file_cache` re-export them via `pub use` — every old import path keeps
+  resolving (zero import breakage verified by a clean `cargo test`/`cargo clippy` run),
+  mirroring how the 17u const-home re-point worked.
+- **Dead feature macros landed as unwired wire consts**: five feature-toggle macros with
+  no live consumer in C are ported as plain wire constants pinned to their numeric values
+  — they are NOT wired into any runtime branch, so the wire vocabulary is complete without
+  inventing behavior for code paths the C side never takes.
+- **LEFT-OPEN dead `UserFileDataBase` copy ctors**: the grep-0 copy-constructor pair on
+  `UserFileDataBase` has no ported counterpart — the trait lands without them and the gap
+  is left open on purpose rather than stubbed with synthesized semantics.
+- **`assert` -> panic posture on the `FilePolicyBase` ref-protocol**: the C
+  ref-protocol invariants (cc:28-:43) are guarded by asserts that are live in the port;
+  a violated invariant panics (Rust `assert!`) instead of being silently downgraded to
+  debug-only — the C build keeps the checks active, so the port keeps the abort posture.
+- **sizeof pins from the C probe, not `size_of`**: the enum/struct wire-size pins come
+  from probe-computed C values rather than Rust `size_of` re-derivation — the pin source
+  stays the C ABI (17s/17u sizeof-pin precedent).
+- **`SO_PUBLIC` decls: re-export-only ruling**: the four `SO_PUBLIC` visibility decls are
+  rendered as `pub` re-exports with source cites; no extra wrapper types or behavior are
+  synthesized around them — visibility in C maps to re-export in Rust, nothing more.
