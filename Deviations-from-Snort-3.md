@@ -651,3 +651,34 @@ entries. Reviewers should treat this list as the audit surface:
   but the pin source is the C header, following the 17m/17n precedent.
 - `FileMemPool`'s block-arena free list carries C's `Option<usize>`-style
   link semantics verbatim (the 17r arena port extended, not replaced).
+
+## file_api/file_cache_share (row 17t)
+
+- **Typed-away downcast (R6)**: `FileCacheShare::handle` (cc:30-:42) consumes the
+  shared-event payload the C side reaches through a pointer type + downcast; the Rust
+  port passes the typed value straight through the real `store_shared_verdict` path —
+  the downcast type is erased, and what the downcast used to guarantee (payload
+  identity) is pinned instead by the wire consts (64/392/56) and the 13 arm tests.
+- **Dead `new`-null checks not ported (R4)**: the C TU's allocation-failure guards on
+  `new` can never fire in practice and Rust allocation cannot return null — the checks
+  are UNPORTED, recorded here (17s R4 precedent); no vector line depends on them.
+- **Caller-frees heap contract by move (R7)**: `serialize_file_event` hands the caller
+  a heap buffer the caller must `delete`; the Rust codec transfers the buffer by move —
+  the C double-ownership/free window is structurally impossible while every wire byte
+  replays (17s `store_file_async` Box-precedent extended).
+- **R5 no-min-length panic posture (was OOB UB)**: `deserialize_file_event` (cc:63-:75)
+  reads its fixed wire layout with no minimum-length validation — a short input was
+  out-of-bounds UB in C. UB cannot be reproduced: the Rust codec PANICS at the exact
+  truncation edge (pinned posture, not a silent fix); no ground-truth vector line
+  crosses the short-input edge.
+- **`FileService` static -> `Option` param**: the TU talks to the `FileService`
+  singleton implicitly; the Rust port threads it as an explicit `Option` parameter so
+  the service-null arm is a typed, testable branch instead of a static resolution.
+- **Padding-6 wire alias unpinned**: the C event struct carries a 6-byte-padding alias
+  that the wire codec relies on for layout; the Rust port pins the SERIALIZED BYTES
+  (md5 of the 25 vectors + consts 64/392/56), not the struct layout — the padding
+  alias is deliberately not reproduced.
+- **Fresh-Rc wrapper no-op vs `Rc::ptr_eq`**: where C wraps/compares pointers to test
+  identity after fresh allocation, the Rust wrapper's fresh-`Rc` arm is a no-op against
+  C pointer identity — the comparison the wrapper was written for surfaces as
+  `Rc::ptr_eq`, recorded not fixed.
