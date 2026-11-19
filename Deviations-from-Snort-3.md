@@ -682,3 +682,33 @@ entries. Reviewers should treat this list as the audit surface:
   identity after fresh allocation, the Rust wrapper's fresh-`Rc` arm is a no-op against
   C pointer identity — the comparison the wrapper was written for surfaces as
   `Rc::ptr_eq`, recorded not fixed.
+
+
+## file_api/file_config (row 17u)
+
+- **Const-home re-point (R1)**: the `DEFAULT_*` config constants previously lived
+  duplicated behind `file_cache`/`file_lib` includes; the Rust port gives them ONE
+  canonical home in `file_config.rs` and re-points the old consumers via `pub use` —
+  the C side keeps its independent copies, the Rust side makes the single source of
+  truth structural.
+- **`u64` size asymmetry + RAW-MiB kept (R2 pin-not-fix)**: C sizes the config values
+  through mixed int widths; the port keeps the `u64` asymmetry and the RAW-MiB scaling
+  verbatim — vectors pin the observable ladder, nothing is normalized.
+- **`&'static str` consts**: C `const char*` config names/help strings (`FILE_ID_NAME`,
+  `FILE_ID_HELP`) land as `&'static str` constants; the C string-literal lifetime is
+  given by the borrow checker instead of a `static` declaration.
+- **Typed null arms with vector pins**: `file_type_name`'s null-name arm ("NA"),
+  `get_magic_rule_ids_from_type`'s null arm (zeroes `ids_set`) and
+  `set_rule_id_from_type`'s silent-null arm are modeled as typed `Option` branches —
+  each arm's observable quirk is pinned by the 20 ground-truth vector lines rather
+  than by type-level checks.
+- **`NullParseError` stand-in sink**: the snort-side parse-error reporting this TU can
+  trigger has no ported receiver yet; the port routes it to a `NullParseError` sink
+  seam — the silent-null behavior is reproduced, the sink is left open on purpose.
+- **Probe-computed sizeof strings**: struct-size pins in this row come from strings
+  computed by the C probe harness, not from re-deriving layout with Rust `size_of` —
+  the pin source stays the C ABI (17s sizeof-pin precedent).
+- **LEFT-OPEN `file_inspect` config slot + `FileContext.config` duality**: the
+  `file_inspect` config slot this TU feeds is not yet ported, and the config reaches
+  `FileContext` through a second path (the `FileContext.config` duality); both are
+  left open as seams here and land with their owning rows, not silently stubbed.
