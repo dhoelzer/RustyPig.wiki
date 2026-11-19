@@ -822,3 +822,69 @@ entries. Reviewers should treat this list as the audit surface:
   delete_file_policy-drain posture doc (`assert(!ref_count)`, file_api.cc:31-:32, the
   stubs.cc:374-:379 rule); C does NOT override `log_file_action` (h:64-:70) and the impl states
   the base empty body explicitly (proof-via-StubFilePolicy, PLAN section 1).
+
+## file_api/file_service.{h,cc} (row 17y)
+
+- **All-static class -> assoc fns over the env bundle**: the C++ `FileService` is ALL-static;
+  the port maps the lifecycle (init/post_init/verify_reload/close/thread_init/thread_term/
+  reset, the enable trio + cascade, the get/set `max_file_depth` ladders, `collect_cache_usage`,
+  the clear-status pair) onto `FileServiceLite` associated functions driving the one driver
+  `FileEnvLite` bundle; the C++ statics have no free-variable home in Rust, so the state
+  rides Cell/RefCell interior mutability on the ONE svc object per env (== the ONE process).
+- **Shadow statics cc:57-:59 land as Cells**: the file-scope reload-comparison shadows
+  `max_files_cached`/`capture_memcap`/`capture_block_size` become
+  `shadow_max_files_cached`/`shadow_capture_memcap`/`shadow_capture_block_size` Cells,
+  observable ONLY through the `verify_reload` mismatch arms (ReloadError x3); the capture
+  pair are TWO independent compares, NEVER nested, and the SECOND pass after `post_init`
+  lands ZERO lines (cc:154 NEVER `=`) — pinned by the fsvc V4/V4c arms.
+- **`file_processing_initiated` (cc:51) NOT ported — dead upstream**: grep-0 readers across
+  src/ minus this TU; it is only ever re-set to false (reset() does not even touch it).
+  Ported as NOTHING (no field, zero wiring) — do NOT "fix" it into any Rust logic.
+- **REAL EXACT 2-OR vs the retired 3-OR witness drift**: `is_file_service_enabled` is the
+  real cc:206-:209 `OR`-of-two; the retired fpolicy donor witness was a 3-OR drift
+  (stubs.cc:604) and the Rust NEVER copied it (PLAN R3): the capture-only arm answers false
+  (fsvc V2b `c=1 svc=0`); the frozen fpolicy vectors never reach the drift condition — every
+  svc line there has `s` lit when `c` is (section 4 audit).
+- **Pause predicate = armable seam, monolith NEVER pulled**: C's
+  `main_packet_threads_fully_paused()` (def src/main.cc:325-:340, walks pigs[]/Analyzer)
+  lands as the armable `FileServiceLite::packet_threads_fully_paused` Cell + a `pause_calls`
+  counter (harness twin `g_svc_paused`/`fsvc_pause_calls`); the V3 freeze=0 pin is the
+  `||`-short-circuit proof — the max_procs/mp_dbus/cache-null/conf-null arms never reach the
+  Cell; the status check is const-by-contract (h:94, V3_unchanged: no cache mutation).
+- **MimeSession init/exit = OUT-OF-CLOSURE `MimeApi` trait seam**: cc:121 `MimeSession::init()`
+  runs BEFORE any conf check and cc:179 exits; the mime row stays queued, so the seam is a
+  trait on `FileEnvLite` with the silent `NoMimeSession` default; `search_tool.h` rides zero
+  symbols (nm pin mpse=0 in the harness) — the drivers pin the print pair at the pinned
+  positions.
+- **ReloadError sink + capture factory = defaulted arms**: the three reload-error strings
+  stay BYTE-VERBATIM (cc:155/:160/:162) through the `ErrorLogApi::reload_error` defaulted arm
+  over the resident stubs.cc:123 witness KEEP; `FileCapture::init/exit` (cc:138/:180) ride
+  NEW defaulted `FileCaptureFactory::init_capture`/`exit_capture` arms — the REAL factory
+  drives the landed statics + the exit drain via writer_step, witness factories never spawn
+  and the frozen fcache/fctx twins stay byte-unchanged through the default.
+- **`get_max_file_depth` DUAL VIEW (17x ruling extended)**: the 17q `FileEnvLite::
+  get_max_file_depth` passthrough STAYS for the frozen fflows/fcache 0/-5 vectors; the REAL
+  cc:211-:225 ladder lands as the canonical `FileServiceLite` assoc fn (fc-arg wins, null
+  conf -1, `>0 ? depth : -1`) — against it the fcache `g_max_file_depth` Cell is INERT (the
+  R4 drift, V8_get -7/-9 arms invisible); `set_max_file_depth` likewise: the file_inspect
+  instrumented twin FEEDS the frozen finspect `SMD conf=` lines (test side, KEPT) while the
+  REAL cc:227-:252 ladder lands canonical (V8_set 1460->1461 ++ arm, sig-gt 7->20->21,
+  both-off -5 stays). No frozen vector touched either way.
+- **Landmine inversion: 23 witness symbols retired**: the WHOLE fpolicy donor `FileService`
+  witness block (six statics + six liveness defs + the enable cascade replica + the 3-OR
+  drift + the depth passthrough + the instrumented setter replica, stubs.cc:584-:637) and
+  the `get_file_processed_size` verbatim-copy witness (stubs.cc:711-:727) are RETIRED — the
+  REAL row .o owns all 23 symbols (17 T + 6 B/D) behind build.sh dup-symbol pins;
+  `get_file_processed_size` (cc:254-:270, namespace-scope FREE fn, NOT a member) keeps its
+  17q home in `file_flows.rs` — Rust UNCHANGED, cite-only.
+- **`collect_cache_usage` drops the `stats::Builder` receiver**: C's Builder& is INERT —
+  the snapshot.h:125 counter is a member-syntax static reading only the Group (measured:
+  ZERO stats symbols in the row residue); the landed Rust Builder double-borrows the
+  snapshot against a borrowed Group, so the fn stands in via the `Builder::counter` assoc
+  fn with the same body (V10 arms).
+- **`decode_conf` STAYS SEAM**: the non-trivial-ctor static (h:99 public static, cc:54,
+  sizeof 48 probe-pinned) has no `DecodeConfig` type anywhere in src/ (measured grep-0 — its
+  owners are the mime/service-inspector rows); the harness reads it only through the probe's
+  sizeof and the Rust tree carries no mirror. `thread_init`/`thread_term` are the landed
+  file_stats calloc/free pair (file_stats.rs:180-:186; brace-on-line cc:183/:185 quirk,
+  note only).
