@@ -888,3 +888,71 @@ entries. Reviewers should treat this list as the audit surface:
   sizeof and the Rust tree carries no mirror. `thread_init`/`thread_term` are the landed
   file_stats calloc/free pair (file_stats.rs:180-:186; brace-on-line cc:183/:185 quirk,
   note only).
+
+## file_api/file_log.cc (row 17z — NO file_log.h; single-TU row)
+
+- **Header-absence pin**: the C TU has NO header (`find src -name 'file_log*'` at
+  fe29cbe = the .cc only; CMakeLists.txt:28 lists the .cc alone) — the FIRST file_api
+  row with nothing header-side to mirror. Every class is TU-local and the C surface is
+  the ONE data export `sin_file[]` (cc:324); the Rust landing mirrors that surface as
+  `file_log.rs` consts + records (MODULE_NAME/LOG_FILE_NAME/MODULE_HELP cc:38-:40,
+  FL_PARAMS cc:230-:239, FL_PEGS cc:55-:59, FL_API cc:294-:320) and `sin_file[]` stays
+  a doc-seam readback (`sin_file::names()`; the file_inspect.rs consumer comment names
+  it — no new BaseApi record forked).
+- **No Rust Module/Inspector base forked**: `FileLog : public Inspector` /
+  `FileLogModule : public Module` — framework/ carries no module.rs yet (the manager
+  layer is a later row). The base plumbing is closed harness-side by the REAL
+  framework/module.o cp (its app residue is exactly the W2 show_stats pair); the Rust
+  twin pins the (name, help, params) triple + the usage VALUE (C_USAGE_INSPECT=2,
+  vectors `usage=2`) as consts only.
+- **TLS pair -> ONE shared cell (single-thread posture)**: `static THREAD_LOCAL
+  FileLogStats fl_stats` (cc:53) and `static THREAD_LOCAL TextLog* tlog` (cc:65) both
+  land per-module: stats as ONE `Rc<RefCell<_>>` — the handler's `total_events++` and
+  the module's `get_counts` read the SAME cell (the V7 alias; the C
+  `reinterpret_cast<(PegCount*)&fl_stats>` == handing the cell) — and the log as one
+  `Option<TextLog>` slot (dl_tinit fills, dl_tterm `take()`s; C's dl_tterm leaves the
+  raw pointer STALE, a posture with no Rust meaning).
+- **Dual-clock reads are injected inputs**: `handle()` reads the WALL clock
+  (`gettimeofday` cc:145) and the PACKET clock (`packet_gettimeofday` cc:155) under the
+  two log-packet-time/log-sys-time params; neither clock is live in the port — both
+  arrive as injected `Option<(i64,u32)>` like the landed text_log.rs Clock precedent;
+  packet_time stays a seam (the file_cache.rs `packet_time_update` pin stays). The
+  `DataEvent&` receiver is INERT in C (unnamed arg) -> dropped from the Rust signature.
+- **Partial-line merge quirk frozen**: both null-lookup early arms (get_file_flows
+  cc:166 / get_current_file_context cc:171 return null) STILL render the timestamp +
+  ip-pair prefix first — cc:142-:164 run BEFORE the lookups, so a file-less event
+  emits a half-line into file.log. Frozen at vectors.txt:21 and asserted by the v4
+  replay test — an order "fix" would change bytes on disk.
+- **`SfIpString ip_str` single reuse** (cc:162-:164) normalises to owned Strings —
+  byte-ident, each ntop result is consumed by its print before the next call.
+- **`DataBus::subscribe` (cc:212) is registration-ONLY** (the bus never runs in the
+  harness): the Rust seam is the landed MpBusSeam name-based pattern —
+  `subscribe(publisher="snort", evt=23=FILE_VERDICT, handler_name="file_log")`; the
+  PubKey's TU-local copy (intrinsic_event_ids.h:69) collapses to the publisher NAME
+  string (the instance half has no Rust consumer). The file_log_event trait-seam
+  cluster (file_cache/file_lib noops) stays UNTOUCHED — 17z wires nothing live.
+- **TextLog_Puts/Print lowerings**: `TextLog_Puts` (text_log.h:74 inline over
+  TextLog_Write) is a module-local lowering over the landed `write(s, s.len())` — ZERO
+  pub churn on text_log.rs (REAL cp witness compiled verbatim, ZERO edits there — first
+  cross-row real landing); conversion-free `Print` arms ride the landed cfmt `print`
+  with empty arg arrays; format STRINGS stay verbatim from C at every arm.
+- **The sanitizer (`log_file_name`, cc:94-:138) lands HERE** (file_lib keeps its own
+  `escape_unprintable` for the file_events path, UNTOUCHED): first byte of an
+  unprintable run `%02X` with NO leading space, every later byte ` %02X` (add_space,
+  cc:119-:128), `|` fences, empty name -> NO field at all. The landed private
+  `get_utf8_fname` (file_lib.rs:1790) got ONE visibility widening `fn` ->
+  `pub(crate) fn` for the cc:102 arm — body byte-UNCHANGED — the ONLY landed-file edit
+  this row outside mod.rs. The row carries its OWN 3-line isprint copy (promoting the
+  landed private one churns a pub surface for one call).
+- **Parameter help strings pinned in comments only** ("log the packet time…" cc:233 /
+  "…system time…" cc:237): the landed Parameter has no help slot (deferred with the
+  option-parsing layer). `set`'s UNCONDITIONAL `return true` (cc:270 — bogus names
+  answer TRUE, V2b `ret=111`) lands verbatim.
+- **fl_api `nullptr // service` slot (cc:312) -> empty string**: the landed
+  InspectApiRecord shape (17w precedent) forces the `&'static str` slot to ""; Option
+  would fork the record shape the finspect vectors freeze — every OTHER slot maps 1:1.
+- **sin_file_flow resolve + VerdictName reuse**: cc:322 `extern sin_file_flow` maps to
+  the landed SIN_FILE_FLOW (file_inspect.rs:515), cite-only; VERDICT_NAME (file_lib.
+  rs:62) answers cc:178 including the index-7 INVALID row — NOT re-ported (a verdict
+  > 7 would panic Rust-side where C reads the table unguarded; unreachable for any
+  defined FileVerdict).
