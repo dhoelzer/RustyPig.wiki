@@ -4,8 +4,8 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
 fe29cbe7403a`, 2026-11-05) — the plan table was CONDENSED 2026-11-22 to headline
 facts; the full forensic record lives in each row's landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`. Current state of this
-repository: **506 tracked files**, of which `src/` is **60,885 lines of Rust**
-(75 test suites on top); **126 commits**; **621 tests green**; clippy 0 warnings.
+repository: **516 tracked files**, of which `src/` is **62,254 lines of Rust**
+(76 test suites on top); **127 commits**; **629 tests green**; clippy 0 warnings.
 
 Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
 `N-line transcript` = the size of the locked C++ ground-truth transcript the Rust
@@ -122,6 +122,7 @@ every row). Backbone witness array: EXACTLY 10 since 18k.
 | ✅ **link cd_mpls — THE LINK CHAPTER CLOSES 6/6 (row 18o)** | commit `bea2234`; the 1465-L link ledger build-asserted every build; the heaviest-closure row (7 fresh cps: flow.h 637 + safec.h 42 + 5 riders; the 6-vs-7 docs correction lands measured); 2nd graft-extension (34-L copy-LOCAL daq_common face md5 9b603f8f; NEVER-land census FLIPS POSITIVE at this harness only); safec stock-#else-shim measured (EXACTLY-1 memcpy_s); witness_flow +1 (backbone STAYS 10); bypass hook TUNNEL_MPLS 0x80 closes INHERITED; vectors 54 + 17 (md5 b4b660e4… / 3066fc33…): label-stack ladder, :181-before-:186 eval order, -1-sentinel vs the 512→0 TRUE clear, label-first-over-forced, config-threading real mod→set; sid band flips positive at own row (EV 34) + never-leaks; NSDMI law hand-written Default depth -1 (parity caught it first run); rust 731 L ZERO allow; 613/0; 25th straight zero-gate; 8th straight one-commit one-push |
 | ✅ **chapter-19 OPENER: framework/module + main/reload_tracker (row 19a)** | THE Module-base debt close (banked multi-row cite retired by the REAL module fork); the DONOR-VERBATIM headline (module.cc copy == ground byte-ident FIRST — 403 L half zero cps); FACE-A = framework NOLOAD shape (codec hidden-table walk never fits it — spec correction shipped); NDEBUG production arm honest face; witness own-+1 after the dup-law correction; vectors 41 + 11 (md5 e6328da1… / dfe738fb…); framework/main CppUTest gate material header-BLOCKED on host (honest, not landed) |
 | ✅ **ip HEAVIES TRIO cd_ipv4 + cd_ipv6 + cd_tcp — CODECS CHAPTER COMPLETE (row 20a)** | commits `d525b6d` + follow-up `8b9882a`; ground 790 + 733 + 839 = 2,362 L (md5 def01f1d… / 89267b1d… / 144c4275…) = the LAST 2,362 of the 11,289-L non-test book; the last-stub landmine retired harness-side ONLY (the harness's own stubs copy minus vocab :11-:13 + the true-table marker row; frozen vocab/ext donors + their `*_stub` vector faces byte-frozen; Rust-side stub-record flip audit does NOT fire — landed vocab tests pin the `*_stub` names, records CARRY); graft-extension #4 copy-LOCAL (daq.h 51 L md5 97bca757 + daq_dlt.h 14 L md5 e8a39bf3, DLT_IPV4 228 / DLT_IPV6 229 SYNTHETIC + packet.h flow re-point 1be562b2; the 5 frozen masters cited NEVER promoted — the row-20 re-cite law); own witness DUO, backbone STAYS EXACTLY 10; the cd_tcp BUILDING_SO grep-LIE face (`//`-commented table block, `cd_tcp[]` :834 UNCONDITIONAL); cd_ipv4 `#if 0` :210-:217 cite-NEVER-LAND; vectors DEC 121 L md5 857b5a10… + FACE-A 44 L md5 63df50bc…, sid bands ALL outside the 170-176 EV-34 face, zero overlap; trio TRUE-NAME holds (cd_ipv4[] :785 / cd_ipv6[] :728 / cd_tcp[] :834); tests/ipheavy_parity_test.rs 1,142 L 8 tests; Rust trio 1,420 + 1,234 + 1,339 L (wc MEASURED this wiki pass) with EXACTLY 10 cited point-site allows; 26th straight zero-gate; 621/0 over 75 suites; 9th straight one-commit one-push — the build.sh ZERO-LEAK count fix shipped as follow-up `8b9882a`, NEVER amend |
+| ✅ **framework reload_survivor_subscriptions — THE FIRST FRAMEWORK-REGISTRY ROW (row 21a)** | commit `167cb3c` (parent `509618d`); ground cc 631 (md5 ff4b5492…) + _impl.h 156 (md5 b437ba1c…) = 787 L -> `src/framework/reload_survivor_subscriptions.rs` 1,368 L + mod.rs +1 wiring; the chapter-19 P2 leaked-singleton registry (subscribe/dedup ladder x2, bus stripe, reconcile-defer, quiesce, clock seam); witness own-new TRIO EXACTLY-3 (DataBus::_subscribe friend-unlock mirror / get_reload_id->7 / WarningMessage capture; get_conf stays carried by witness_conf, NEVER doubled); backbone STAYS EXACTLY 10; FACE-A NOLOAD `rss_pegs[13]` registry-table shape (RssPeg::Count=12, PEGS/PEGTYPE/SLOTMAP/DEDUP, the reset carve-out); vectors DEC 12 L md5 9e303761… + FACE-A 9 L md5 42aa06fb… FIRST-RUN-SEED; tests/rsubs_parity_test.rs 809 L 8 tests in ONE ordered session (DEC 12-line T0-T9 ladder + FACE-A 9-line); the data_bus 'raised wall' banked from the NEXT '47' token measured NOT REAL (= the 47-TEST( count); rsubs_test 2,028 L / 47-TEST( / 1-TEST_GROUP rides EXACTLY-2 add_cpputest SOURCES incl data_bus_test but the CppUTest host-find-0 candidate NEVER landed; the 27th straight zero-gate, census UNDISTURBED; SurvivorFlowData DECL-ONLY seam -> next row survivor_flow_data.cc 88 L md5 4b1eedaf; the :625 disk-wins cite-drift law (banked :619-:624 stale); policy_resolution_failures inspector-owned, NEVER invented; name-resolution docs token 'rsubs' vs the ground true names (ground find '*rss*' == 0); 629/0 over 76 suites (75 -> 76); 10th straight one-commit one-push, NEVER amend NEVER force |
 
 **file_api subsystem: COMPLETE — 17/17 TUs (rows 17m–18a) end-to-end with ZERO Rust
 regressions down the chain** (steal, file_trace home, FileService statics landmine
@@ -132,8 +133,11 @@ book; the witness-stub retirement landmine at the vocab stubs :11-:13 CLOSED
 harness-side ONLY (frozen donors byte-frozen, the `*_stub` record names
 CARRY in Rust). Residual = per-row test-side CppUTest material only.** **chapter 19
 (framework/main): OPENED at
-19a — the Module base landed; queue P2 rsubs 631 L / P3 rss 719 L / P4 tracer
-rank-last, thread_config 920 L fallback.**
+19a — the Module base landed — and P2 LANDED at row 21a: the reload-survivor-subscriptions registry (631+156 = 787 L cc+header -> 1,368 L Rust), the FIRST
+framework-registry row of the port, the first chapter-19 row whose FACE-A is a
+NOLOAD peg-table shape instead of a codec hidden table; remaining queue:
+survivor_flow_data 88 L provider row 21b (DECL-only seam banked), then
+thread_config 920 L (Catch inside, hwloc wall), tracer 73 L rank-LAST.**
 
 ## Not yet ported
 
