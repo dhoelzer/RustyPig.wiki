@@ -4,8 +4,8 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @
 fe29cbe7403a`, 2026-11-05) — the plan table was CONDENSED 2026-11-22 to headline
 facts; the full forensic record lives in each row's landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`. Current state of this
-repository: **493 tracked files**, of which `src/` is **56,881 lines of Rust**
-(74 test suites on top); **123 commits**; **613 tests green**; clippy 0 warnings.
+repository: **506 tracked files**, of which `src/` is **60,885 lines of Rust**
+(75 test suites on top); **126 commits**; **621 tests green**; clippy 0 warnings.
 
 Legend: ✅ DONE (harness + replay pinned) · ⬜ TODO.
 `N-line transcript` = the size of the locked C++ ground-truth transcript the Rust
@@ -98,7 +98,7 @@ replay test diffs against byte-for-byte.
 | ✅ **file_log Inspector TU (row 17z)** | the ZERO-RETIREMENT row; real `framework/module.cc` + text_log join the link; 2 witnesses close exactly the 2 new residues; vectors 50 lines md5 b260ec6a… |
 | ✅ **file_module Module TU (row 18a)** | CLOSES the subsystem; first third-party link (libluajit.a BY PATH — the `-lluajit` .so-first trap); the INVERTED FileIdModule witness-trio retirement (nm single-def); 30-peg table + THREAD_LOCAL home + Lua pair |
 
-## Codecs chapter — OPENED at 18b; link sub-chapter CLOSED 6/6 at 18o
+## Codecs chapter — OPENED at 18b; link sub-chapter CLOSED 6/6 at 18o; whole chapter CLOSED code-side
 
 Zero-gate streak law: codecs rows ship NO gate artifacts (the legacy 9-holder
 `4826fc22…` chain + gre's `6751d1a8…` anchor stay md5-frozen; census MEASURED
@@ -121,13 +121,17 @@ every row). Backbone witness array: EXACTLY 10 since 18k.
 | ✅ **link vlan trio vlan/ciscometadata/fabricpath (row 18n)** | THE FIRST GRAFT-EXTENSION row: frozen daq masters CITED never edited + copy-LOCAL heredoc (daq.h 39 L md5 0f7016a6); own witness on the graft seam (+1, provider queued row 20, NEVER ABI truth); vectors 28 + 24 (md5 c7f5808f… / 9fdfc50d…) |
 | ✅ **link cd_mpls — THE LINK CHAPTER CLOSES 6/6 (row 18o)** | commit `bea2234`; the 1465-L link ledger build-asserted every build; the heaviest-closure row (7 fresh cps: flow.h 637 + safec.h 42 + 5 riders; the 6-vs-7 docs correction lands measured); 2nd graft-extension (34-L copy-LOCAL daq_common face md5 9b603f8f; NEVER-land census FLIPS POSITIVE at this harness only); safec stock-#else-shim measured (EXACTLY-1 memcpy_s); witness_flow +1 (backbone STAYS 10); bypass hook TUNNEL_MPLS 0x80 closes INHERITED; vectors 54 + 17 (md5 b4b660e4… / 3066fc33…): label-stack ladder, :181-before-:186 eval order, -1-sentinel vs the 512→0 TRUE clear, label-first-over-forced, config-threading real mod→set; sid band flips positive at own row (EV 34) + never-leaks; NSDMI law hand-written Default depth -1 (parity caught it first run); rust 731 L ZERO allow; 613/0; 25th straight zero-gate; 8th straight one-commit one-push |
 | ✅ **chapter-19 OPENER: framework/module + main/reload_tracker (row 19a)** | THE Module-base debt close (banked multi-row cite retired by the REAL module fork); the DONOR-VERBATIM headline (module.cc copy == ground byte-ident FIRST — 403 L half zero cps); FACE-A = framework NOLOAD shape (codec hidden-table walk never fits it — spec correction shipped); NDEBUG production arm honest face; witness own-+1 after the dup-law correction; vectors 41 + 11 (md5 e6328da1… / dfe738fb…); framework/main CppUTest gate material header-BLOCKED on host (honest, not landed) |
+| ✅ **ip HEAVIES TRIO cd_ipv4 + cd_ipv6 + cd_tcp — CODECS CHAPTER COMPLETE (row 20a)** | commits `d525b6d` + follow-up `8b9882a`; ground 790 + 733 + 839 = 2,362 L (md5 def01f1d… / 89267b1d… / 144c4275…) = the LAST 2,362 of the 11,289-L non-test book; the last-stub landmine retired harness-side ONLY (the harness's own stubs copy minus vocab :11-:13 + the true-table marker row; frozen vocab/ext donors + their `*_stub` vector faces byte-frozen; Rust-side stub-record flip audit does NOT fire — landed vocab tests pin the `*_stub` names, records CARRY); graft-extension #4 copy-LOCAL (daq.h 51 L md5 97bca757 + daq_dlt.h 14 L md5 e8a39bf3, DLT_IPV4 228 / DLT_IPV6 229 SYNTHETIC + packet.h flow re-point 1be562b2; the 5 frozen masters cited NEVER promoted — the row-20 re-cite law); own witness DUO, backbone STAYS EXACTLY 10; the cd_tcp BUILDING_SO grep-LIE face (`//`-commented table block, `cd_tcp[]` :834 UNCONDITIONAL); cd_ipv4 `#if 0` :210-:217 cite-NEVER-LAND; vectors DEC 121 L md5 857b5a10… + FACE-A 44 L md5 63df50bc…, sid bands ALL outside the 170-176 EV-34 face, zero overlap; trio TRUE-NAME holds (cd_ipv4[] :785 / cd_ipv6[] :728 / cd_tcp[] :834); tests/ipheavy_parity_test.rs 1,142 L 8 tests; Rust trio 1,420 + 1,234 + 1,339 L (wc MEASURED this wiki pass) with EXACTLY 10 cited point-site allows; 26th straight zero-gate; 621/0 over 75 suites; 9th straight one-commit one-push — the build.sh ZERO-LEAK count fix shipped as follow-up `8b9882a`, NEVER amend |
 
 **file_api subsystem: COMPLETE — 17/17 TUs (rows 17m–18a) end-to-end with ZERO Rust
 regressions down the chain** (steal, file_trace home, FileService statics landmine
-all closed in-row). **codecs chapter: 14 rows landed; the link sub-chapter is
-CLOSED 6/6 (1465 L); remaining scope = the ip HEAVIES (ipv4 790 / ipv6 733 /
-tcp 839 = 2,362 L, with the ONLY remaining witness-stub retirement landmine
-reserved at the vocab stubs :11-:13).** **chapter 19 (framework/main): OPENED at
+all closed in-row). **codecs chapter: 15 rows landed, CLOSED code-side 100% — the
+link sub-chapter CLOSED 6/6 (1465 L) at 18o and the closing ip HEAVIES trio
+(ipv4 790 / ipv6 733 / tcp 839 = 2,362 L, row 20a) shuts the 11,289-L non-test
+book; the witness-stub retirement landmine at the vocab stubs :11-:13 CLOSED
+harness-side ONLY (frozen donors byte-frozen, the `*_stub` record names
+CARRY in Rust). Residual = per-row test-side CppUTest material only.** **chapter 19
+(framework/main): OPENED at
 19a — the Module base landed; queue P2 rsubs 631 L / P3 rss 719 L / P4 tracer
 rank-last, thread_config 920 L fallback.**
 
@@ -139,7 +143,7 @@ rank-last, thread_config 920 L fallback.**
 | ⬜ | remaining `helpers/{hyper_search,markup,...}` (hyperscan-dependent parts excluded by design) | — |
 | ⬜ 3 | ips_options meta modules (flowbits/sid/rev/msg/gid/metadata subset) + real `IpsManager` | — |
 | ⬜ 5 | `detection/detection_options` + option tree, `filters/`, `managers/`, full `main/policy.cc` | big |
-| ⬜ 18 | codecs — subrows 18b–18o DONE (link chapter CLOSED); remaining: ip HEAVIES cd_ipv4/cd_ipv6/cd_tcp + test-side material | ~2.4k of 11.3k non-test left |
+| ✅ 18 | codecs — 18b–18o + the closing ip HEAVIES trio row: CODECS CHAPTER COMPLETE code-side | residual test-side material only |
 | ⬜ 19 | detection option engines (subset); chapter-19 framework/main track OPENED at 19a | ~30k+ |
 | ⬜ 20 | packet_io / DAQ (planned: AF_PACKET via libc; the SYNTHETIC daq graft faces re-cite the real SDK here) | platform |
 | ⬜ 21 | main CLI + `snort -q -c` end-to-end PCAP parity | — |
