@@ -6,7 +6,7 @@ Rust stable (clippy 1.100-era), no build-time C/C++ required:
 
 ```
 cargo build
-cargo test                  # 702 tests (running total at the row-23b face): unit (ported upstream suites) + *_parity_test (transcript replays)
+cargo test                  # 724 tests (running total at the row-23c face): unit (ported upstream suites) + *_parity_test (transcript replays)
 cargo clippy --all-targets  # gate: ZERO warnings at every commit
 ```
 
