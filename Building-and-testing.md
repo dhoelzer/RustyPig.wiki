@@ -6,7 +6,7 @@ Rust stable (clippy 1.100-era), no build-time C/C++ required:
 
 ```
 cargo build
-cargo test                  # 825 tests (running total at the row-24a face — the chapter-21 OPENER CLI-assembly pair, the FIRST chapter-21 GATE; 89 result-lines incl the new sn-proc suite + the lib-side initializing() self-test; chapter-20 COMPLETE stays CLOSED at nine rows)
+cargo test                  # 841 tests (running total at the row-24b face — the chapter-21 SECOND body, the main signal/privilege owner pair, THE ZERO-gate CONTROL row; 90 result-lines incl the new h-process suite (16 fns, ZERO lib-side legs this row); chapter-20 COMPLETE stays CLOSED at nine rows)
 cargo clippy --all-targets  # gate: ZERO warnings at every commit
 ```
 

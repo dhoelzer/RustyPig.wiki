@@ -4236,3 +4236,89 @@ entries. Reviewers should treat this list as the audit surface:
 
 
 (Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5265-:5351` — 87 L / 7 bullets, block md5 `4afb1316359f25897225cbb94a742f59` asserted diff-0 at this pass; row landed 2026-11-25 in-repo commits `77bfe21` (159th, the FIRST self-committed over-budget child of the series — 342 calls vs the 180 budget, stop-and-commit CLEAN by the child, the 23f law beaten at source, the overrun banked honest) + cold-audit rider `1661493` (160th: the DEAD style-attribute removed making the ZERO-allows law face TRUE — grep-'allow(' 1->0 — + the landing L-count ledger 830->835 measured fix; NO pin tripped by either drift, NEVER amend) + docs sibling `ae9fb1c` (161st: the 825/89 seed with the 810 x3 absorption, EVERY pinned carrier face walked on the staged file BEFORE commit, the 23i-era census ledger banked honestly) + the token repair rider `bead92f` (162nd, the 47278d1 precedent: the header prose typed the JOINED own twin-name — repaired at SOURCE, ZERO pins moved) + the sync+token rider `d5347af` (163rd: the header prose typed the JOINED foreign pt-racer family token -> the cold chain caught it STANDALONE, repaired to the hyphen face at SOURCE, ZERO pins) + the docs md5-carrier sync banking the dev-block face 4afb1316 (the rider `1661493` edited the section header, the block md5 moved f046ef6b->4afb1316, the docs carrier face fix-forwarded the same pass); THE CHAPTER-21 OPENER + THE FIRST CHAPTER-21 GATE: the walked census FLIPPED 28->29 on-disk / legacy 9 x 4826fc22 FROZEN UNMOVED / lineages 20->21 / tracked-1 gre's ONLY — the FULL census-flip ritual re-run for the 2nd time since 23e (12 harness -eq arms + the tr-acer lineage pin + 6 Rust census asserts + the sd-sm triple-face walker rider-flipped IN-COMMIT, residual pin scan CLEARED-0); the E4 THREE-way ladder (bare EXACTLY-1 openssl/crypto.h cc :27 — host OpenSSL headers MEASURED ABSENT, the synthetic DECL rider copy-local NEVER vendored; donor-daq EXACTLY-1 detection_options :74; REAL libdaq@ SILENT rc0 BOTH posts); 227-file closure + 78 DECL riders + the TWO stale-donor ground-win re-cps + nm 129/144 (Catch delta) + E9 EXACTLY-20 + E10 BOTH ways GREEN with the 22a SEGV law measured NON-BINDING here; the vectors RE-SEEDED pre-commit after leg-name sanitation, FACE-A byte-ident THROUGH it; cold 14-leg chain ALL rc0 receipts row24a/c13_* with the FLIPPED census 29/9/21/1 echoed EVERY leg + backbone 10 `5339c7ee…` UNMOVED + the plan guard row '24a' grep-count-1; the a-body self-reports the landing; the 24a deviations section rides LAST in the in-repo file, extracted via absolute scratch paths only.)
+
+
+## Row 24b — the main signal/privilege owner pair (chapter-21, the ZERO-gate control row)
+
+## main signal/privilege owner pair (row 24b — main/process.cc 1055 7d3f6195 + main/process.h 77 7badd775 @ fe29cbe = 1,132 L — THE chapter-21 SECOND body, the sig-nal/privilege OWNER PAIR; the ZERO-gate CONTROL row right after the 24a gate row; the landing src/main/processp.rs 1,011 L; the THIRD ground face src/main.h 67 L 2b487dd0 rides CITES ONLY NEVER lands (exit_requested :25 / get_prompt :26); the walked census UNMOVED 29/9/21/1 (NO gate ships HERE); seed 825 x3 NEVER moved here — the docs sibling banks the new one)
+
+- 1. THE ZERO-GATE DIALECT FACE (measured, not asserted): the in-TU TEST faces
+  ride grep-0 BOTH files (TEST_CASE / bare TEST( / UNIT_TEST posts / CHECK(
+  ALL find-0 — the UNIT_TEST compile post itself NEVER appears in the TU);
+  the main/test/CMakeLists carries EXACTLY-2 add_cpputest dialect faces
+  (thread_test + the ENABLE_SHELL-conditional distill pair) and the bare
+  'process' ground name rides that list EXACTLY-0 — the row TU rides ONLY
+  main/CMakeLists (process.cc SOURCES x1 + process.h INCLUDES x1). NO gate
+  RUNNER ships; the walked census reads 29 on-disk / 9 legacy 4826fc22 /
+  21 lineages / tracked-1 gre EVERY build. The harness ships BOTH posts
+  (plain + -DUNIT_TEST) and measures the NM DELTA = 0 (70/70 undefs) as the
+  honest zero-gate compile face — the post arms VACUOUS, NOT assumed.
+
+- 2. THE BANNER EVALUATION-ORDER LAW (the takeover fix, banked honest): the
+  ground :659 pcre2_config QUERY fires BEFORE the first :664 ladder leg —
+  the child's first staged draft queried AFTER the ladder AND carried a
+  duplicated match arm (two hazards at once: the wrong ORDER and a dead
+  second leg). The landing hoists the query; the twin replays the
+  legs-ORDER census (pcre2.ver fires FIRST) and asserts the abort posture
+  fires ZERO ladder rows. Deviation face: the port models the pcre2 size
+  law (:661-:662 <=0 or >64 -> abort->Err) as Ok-with-length-check — the C
+  abort() NEVER surfaces; Err posture cited per the FatalError->Err law.
+
+- 3. THE names-table DEV face (the ground NEVER "fixed"): PIG_SIG_RELOAD_HOSTS
+  names as "reload-attributes" in the C table (cc :115-:120); the port
+  mirrors the face BYTE-EQUAL and the twin pins the honest mismatch. The
+  boundary leg (:316 s >= PIG_SIG_MAX -> "error") lands too. The exit_pronto
+  STATIC init face is TRUE (:164) — a bool the config layer flips; the
+  default-true seat lands as the caller-owned field init face.
+
+- 4. THE ring(4) WRAP face over the landed helpers-ring one-home (cite,
+  NEVER re-fork): the C RingLogic starts rx=0/wx=1 — the rx-cell is DEAD —
+  so the 4-slot ring carries capacity sz-2 = EXACTLY-2 usable. The D5 face
+  pushes 2 + DROPS 2 (the write -1 legs); the raises are signal() returns
+  (0 = ok), NEVER the ring result — a face a naive replay gets backwards.
+  The drains ride SEQUENCED legs; the unsequenced-printf face (four get()
+  legs in one call) would EAT the ring — the probe banked the law, the twin
+  replays it.
+
+- 5. THE boundary-NEVER-invented law (the mock-world faces): the driven legs
+  model the MEASURED host boundaries (non-root setres*id EPERM, chroot
+  refused, initgroups refused, fork held at the bound) — a success arm
+  PAST a boundary would fake a root run. The D13/D14/D15 seed lines ride
+  false-legs ONLY: the jail NEVER entered, the uid NEVER dropped, the
+  daemon once-guard NEVER fired. The chroot log_dir rebase arithmetic
+  (:1035-:1038 root_len >= strlen seat) lands but the driven face stays
+  undriven-past-boundary honest.
+
+- 6. THE pinned-TZ gmt2local face: the harness pins the TZ to
+  America/New_York over a WINTER stamp so the :709-:733 arithmetic is
+  deterministic — -18000 s (EST) with the year-diff dir leg FIRING (121 ->
+  120 across the year boundary) and the yday leg SKIPPED (dir != 0). The
+  twin rebuilds the arithmetic BY HAND (-5h face) and pins the seed pair.
+  Deviation note: the C gmtime_r/localtime_r static-buffer aliasing face
+  (same-date reuse) rides the Parts seam — the port NEVER aliases.
+
+- 7. THE takeover ledger (the child died at budget, staged face, NO report):
+  the harness was authored with set -uo pipefail — a silent-arm risk —
+  fixed forward to set -euo pipefail; THREE authoring pins rode honest
+  drifts and were cold-measured at the row: vectors wc 31 -> 38 (the 7
+  LIVE help stdout lines ride the DEC stream), the copy-tree closure 155
+  -> 154 (the config.h rider OVERWRITES a donor seat), the E4 graft face
+  daq_version_string 1 -> 2 (the error line + the echoed source line BOTH
+  carry the token). The snproc mod.rs holder flipped 6 -> 7 IN this commit
+  (the 62d6fac complete-flip law, walked face, token-safe comment). The
+  landing prose carried one 'allow(' MENTION that broke the row's own
+  ZERO-allows law face — repaired at source to the words, NEVER an
+  attribute added. The E4 bare wall face: cc :27 luajit.h (the host LuaJIT
+  headers absent; the proven -I re-cite rides, NEVER vendored) — the same
+  absent-head family the 24a E4 ladder measured for OpenSSL.
+
+- 8. THE system-lib DECL-rider wall (the 24a openssl precedent re-rides):
+  the host pcap/openssl/pcre2/luajit head faces are MEASURED ABSENT; the
+  copy-local SYNTHETIC DECL riders (config.h + the four heads) EVIDENCE the
+  handoff shape ONLY — NEVER an ABI truth, NEVER vendored; the re-cite law
+  holds: every synthetic face is cited against the real home (the luajit
+  -I re-cite rides the REAL /opt/data/tools/luajit-src for the :27 wall
+  leg) and the D8 banner strings ride SYNTHETIC seats honestly flagged.
+
+
+(Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5353-:5431` — 79 L / 8 bullets, block md5 `b58226b2986616fca1386e57b4ebf422` asserted diff-0 at this pass; row landed 2026-11-25 in-repo commit 5672772 (164th, the code commit carrying the plan+deviation rows) + the docs pass 49dcfd4 (165th) banking the 841-over-90 seed; the takeover ledger: the child died at 106 API calls holding a staged face with NO report — the THIRD staged-face takeover (23e/23i lineage); THREE authoring pins cold-corrected IN-FLIGHT (vectors 31->38 + copy-tree 155->154 + the E4 graft token 1->2 — fix-forward with inline rationale, NEVER a silent re-pin); the harness pipefail order fix (`set -uo` -> `set -euo`) + the o2 cold-tree mkdir order fix; the own pt-carrier arm corrected to the cold-walk face 0 (the child's authoring era misread; fixed AT SOURCE, a foreign arm NEVER moved); the snproc mod.rs holder 6->7 rider-flipped IN-COMMIT (the 62d6fac complete-flip law, token-safe comment); the prose allow-MENTION self-breach repaired at source — the row's own ZERO-allows law face made TRUE, NEVER an attribute added); the own joined h-process token + the PRC_DONE echo-marker ride in-repo docs EXACTLY-0 BY LAW (the hyphen-split family face rides instead).
