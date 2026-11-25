@@ -3925,3 +3925,67 @@ entries. Reviewers should treat this list as the audit surface:
   face (a real file the pin NEVER pre-existed in the CWD).
 
 (Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:4958-:5050` — 93 L / 8 bullets, block md5 `7454917dd4c9774b3f0a68b22dbcc7bf` asserted diff-0 at this pass; row landed 2026-11-24 in-repo commit `a43fe41` (parent `476cfb7`) — the gate-row child THIS time shipped its OWN complete census-flip ledger in-commit (the 23e law taken to heart: 27->28 / 19->20, ten build.sh holders + the Rust twins all rider-flipped sanctioned) and committed BEFORE any budget scare; the docs sibling `8b62809` carries the two cold-chain-surfaced token-leg riders (the pc strict face 13->14 sanctioned one-home REUSE use-path cite; one bare-token join in the 23f twin comment fixed AT SOURCE the bracket law, pin STAYED 0); and the docs-pass OWN token-face repair rider `47278d1` — the fresh-build prose in the docs sync itself typed whole foreign tokens (a 2nd pcgate carrier line, 4 ptracer carriers, the five _harness header forms missing) breaching the per-harness NEXT.md line-pins; repaired AT SOURCE the union-of-pinned-faces law, all pinned faces re-measured EXACT, cold 10-leg chain then ALL rc0); the cold 10-leg chain ALL rc0 at the clean rider face (census walk 28/9/20/1 FIRST, backbone 10 md5 5339c7ee…, the pc leg re-proven 13 assertions/3 cases); the RUNNER tail 49 assertions/10 cases + the O0==O2 vector pair MEASURED receipts; the in-repo plan guard row 'row 23f' rides grep-count-1; the a43fe41 body self-reports the NINETEENTH straight one-commit/one-push landing; the 23f deviations section rides LAST in the in-repo file, extracted via absolute scratch paths only.)
+
+## packet_io packet_tracer MODULE pair (row 23g — packet_tracer_module.cc 262 f5b3507d + packet_tracer_module.h 59 ab0bbe5e @ fe29cbe, THE ZERO-gate control-shell row — the harness token pt + r + mod measured 0 pre-hit; the ONE-home cite faces 14->15 (pc) + 17->18 (pt family) sanctioned IN-COMMIT)
+
+- **THE ZERO-GATE MEASURED FACE**: `grep -c TEST_CASE` = EXACTLY-0 on BOTH row
+  files and the packet_io test CMakeLists carries EXACTLY-2 suites
+  (sfdaq.cc + the 23f tracer cc) — packet_tracer_module NEVER rides a suite.
+  The harness ships ZERO runner TU / ZERO gate.txt (the census STAYS 28/9/20/1,
+  the backbone10 5339c7ee UNMOVED); the ground add_cpputest cite rides the
+  runtime printf form so the harness text NEVER types the joined face.
+- **THE Lua C-API -> caller-fed data face (THE headline deviation)**: the C
+  enable/disable commands read argc/argv straight off a lua_State
+  (luaL_optint/lua_type/luaL_optlstring/lua_toboolean, cc :110-:123 + :181-:195).
+  The landing takes the SAME reads as the LuaEnableArgs INPUT struct (the
+  file_api LuaCFunctionToken precedent): the port NEVER re-implements the Lua
+  stack. The harness DEC closes the gap honestly — the command fn-ptrs from the
+  REAL row get_commands() are invoked against a REAL lua_State (nil + bool
+  legs C6/C7 pin the lua_type/lua_toboolean faces end-to-end through the row).
+- **int -> i32 + the PORT-STORE WRAP law**: luaL_optint hands the C an `int`;
+  the members are uint16_t — sport=70000 STORES 70000 & 0xFFFF = 5536 (the C
+  wrap, NEVER saturation; the landing wraps in wrapping_add form, vectors pin
+  `sport=5536` byte-equal). The (IpProtocol)proto cast = the gcc mod-256
+  low-byte read: proto=300 casts to 44 (C5 pins `0x002C/44`) — the Rust
+  `as u8` wrap IS the same face, cited NOT re-derived.
+- **the set() null-config contract (NEVER-invent-panic law)**: C :221/:223
+  derefs config UNGUARDED (the manager contract: begin() ran first — UB-if-not,
+  NEVER a C check). The Rust returns honest false on None — NO expect, NO
+  debug_assert, NO invented panic face.
+- **the null-tracer debug leg (tr.cc :234-:236)**: with s_pkt_trace null the C
+  PacketTracerDebug::execute prints NOTHING and changes NOTHING (the early
+  return). The Rust execute returns false with ZERO log legs — the silent face
+  replayed, NOT a "not initialized" invention.
+- **the LogMessage-vs-WarningMessage home face**: the regex/match_count/match
+  legs cc :175-:177/:187/:192 ride LogMessage (STDOUT, per-thread), NOT
+  WarningMessage — the landing rides log_message_stdout for those,
+  warning_message ONLY where C warns (the C8/C9 capture census pins the split).
+- **the broadcast wall (witness mirror, NEVER landed)**: main_broadcast_command
+  + AnalyzerCommand ride main/analyzer_command.h behind the
+  framework/sf_module_managers.h wall (the fresh-cp head DIES EXACTLY-1 at
+  cc :31 EVERY build; the DECL riders die EXACTLY-1 at :34/:36). The witness
+  captures the command TYPE + execute_count (the C9 leg pins executed=2
+  type=PACKET_TRACER_DEBUG through the REAL linkage);
+  ControlConn::query_from_lua + BatchedLogManager::set_filter are capture
+  mirrors ONLY (the C19/C20 legs pin the Y:-prefixed filter strings + the
+  nil-conn bypass). The Rust port maps broadcast -> the caller-threaded
+  execute face (the 23c scripted-seam law).
+- **the set_filter clamp face**: the C filter string = "Y:" + to_string(mcr)
+  + ":" + filter — clamp arms pin mcr<=1 -> Y:1: and mcr>=20 -> Y:20: (the
+  EXACTLY-3 arms cc :191-:195; NEVER a bare-Y invention).
+- **the one-home cite faces flipped IN-COMMIT by the 62d6fac law**: this
+  twin's use-paths of the LANDED 23e/23f homes are LEGIT strict-face cites —
+  the pc inclusive face 14->15 (pc""gate :161 arm, the 13->14 rider line
+  STAYS) + the pt family face 17->18 (pt-racer :151 arm). ALL THREE harnesses
+  (pc-gate / pt-racer / this one) re-ran rc0 AT the row — no foreign arm left
+  red. The 23e/23f landing files were NEVER edited.
+- **the stringify anchor face**: `PACKET_TRACER_DEBUG` rides cc :82 (the 59-L
+  h carries NO stringify — the harness python pin + the twin read the .cc).
+- **vectors**: DEC 16L md5 6a6ecc1ab4e0faa8e677dbf0ea2e9062 + FACE-A 7L md5
+  5cdf63c9e8f38c2fbdef0c6d94895cc1, FIRST-RUN-SEED drift-refuse + tamper-proven
+  + O0==O2 BYTE-IDENT on both streams; the LuaJIT version face rides the
+  digit-decomp identity (NEVER a frozen literal) — the vendored
+  /opt/data/tools/luajit-src face REAL EVERY build; tm.o nm census EXACTLY-5
+  lua-name undefs; the probe + FACE-A links UNRESOLVED-0.
+
+(Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5052-:5112` — 61 L / 11 bullets, block md5 `a028389498a6ed76c5a53e66db104edd` asserted diff-0 at this pass; row landed 2026-11-25 in-repo commit `610b947` (parent `47278d1`) — a clean budget-surviving landing (the 23f law): the child measured its ZERO-gate pick, chose the pt-mod harness name pre-censed 0, and SPLIT two joined p-c-gate mentions in its OWN files when the 23e arm flagged them (the token law PROVEN working); the sanctioned in-commit flips pc 14->15 + pt-family 17->18 are the twin's legit one-home use-path cites; the docs sibling `6040d50` carries the strict-ground-name comment repair (two harness comments joined the bare ground-name, four strict holder faces 0->1/1->2/5->6 red in cold chain; fixed AT SOURCE bracket law, every pin UNMOVED — NO face flip needed, the clean 23g landing NEVER edited); the cold 11-leg chain ALL rc0 at the final clean face a0bebf1 (the sf-mod bracket rider in 6040d50-era staged via a0bebf1); the walked census STAYS 28/9/20/1 + backbone 10 `5339c7ee…` MEASURED receipts; the plan guard row '23g' rides grep-count-1; the a-body self-reports the TWENTIETH straight one-commit/one-push landing; the 23g deviations section rides LAST in the in-repo file, extracted via absolute scratch paths only.)
