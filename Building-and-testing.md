@@ -6,7 +6,7 @@ Rust stable (clippy 1.100-era), no build-time C/C++ required:
 
 ```
 cargo build
-cargo test                  # 810 tests (running total at the row-23i face — the sf-daq static-modules DIALECT cargo face, chapter-20 COMPLETE; 88 result-lines): unit (ported upstream suites) + *_parity_test (transcript replays)
+cargo test                  # 825 tests (running total at the row-24a face — the chapter-21 OPENER CLI-assembly pair, the FIRST chapter-21 GATE; 89 result-lines incl the new sn-proc suite + the lib-side initializing() self-test; chapter-20 COMPLETE stays CLOSED at nine rows)
 cargo clippy --all-targets  # gate: ZERO warnings at every commit
 ```
 
