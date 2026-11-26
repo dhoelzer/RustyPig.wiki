@@ -4461,3 +4461,55 @@ entries. Reviewers should treat this list as the audit surface:
   NOT a ground-claim (BANKED).
 
 (Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5478-:5559` — 82 L / 6 bullets, block md5 `5dd9d414178c2863e4768e8413623b49` asserted diff-0 at this pass; row landed 2026-11-26 in-repo commit ebd83af (168th — ONE commit carrying the REBUILT landing 1,193 L + the 7-face harness + the 15-fn twin + the docs rows + the full in-COMMIT holder cascade: mod.rs trio 8->9, the sanctioned tr-acer family 16->17 one-home REUSE rider, packet-tracer 19->20, constraints 18->19, the twin riders 13->14/18->19 — with the walked census UNMOVED 30/9/22/1, NO gate ships on a CONTROL row) + the docs pass 53e2ee0 (169th) banking the 870-over-92 seed with 855 absorbed x3. THE row's honest incident face is THE REBUILD: the authoring child died at its call cap fully staged and an ORCHESTRATOR write-accident truncated the UNtracked landing to 0 B (unrecoverable); the rebuild rode the survivor spec — the intact twin as API contract, the cold harness, the NEVER-re-seeded vectors, the docs-row design ledger — and every arm re-ran byte-green; the banked laws: stage fresh landings EARLY, guard computed full-file writes, survivor-spec rebuild works. The own joined token + the DONE echo-marker ride in-repo docs EXACTLY-0 BY LAW (the hyphen-split faces anz-l / an-al-yzer ride instead).
+
+## Row 24e — the main mod-ules register-all MEGA pair (chapter-21, THE FOURTH real gate + THE census flip + THE biggest landing)
+
+## main modules register-all MEGA pair (row 24e, modules.cc 2,491 + modules.h 30 @ fe29cbe)
+
+- THE statics law AGAIN: the cc ^static x43 + THREAD_LOCAL x2 face (the
+  config-cmd trio, the peg tables, the threshold scratch, the pmqs pair)
+  NEVER lands as Rust statics — caller-owned fields on the landing
+  records + the ModulesWorld provider seam (sc()/log()/thread_config()/
+  proto_ref_add() REQUIRED legs; everything else a defaulted CITE leg).
+- THE provider-world seam wall (all CITE DECL, NEVER landed bodies): the
+  PluginManager add_module wall, ModuleManager::get_includer, the
+  managers/action_manager instantiate wall, FileService, the
+  var_dependency resolve legs (REUSE the landed vars.rs faces through
+  the seam), the mp_data_bus object (NOT landed), BatchedLogManager,
+  AnalyzerCommand. The landing NEVER fakes a body past these walls.
+- The register-all ladders land as ORDERED consts (35 + 1) + the
+  ModuleRegistrar ledger seam; the CRASH_MITIGATOR dependent tail is a
+  MEASURED-OFF dialect face (cmake define face 0 — the leg NEVER runs,
+  the mitigation boot NEVER invented); the HAVE_UUID seat rides the
+  IPS_PARAMS table face 12 but the set arm NEVER runs (dialect OFF,
+  the harness A7 face pins 0).
+- The parameter tables: the C Parameter tables carry type-VALIDATION
+  callbacks (range/pair laws) that the landed Parameter record models
+  as DECL seats; the pair-laws ride the C comment cites at each table,
+  the LIVE validation legs stay the framework home's (parameter.rs,
+  NEVER re-forked).
+- p->include / p->rules / p->states: the C IpsPolicy string slots have
+  NO landed policy.rs counterpart (the parse_include family NOT
+  landed): the writes route to the ScWriteBag cite ledger, NEVER an
+  invented policy field (deviation cited at the legs).
+- The C p-end parse legs (ParseIpVar/ParsePathVar/ParsePortVar with the
+  ctx tables): seam legs ride the landed parser/vars.rs homes through
+  the seam (the ctx-arg threading deviation, cited).
+- The C (var, caller) two-arg parse faces -> the landed (var, ret)
+  single-name faces (the caller tag rides the cite, the 23c overload
+  law precedent).
+- The harness mirror replays policy.cc :164 commit_action_variable +
+  the parse-error counter on the witness (landed-home semantics
+  mirrored, NEVER re-ported); the log_errors.cpp :127 reset / :136
+  get pair links the REAL ground home (the landed messages.rs pair
+  cited).
+- gate body #4's set_ips_policy(&policy) posture lands as the
+  GateWorld seam override (the landed NullWorld posture NEVER
+  mutated); the C free-function set/read faces map to the seam borrow
+  (the record-threading deviation).
+- The 4 Catch TEST bodies NEVER replay in the landing (rule (5): the
+  cite-comment face ONLY); the harness runs the REAL ground bodies
+  over the REAL gate_main runner; the twin drives the 12 CHECK legs'
+  assertions through the Rust port.
+
+(Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5562-:5608` — 47 L / 10 bullets, block md5 `26f4d3534289cc89adfe6fdb693595ee` asserted diff-0 at this pass; row landed 2026-11-26 in-repo commit 320224b (170th — ONE commit: landing 3,711 L + the 8-face mod-stor harness + the 559-L 15-fn twin + the docs rows + the FULL in-COMMIT census cascade 30->31 / 22->23 legacy-9 FROZEN tracked-1, 17 build.sh holders + 10 twin riders + the sdsm walker by WALK) + the docs pass eee3387 (171st) banking the 885-over-93 seed with 870 absorbed x3. THE orchestration face: a TWO-GRANDCHILD parallel build under the row child (disjoint paths; git/docs/frozen-harness hands OFF for grandchildren), the orchestrator's INTERIM stage-early safety snapshot (the 24d write-accident law applied preemptively) held-to-green NEVER pushed red, THIRD consecutive self-landing child; the HONEST faces banked: the E4 graft ZERO-drift DIVERGENCE from 24d's 51 (the registry TU pulls no daq wall — the measurement WINS over era faces), the twin's 13-CHECK first-draft miscount (a wrapped CHECK ( excluded) corrected at re-measure, the nm CATCH DELTA 11 honest NOT delta-0, E9-53. The own joined token + the DONE echo-marker ride in-repo docs EXACTLY-0 BY LAW (the hyphen-split faces mod-stor / mod-ules ride instead — the ground NAME rides PATHS with pinned rationale).

@@ -6,7 +6,7 @@ Rust stable (clippy 1.100-era), no build-time C/C++ required:
 
 ```
 cargo build
-cargo test                  # 870 tests (running total at the row-24d face — the chapter-21 FOURTH body, the main anal-yzer loop pair, THE SECOND ZERO-GATE CONTROL row; 92 result-lines incl the new an-al-yzer suite (15 fns, ZERO lib-side legs a THIRD row running); chapter-20 COMPLETE stays CLOSED at nine rows)
+cargo test                  # 885 tests (running total at the row-24e face — the chapter-21 FIFTH body, the main mod-ules register-all MEGA pair, THE biggest landing of the port 3,711 L + the FOURTH real gate (x4 Ips cases, 12 assertions); 93 result-lines incl the new mod-s suite (15 fns, ZERO lib-side legs a FOURTH row running); chapter-20 COMPLETE stays CLOSED at nine rows)
 cargo clippy --all-targets  # gate: ZERO warnings at every commit
 ```
 
