@@ -4374,3 +4374,90 @@ entries. Reviewers should treat this list as the audit surface:
 
 
 (Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5433-:5477` — 45 L / 4 bullets, block md5 `7870a6df0212bdfd857dddbe56529169` asserted diff-0 at this pass; row landed 2026-11-25 in-repo commit a5c4026 (166th, the code commit carrying the plan+deviation rows + the FULL in-commit census-flip riders 29->30 / 21->22 with the legacy-9 FROZEN and the tracked gate face STANDING gre's ONLY) + the docs pass 0131295 (167th) banking the 855-over-91 seed; the FIRST child since 24a to author, cold-green, commit and PUSH ITS OWN row — its cold cargo honestly caught ONE census-rider miss and FOLDED IT pre-push (NEVER an amend post-push); the FIRST gate ever run over the REAL libluajit.a BOTH ways green ('All tests passed (1 assertion in 1 test case)'), headers -I the vendored tree ONLY never vendored; the generated lua_bootstrap/lua_finalize heads REPLAYED via the REAL lua_wrap.sh into the copy tree ONLY (5,084 + 3,847 B pinned, wrapper +65/+62) — the 23i generated-product law honored with REPLAY not invention; the 16-leg cold chain ALL rc0 with the new leg leading, the census 30/9/22/1 echoed every leg; the own joined token + the DONE echo-marker ride in-repo docs EXACTLY-0 BY LAW (the hyphen-split face rides instead).
+
+## Row 24d — the main anal-yzer loop pair (chapter-21, THE SECOND zero-gate CONTROL row after 24b)
+
+## main anal-yzer loop pair (row 24d — main/analyzer.cc 1164 b917d167 + main/analyzer.h 177 8f51a8a7 @ fe29cbe = 1,341 L — THE chapter-21 FOURTH body, the analysis-LOOP PAIR = the state ladder + the command facility + the file-local RetryQueue; THE SECOND ZERO-gate CONTROL row (the 24b pattern): the in-TU TEST faces EXACTLY-0 + the ONE UNIT_TEST_BUILD friend post whose dialect host is ABSENT find-0; the walked census STAYS 30/9/22/1 — NO gate ships HERE; the landing src/main/analyzer.rs 1193 L (MEASURED face; the authored 879 draft face re-pinned at source, the cite-integrity sweep added the back-half cite legs); the THIRD ground face src/main.h 67 L 2b487dd0 rides CITES ONLY (the exit sibling :25 — the row branches on the CLASS MEMBER seat); the harness token MEASURED 0 pre-hit (the anz-l family); the seed 855 x3 NEVER moved here — the docs sibling banks the new one)
+
+- 1. THE ZERO-GATE POSTURE MEASURED EVERY BUILD BY WALK (the 24b control
+  law re-ridden): the .cc TEST_CASE/CHECK/UNIT_TEST faces EXACTLY-0 x3;
+  the .h carries EXACTLY-1 UNIT_TEST_BUILD friend post (h :126) whose
+  dialect class (the AnalyzerTestAccess shape) lives ONLY in the ground
+  test dir — the host find-0 OUTSIDE it; the main/test CMake carries
+  EXACTLY-2 add_cpputest dialect faces and the row .cc rides the
+  ENABLE_SHELL-conditional distill seat ONLY (a SHELL-era CMake SEAT,
+  NOT a TEST host; the CppUTest dialect host ABSENT on the host
+  MEASURED); the row rides main/CMakeLists the .cc x1 + the .h x1 PLAIN
+  seats (the ENABLE_SHELL pair :20/:22 wraps the ac-sh-ell pair,
+  OUTSIDE the row seats — the walked CMake-context face); NO gate.txt
+  NO gate_main EVER ships — the walked census 30 on-disk / 9 legacy
+  4826fc22 FROZEN / 22 lineages / tracked-1 gre UNMOVED, the 24c flip
+  STAYS the LAST census move (BANKED).
+- 2. THE DAQ MSG-TYPE SEATS LAND ROW-SCOPED OVER THE REAL SDK face: the
+  landed 23a sf-daq home carries the rstat + verdict constants (the
+  REUSE one-home, pub-used through the landing, NEVER re-forked) but NO
+  DAQ_MSG_TYPE_* seat; the row adds four pub consts over the REAL
+  libdaq daq_common.h :82-:85 values (1,2,3,4) cited to the SDK head —
+  NEVER a synthetic graft, NEVER an ABI claim (the SDK-version seats
+  stay SYNTHETIC mirrors). The deny-seat name rides the LANDED home's
+  DAQ_VERDICT_BLACKLIST (the twin's first draft reached for a
+  DAQ_VERDICT_DENY the home NEVER names — caught at source, restored,
+  BANKED as an authoring self-breach).
+- 3. THE EXIT SEAT LANDS AS THE CLASS MEMBER (h :154 / cc :1097/:1114/
+  :1128 — THREE writer legs, the run() codec-fail leg NEVER skipped):
+  the main.h :25 GLOBAL sibling stays the 24b processp home's seat —
+  CITED NEVER merged (the honest C face has BOTH; the analyzer loop
+  branches on the member). The command facility lands as BOOKKEEPING
+  ONLY: the AnalyzerCommand + AC* wall (ACPause..ACStop, the REAL wall
+  names — the first draft's Reload*Command family was a FABRICATION
+  caught by grep-0 + fixed at source, BANKED) is a CITE: a copy-closure
+  DECL rider + a shape-only witness mirror; the harness probes serve
+  MOCK commands at that seam. The private show_source /
+  apply-instrument / clear-file-data seats are NEVER called by ANY
+  runner — the harness ships EXACTLY-0 -fno-access-control faces (the
+  FACE-A ladder stays record-face-only; the banner prints LIVE through
+  the operator() pass, the pcap_show TRUE + run_num 2 newline-leg face;
+  the early -fno-access-control authoring draft removed AT SOURCE,
+  BANKED).
+- 4. COUNTER + CLOCK SEATS RIDE THE SCRIPTED WORLD (the banked
+  scripted-clock law): the pair's 2 THREAD_LOCAL record legs (the
+  global-bare daq counters + the ns packet counters) live as harness
+  mirror seats with deterministic scripted arms (the probe's
+  rstat/msg-per-receive ladder: TIMEOUT idle x2, the INTERRUPTED
+  kick+command drains, the OK batches with skip x2 + SOF/EOF/OTHER +
+  the pause-after 3-3 zero-roll, the uncompleted FALSE-mock parked +
+  the second-pass STOP re-arm); the Rust landing models the SAME faces
+  as caller-owned caller-fed fields (the statics law). The real-time
+  packet-clock legs (gettimeofday/timeradd/timercmp) land as i64-pair
+  math VERBATIM (the usec-carry + the head-of-line strict-compare faces
+  pinned by the twin); the packet_gettimeofday seat rides the seam,
+  NEVER a wall-clock claim.
+- 5. LANDING CITE-INTEGRITY SWEEP (an honest authoring drift banked):
+  the back-half cc : cite map rode ~+13 lines off the ground map while
+  the first half rode exact — a systematic line-map drift, RE-PINNED to
+  the grep-measured ground map in a full-file sweep (the ladder consts
+  INIT 21 — the :666 policy-fetch leg rides, the first draft's 20-entry
+  const SKIPPED it — + TERM 22 + 9, the retry-drain legs NEVER folded);
+  the reap do-while landed the size-BEFORE-pop face (cc :798, the first
+  draft read the size AFTER the pop — caught against the ground body,
+  the N=3/1/0 arithmetic now pinned); the ctor tail set_state(NEW)
+  (cc :818) landed the poke + watchdog-off legs (the first draft missed
+  the LIVE ctor legs — the P0 vector pins them); the harness graft-face
+  pin rode an honest scratch-era 59 vs the tracked-cold 51 face —
+  corrected AT SOURCE at the cold run, BANKED.
+- 6. THE WITNESS WALL SET MIRRORS THE GROUND TEST STUB WALL WITHOUT
+  COPYING IT: the ground src/main/test/distill_verdict_stubs.h (277 L)
+  names the SAME wall the row drives; the harness witness ships its OWN
+  shape-only capture set (EVERY namespace placement rides the row .o's
+  OWN nm -C census face — the bare-name global seats
+  InitTag/CleanupTag/EventTrace_*/SFRF_Alloc/snort_ignore vs the
+  ns-scoped manager legs were compiler-ENFORCED, the first draft's
+  ns-placements fixed at source, BANKED); BODIES NEVER land, the rec()
+  legs feed the DEC order ladder ONLY; the row's OWN perf-stats seat
+  (the daqPerfStats definition) is NEVER mirrored (the E9 twin law);
+  the hwloc seat rides the proven excision (host head ABSENT
+  MEASURED). The snort_ignore mirror returns TRUE so the main-hook seat
+  stays LIVE through the packet legs — an honest harness-scripted arm,
+  NOT a ground-claim (BANKED).
+
+(Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5478-:5559` — 82 L / 6 bullets, block md5 `5dd9d414178c2863e4768e8413623b49` asserted diff-0 at this pass; row landed 2026-11-26 in-repo commit ebd83af (168th — ONE commit carrying the REBUILT landing 1,193 L + the 7-face harness + the 15-fn twin + the docs rows + the full in-COMMIT holder cascade: mod.rs trio 8->9, the sanctioned tr-acer family 16->17 one-home REUSE rider, packet-tracer 19->20, constraints 18->19, the twin riders 13->14/18->19 — with the walked census UNMOVED 30/9/22/1, NO gate ships on a CONTROL row) + the docs pass 53e2ee0 (169th) banking the 870-over-92 seed with 855 absorbed x3. THE row's honest incident face is THE REBUILD: the authoring child died at its call cap fully staged and an ORCHESTRATOR write-accident truncated the UNtracked landing to 0 B (unrecoverable); the rebuild rode the survivor spec — the intact twin as API contract, the cold harness, the NEVER-re-seeded vectors, the docs-row design ledger — and every arm re-ran byte-green; the banked laws: stage fresh landings EARLY, guard computed full-file writes, survivor-spec rebuild works. The own joined token + the DONE echo-marker ride in-repo docs EXACTLY-0 BY LAW (the hyphen-split faces anz-l / an-al-yzer ride instead).
