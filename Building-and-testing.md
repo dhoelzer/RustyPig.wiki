@@ -6,7 +6,7 @@ Rust stable (clippy 1.100-era), no build-time C/C++ required:
 
 ```
 cargo build
-cargo test                  # 841 tests (running total at the row-24b face — the chapter-21 SECOND body, the main signal/privilege owner pair, THE ZERO-gate CONTROL row; 90 result-lines incl the new h-process suite (16 fns, ZERO lib-side legs this row); chapter-20 COMPLETE stays CLOSED at nine rows)
+cargo test                  # 855 tests (running total at the row-24c face — the chapter-21 THIRD body, the main Lua-shell pair, THE FIRST GATE OVER THE REAL LuaJIT VM; 91 result-lines incl the new sh-ell suite (14 fns, ZERO lib-side legs this row); chapter-20 COMPLETE stays CLOSED at nine rows)
 cargo clippy --all-targets  # gate: ZERO warnings at every commit
 ```
 

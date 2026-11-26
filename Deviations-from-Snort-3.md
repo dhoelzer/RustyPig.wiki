@@ -4322,3 +4322,55 @@ entries. Reviewers should treat this list as the audit surface:
 
 
 (Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5353-:5431` — 79 L / 8 bullets, block md5 `b58226b2986616fca1386e57b4ebf422` asserted diff-0 at this pass; row landed 2026-11-25 in-repo commit 5672772 (164th, the code commit carrying the plan+deviation rows) + the docs pass 49dcfd4 (165th) banking the 841-over-90 seed; the takeover ledger: the child died at 106 API calls holding a staged face with NO report — the THIRD staged-face takeover (23e/23i lineage); THREE authoring pins cold-corrected IN-FLIGHT (vectors 31->38 + copy-tree 155->154 + the E4 graft token 1->2 — fix-forward with inline rationale, NEVER a silent re-pin); the harness pipefail order fix (`set -uo` -> `set -euo`) + the o2 cold-tree mkdir order fix; the own pt-carrier arm corrected to the cold-walk face 0 (the child's authoring era misread; fixed AT SOURCE, a foreign arm NEVER moved); the snproc mod.rs holder 6->7 rider-flipped IN-COMMIT (the 62d6fac complete-flip law, token-safe comment); the prose allow-MENTION self-breach repaired at source — the row's own ZERO-allows law face made TRUE, NEVER an attribute added); the own joined h-process token + the PRC_DONE echo-marker ride in-repo docs EXACTLY-0 BY LAW (the hyphen-split family face rides instead).
+
+
+## Row 24c — the main Lua-shell pair (chapter-21, THE FIRST real-VM gate + the full census flip)
+
+## main Lua-shell pair (row 24c — main/shell.cc 944 cb7f74e8 + main/shell.h 161 8b2de00a @ fe29cbe = 1,105 L — THE chapter-21 THIRD body, the Shell class = ONE REAL LuaJIT state per policy file; THE THIRD REAL GATE ROW: the EXACTLY-1 in-TU Catch TEST_CASE :928 (the tag NEVER typed joined) + ONE CHECK :938 over REAL libluajit.a; the landing src/main/shellp.rs 615 L; the THIRD ground face src/main.h 67 L 2b487dd0 rides CITES ONLY NEVER lands; the harness token MEASURED 0 pre-hit (the sh-ell family); the CENSUS FLIPPED 29->30 on-disk gates / 21->22 lineages / the legacy 9 x 4826fc22 FROZEN / tracked STAYS gre's ONLY; seed 841 x3 NEVER moved here — the docs sibling banks the new one)
+
+- 1. THE GATE POSTURE LANDED HONEST (the chapter-21 SECOND real gate face):
+  the gate runs OVER THE REAL vendored LuaJIT (libluajit.a BY PATH, the
+  headers -I the vendored tree ONLY, NEVER vendored fresh, NEVER a stub
+  pretending LuaJIT — the ctor boots a real VM; install() resolves the real
+  luaL_register T def). The gate's ONE CHECK pins the stack BALANCE law
+  (init_stack == stack after install); the harness DEC D4 face replays the
+  SAME arithmetic over the real stack (bal/bal2/noop_nil faces) BEFORE the
+  gate leg. Honest divergence vs 24a re-recorded: the 22a SEGV posture NEVER
+  surfaces here (the ctor owns its OWN state; the gate case NEVER derefs
+  get_conf — boot posture MEASURED both ways rc0 GREEN EVERY build).
+
+- 2. THE GENERATED-HEADS DIALFACE (the 23i law; REPLAY = the honest
+  mechanism): main/CMakeLists :65-:74 outputs lua_bootstrap.h + lua_finalize.h
+  via ../lua_wrap.sh; the products NEVER exist on disk and are NEVER invented
+  at fixed paths. The harness RE-RUNS the REAL ground script over the REAL
+  bootstrap.lua + finalize.lua INTO THE COPY TREE ONLY (5,084 B + 3,847 B
+  MEASURED pinned — 5,019 + 3,785 B of ground .lua + the raw-string wrapper
+  +65/+62). ZERO synthetic riders ride these faces; the ffi.cdef legs inside
+  (6 + 10 ffi.C call sites by WALK) get the shape-only witness mirror ONLY —
+  the bodies NEVER land.
+
+- 3. THE NEVER-LAND WALL (the nm census, MEASURED 58 plain / 72 ut app-undef):
+  the SnortConfig / PolicyMap / ModuleManager / dump-engine (BaseConfigNode
+  family) / parse-location / log / version-source bodies ride fresh-cp DECL
+  riders + the shape-only witness (witness_shellrow.cc NEVER claimed as the
+  real engine) + the SYNTHETIC copy-local DECL riders for the ABSENT host
+  openssl/pcap/pcre2 version-query seats ONLY (NEVER an ABI claim, find-0
+  MEASURED); ONE REAL ground body links — src/lua/lua.cc, the ManageStack
+  RAII owner TU the landed src/lua home cites. The config-dump walker lands
+  the WALKER legs over a minimal node shape (the descend-MISS face surfaces
+  the ground's UNCHECKED get_node deref as the honest miss — the assert seat
+  NEVER invents a descent).
+
+- 4. THE statics->fields law + the ctor ORDER face: every class-static
+  (fatal / current_shells / s_close_table / lua_sandbox + the sandbox_env
+  table face) lands as caller-owned ShellWorld fields — ZERO new statics,
+  ZERO new allow-attrs, ZERO un-safe (the twin's self-scan needles ride
+  runtime-built faces so the SELF-check NEVER joins the token it counts —
+  an authoring self-join caught + fixed at source, BANKED). The ctor order
+  ladder (newstate -> push -> atpanic -> openlibs -> file seats -> loaded-
+  FALSE -> bootstrap load -> installs -> userdata/setglobal -> bootstrapped-
+  flip + pop) is pinned 11 legs; the pre-boot allowlist seat lands on the
+  INTERNAL list because bootstrapped flips AFTER the ctor's own append legs.
+
+
+(Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5433-:5477` — 45 L / 4 bullets, block md5 `7870a6df0212bdfd857dddbe56529169` asserted diff-0 at this pass; row landed 2026-11-25 in-repo commit a5c4026 (166th, the code commit carrying the plan+deviation rows + the FULL in-commit census-flip riders 29->30 / 21->22 with the legacy-9 FROZEN and the tracked gate face STANDING gre's ONLY) + the docs pass 0131295 (167th) banking the 855-over-91 seed; the FIRST child since 24a to author, cold-green, commit and PUSH ITS OWN row — its cold cargo honestly caught ONE census-rider miss and FOLDED IT pre-push (NEVER an amend post-push); the FIRST gate ever run over the REAL libluajit.a BOTH ways green ('All tests passed (1 assertion in 1 test case)'), headers -I the vendored tree ONLY never vendored; the generated lua_bootstrap/lua_finalize heads REPLAYED via the REAL lua_wrap.sh into the copy tree ONLY (5,084 + 3,847 B pinned, wrapper +65/+62) — the 23i generated-product law honored with REPLAY not invention; the 16-leg cold chain ALL rc0 with the new leg leading, the census 30/9/22/1 echoed every leg; the own joined token + the DONE echo-marker ride in-repo docs EXACTLY-0 BY LAW (the hyphen-split face rides instead).
