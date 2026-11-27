@@ -6,7 +6,7 @@ Rust stable (clippy 1.100-era), no build-time C/C++ required:
 
 ```
 cargo build
-cargo test                  # 900 tests (running total at the row-24f face — the chapter-21 SIXTH body, the main snort-module config-owner pair as THE THIRD zero-gate CONTROL (census UNMOVED 31/9/23/1 — no gate, the newest lineage STAYS the 24e tail); 94 result-lines incl the new sn-mod suite (15 fns, ZERO lib-side legs a FIFTH row running); chapter-20 COMPLETE stays CLOSED at nine rows)
+cargo test                  # 915 tests (running total at the row-24g face — the chapter-21 SEVENTH body, the main snort-config owner pair, the FOURTH zero-gate control)
 cargo clippy --all-targets  # gate: ZERO warnings at every commit
 ```
 
