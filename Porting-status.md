@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **709 tracked files**, **84,632 lines of Rust** across **190** `src/*.rs`,
-**68** parity replay suites, **75** C++ ground-truth harnesses (all tracked), **177 commits**,
-**915 cargo tests green**, clippy 0 warnings.
+Current repository: **718 tracked files**, **85,650 lines of Rust** across **190** `src/*.rs`,
+**69** parity replay suites, **76** C++ ground-truth harnesses (all tracked), **180 commits**,
+**930 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -22,7 +22,7 @@ Rows in landing order; pending rows in size-ranked order.
 | 24e | `modules.{cc,h}` — 2,521 | ✅ | Register-all-modules MEGA pair — biggest landing to date, with a real gate (census flipped 30→31). |
 | 24f | `snort_module.{cc,h}` — 1,431 | ✅ | SnortModule config-owner pair; third zero-gate control; its chain needed one post-commit family rider, then closed 19/19. |
 | 24g | `snort_config.{cc,h}` — 1,936 | ✅ | Config-owner pair — the largest header pair of the port; fourth zero-gate control (census held 31/9/23/1). |
-| 24h | `policy.{cc,h}` — 902 | 🔵 **IN PROGRESS** | The IpsPolicy owner pair; its three in-TU Catch cases compile and run as the gate. The gate census flips 31→32 / 23→24 as this row lands. |
+| 24h | `policy.{cc,h}` — 902 | ✅ | The po-li-cy owner pair — the fifth real gate row: its three in-TU Catch cases (`[IpsPolicy]`) compiled and ran for real, and the gate census flipped by walk to 32 on-disk / 24 lineages (legacy 9 frozen; the tracked gate face stays gre's only). Landed as an extension of the earlier 222-line `policy.rs` seat to 1,240 lines — one home, never re-forked. |
 | — | `analyzer_command.{cc,h}` — 850 | ⬜ queued next | Zero-gate candidate ranked first after 24h. |
 | — | `help.{cc,h}` — 411 | ⬜ queued | Ranks after the command pair. |
 | — | `network_module.{cc,h}` — 137 | ⬜ queued | Last `main/` body; chapter 21 closes here. |

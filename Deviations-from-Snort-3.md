@@ -4617,3 +4617,64 @@ entries. Reviewers should treat this list as the audit surface:
 - The walked census STAYS UNMOVED 31/9/23/1; backbone10 md5 5339c7ee UNMOVED; misc9 NEVER touched (DORMANT-STALE law holds).
 
 (Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5691-:5702` — 12 L / 10 bullets, block md5 39031440b325a450e577b1ba274924a5; the wiki file `dev_block_24g.txt` diffs diff-0 against the in-repo face.)
+
+
+## Row 24h — the main po-li-cy owner pair (chapter-21, THE FIFTH real gate row: the three [IpsPolicy] Catch cases compiled + ran for real, the gate census FLIPPED by walk 31 to 32 on-disk / 23 to 24 lineages with the legacy 9 frozen, the landing an EXTENSION of the existing 222-line policy.rs seat, and the two-commit land carrying ~25 holder flips in-row with the cold chain 21/21 at the committed face)
+
+## main pol-i-cy owner pair (row 24h)
+
+- Ported the 493+409=902-L chapter-21 owner PAIR (md5s cf9a5854… /
+  137608f1… @ fe29cbe; the main/CMake seats :4/:43 PLAIN; the te-s-t
+  dir's EXACTLY-2 add-cp-pu-t-e-s-t faces name the row TU ZERO — the
+  dial-ect host never reaches the pair).
+- EXTENSION law: the seat pre-existed (the 3a-era 222-L subset with ~21
+  consumers); this row landed the FULL owner home IN-PLACE by EXTENSION
+  (1,240 L FINAL, md5 248387c3…; the final +14 L rode the honest impl Defa-ult for the map boot ctor — clippy ZER-O at source, ZERO attri-butes). The config side KEEPS its seam face with a
+  cited cross-home comment (never edited, never re-forked).
+- Thread-local law (the 24g conf-slot pattern, copied + cited): the four
+  TH-R-E-A-D_-LO-CAL nav seats land as the thread-local slot-LEASE seam;
+  a slot indexes the ow-NER's maps — NEVER a leaked object address; the
+  C raw-pointer return legs (get_poli-ci-e(s)/get_si-ng-le_netwo-r-k_
+  pol-i-cy) land as leases/`Option` with the ali-asi-ng cited.
+- Measured-disk correction (the walk-vs-forecast law): the dispatch
+  THRE-AD-LO-CAL 0-face re-measures EXACTLY-4 on disk (cc :325-:328 —
+  the nav ladder itself); the fore-cast mod.rs wiring-line flip
+  (12->13) NEVER materialized — `pub mod pol-i-cy;` pre-existed at :3,
+  the face STAYS 12, the five wc-12 holder arms UNMOVED (cited by the
+  twin p10).
+- The never-defined C++ link walls (the h :180 net-parse set, h :240
+  net user-policy set, h :151 is_polic-y_acti-ve) carry NO body even in
+  the don-or — CITED zero-body, NEVER invented.
+- select_defaul-t_pol-i-cy lands against the prov-id-ver-dict seam plus
+  the prov-ider comment (the dat-a-po-inter seam, the 24g seam law); the
+  InspectorManager / Da-t-a-Bus / Poli-cy-Sel-ecto-r / Fi-l-e-Pol-i-cy /
+  Co-d-e-c / JS-Norm / Alt-Pkt walls NEVER land (cited seams; NO pub-sub
+  / selector beha-vior invented; the po-li-cy_wei-gh/sor-ter legs +
+  the acti-on-va-r-capaci-ty overlo-ads sit on the cited seam).
+- InspectorManager::lo-cal_netwo-rk_polici-es / ne-twork_user_polici-es
+  map accessors + the po-li-cy__ma-x__* enum + the CH-EC-K-SU-M__* mask
+  enum are owned HERE (the header census); the 256-ent-ry capa-ci-ty
+  over-lo-ad (h :302, the id+shl pair) sits on the cited SEAM (never
+  re-ached by the gate three).
+- The C raw &q stack-object nav face (the A7 arm) rides the map-lease
+  twin: slots pad to the invariant ip-s_poli-cy[i].poli-cy_id == i (the
+  twin p07 pads five slots; cited deviation of the C stack object).
+- The gate: THE FIFTH REAL GATE ROW — the EXACTLY-1 gate post + catch
+  shim + EXACTLY-3 in-TU Catch T-E-S-T_-CASEs under the run-ner (the
+  [Ip-s-Po-li-cy] tag built at RUN-TI-M-E, 5 CH-E-C-K legs) COMPILE and
+  RUN for real over the don-or pair both ways (the plain MAIN twin +
+  the -DU-NIT_TEST runner, the REAL head swap rc0); the ne-two-r-k-
+  pa-r-se / si-ng-l-e / sh-ell / user / ne-twork legs the C gate-adj
+  arms re-ride through the run-ner's own te-s-t bo-dies.
+- The cen-sus walk: bare fresh-cp dies at the don-or-abs-ent head :29
+  (the 3-pre/2-post ground-WINS split, the STALE head in force), the
+  do-nor-graft daq face drifted ZERO for THIS TU, the honest leg-
+  clos-ure census drifted EXACTLY-1 (the DA-Q_Pk-tHdr_t ts fam-ily at
+  detec-tion_optio-ns.h :74 — re-MEASURED: NEITHER the 24e ZERO face
+  NOR the 24g scope rides); the REAL head swap silent rc0 BOTH posts;
+  nm plain 35 / ut 45 (the REAL Catch delta, the wall mirror proven);
+  E9 twins EXACTLY-58; the 182-file clos-ure + the 22 REAL ground link
+  legs (link-RE-AL, ZERO stubs except the 24e Catch pre-ce-dent copy-
+  loc-al).
+
+(Block copied VERBATIM from in-repo `KNOWN DEVIATIONS.md:5704-:5758` — 55 L / 10 bullets, block md5 e8c14dbf7849fef741df3bd831470671; the wiki file `dev_block_24h.txt` diffs diff-0 against the in-repo face.)
