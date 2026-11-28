@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **736 tracked files**, **88,632 lines of Rust** across **192** `src/*.rs`,
-**71** parity replay suites, **78** C++ ground-truth harnesses (all tracked), **185 commits**,
-**961 cargo tests green**, clippy 0 warnings.
+Current repository: **745 tracked files**, **89,050 lines of Rust** across **193** `src/*.rs`,
+**72** parity replay suites, **79** C++ ground-truth harnesses (all tracked), **189 commits**,
+**976 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -25,7 +25,7 @@ Rows in landing order; pending rows in size-ranked order.
 | 24h | `policy.{cc,h}` — 902 | ✅ | The po-li-cy owner pair — the fifth real gate row: its three in-TU Catch cases (`[IpsPolicy]`) compiled and ran for real, and the gate census flipped by walk to 32 on-disk / 24 lineages (legacy 9 frozen; the tracked gate face stays gre's only). Landed as an extension of the earlier 222-line `policy.rs` seat to 1,240 lines — one home, never re-forked. |
 | 24i | `analyzer_command.{cc,h}` — 850 | ✅ | The analyzer-command owner pair — fifth zero-gate control: TEST faces exactly 0 and the census held unmoved at 32/9/24/1, landed as one commit with the mod.rs cascade firing for real (12→13 across 13 holders). The gate lineage stays the 24h policy harness; this row's fresh-cp E4 leg measured five graft-face drifts, beating another era assumption. |
 | 24j | `help.{cc,h}` — 411 | ✅ | The help/usage owner pair — sixth zero-gate control: census held unmoved at 32/9/24/1 and the full usage-banner stream replayed byte-identical through the Rust home. The mod.rs wiring cascade fired genuinely again (13→14 across fifteen holders), including two held-over faces the earlier twins pre-instrumented to flip exactly at this row. |
-| — | `network_module.{cc,h}` — 137 | ⬜ queued | Last `main/` body; chapter 21 closes here. |
+| 24k | `network_module.{cc,h}` — 179 | ✅ | The chapter-21 closer: the smallest `main/` pair of the chapter as the seventh zero-gate control — census unmoved at 32/9/24/1, mod.rs cascade 14→15 across 17 holders. Its DAQ-module legs reuse the earlier packet_io DAQ homes instead of re-declaring them, and the chain's own token sweeps caught three self-hits fixed in a carrier rider — all eleven `main/` bodies now done. |
 
 ## Earlier chapters — all completed
 
