@@ -3,13 +3,13 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **745 tracked files**, **89,050 lines of Rust** across **193** `src/*.rs`,
-**72** parity replay suites, **79** C++ ground-truth harnesses (all tracked), **189 commits**,
-**976 cargo tests green**, clippy 0 warnings.
+Current repository: **756 tracked files**, **91,718 lines of Rust** across **194** `src/*.rs`,
+**73** parity replay suites, **80** C++ ground-truth harnesses (all tracked), **192 commits**,
+**991 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
-## Chapter 21 — `main/` bodies (the current chapter)
+## Chapter 21 — `main/` bodies (closed at 24k: all eleven bodies done)
 
 Rows in landing order; pending rows in size-ranked order.
 
@@ -26,6 +26,16 @@ Rows in landing order; pending rows in size-ranked order.
 | 24i | `analyzer_command.{cc,h}` — 850 | ✅ | The analyzer-command owner pair — fifth zero-gate control: TEST faces exactly 0 and the census held unmoved at 32/9/24/1, landed as one commit with the mod.rs cascade firing for real (12→13 across 13 holders). The gate lineage stays the 24h policy harness; this row's fresh-cp E4 leg measured five graft-face drifts, beating another era assumption. |
 | 24j | `help.{cc,h}` — 411 | ✅ | The help/usage owner pair — sixth zero-gate control: census held unmoved at 32/9/24/1 and the full usage-banner stream replayed byte-identical through the Rust home. The mod.rs wiring cascade fired genuinely again (13→14 across fifteen holders), including two held-over faces the earlier twins pre-instrumented to flip exactly at this row. |
 | 24k | `network_module.{cc,h}` — 179 | ✅ | Chapter-21 closer: smallest `main/` pair, seventh zero-gate control; census unmoved at 32/9/24/1, mod.rs cascade 14→15. Its DAQ legs reuse the earlier packet_io homes; all eleven `main/` bodies are done. |
+
+## Detection-option campaign — chapter 19 track (the active chapter)
+
+Rows land largest-block-first by measurement; the gate/census laws carried from chapters 20-21.
+
+| Row | Ground pair | Status | Summary |
+|---|---|---|---|
+| 19b | `detection_options.{cc,h}` — 1,512 | ✅ | Campaign opener, eighth real gate row: six in-TU Catch cases run for real (56 assertions); the gate census flipped 32→33. Matcher legs reuse the landed rule-tree and hash homes. |
+
+Next in this chapter (measured rank order): the `detection/` remaining bodies (`detect`, `fp_create`, `fp_detect`, `ips_context`, `extract`, `event_trace`, `regex_offload`, `pcrm`, `service_map`, `tag`) and then the `ips_options/` option-engine fleet.
 
 ## Earlier chapters — all completed
 
@@ -48,7 +58,7 @@ Rows in landing order; pending rows in size-ranked order.
 | plan row `16b` (LogLevels) | ✔ stale | Closed as stale: `snort_types.h` is pure macros — the subsystem does not exist in this tree. |
 | remaining `helpers/{hyper_search,markup,…}` | ⬜ | Non-hyperscan remainders only; hyperscan-dependent parts are excluded by design. |
 | plan row `3` | ⬜ | ips_options meta modules (flowbits/sid/rev/msg/gid/metadata subset) + a real `IpsManager`. |
-| plan row `5` | ⬜ | `detection/detection_options` + option tree, `filters/`, `managers/` — the rank-last campaign, opened when the `main/` rows are exhausted. |
+| plan row `5` | 🔵 | The detection-option campaign — opened at row 19b (`detection_options` owner pair landed); `filters/` and `managers/` remainders still queued. |
 | plan row `19` | ⬜ | Detection option engines (subset); independent of the closed framework/main track. |
-| plan row `21` | ⬜ | `main/` CLI end-to-end `snort -q -c` PCAP parity — waits on chapter 21 completing. |
+| plan row `21` | ⬜ | `main/` CLI end-to-end `snort -q -c` PCAP parity — chapter 21 is closed, so this is now unblocked and ranks after the option campaign. |
 | codecs / file_api / framework / packet_io test-side CppUTest material | ⬜ | Residual per-row upstream test code only; the code side of every listed chapter is complete. |

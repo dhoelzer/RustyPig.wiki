@@ -6,7 +6,7 @@ Rust stable (clippy 1.100-era), no build-time C/C++ required:
 
 ```
 cargo build
-cargo test                  # 976 tests (running total at the row-24k face — the chapter-21 CLOSER row, the main network-module owner pair, the seventh zero-gate control row)
+cargo test                  # 991 tests (running total at the row-19b face — the detection-option campaign OPENER row, the detection_options owner pair, the eighth real gate row-gate control row)
 cargo clippy --all-targets  # gate: ZERO warnings at every commit
 ```
 
