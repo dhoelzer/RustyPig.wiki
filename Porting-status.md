@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **756 tracked files**, **91,718 lines of Rust** across **194** `src/*.rs`,
-**73** parity replay suites, **80** C++ ground-truth harnesses (all tracked), **192 commits**,
-**991 cargo tests green**, clippy 0 warnings.
+Current repository: **765 tracked files**, **96,230 lines of Rust** across **195** `src/*.rs`,
+**74** parity replay suites, **81** C++ ground-truth harnesses (all tracked), **195 commits**,
+**1001 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -34,8 +34,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 | Row | Ground pair | Status | Summary |
 |---|---|---|---|
 | 19b | `detection_options.{cc,h}` — 1,512 | ✅ | Campaign opener, eighth real gate row: six in-TU Catch cases run for real (56 assertions); the gate census flipped 32→33. Matcher legs reuse the landed rule-tree and hash homes. |
+| 19c | `fp_create.{cc,h}` — 1,774 | ✅ | Ninth zero-gate control: census unmoved at 33/9/25/1; the port's largest landing (4,511 lines over landed port/parser/treenode homes), paying part of the framework-installer debt. |
 
-Next in this chapter (measured rank order): the `detection/` remaining bodies (`detect`, `fp_create`, `fp_detect`, `ips_context`, `extract`, `event_trace`, `regex_offload`, `pcrm`, `service_map`, `tag`) and then the `ips_options/` option-engine fleet.
+Next in this chapter (measured rank order): `fp_detect` (1,503 L, rank-1), then `extract`, `tag`, `context_switcher`, `ips_context`, `regex_offload`, `detection_module`, `service_map`, `detect`, `pcrm`, `event_trace`, `ips_context_chain`, `ips_context_data`, and then the `ips_options/` option-engine fleet.
 
 ## Earlier chapters — all completed
 
