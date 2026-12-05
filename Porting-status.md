@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **765 tracked files**, **96,230 lines of Rust** across **195** `src/*.rs`,
-**74** parity replay suites, **81** C++ ground-truth harnesses (all tracked), **195 commits**,
-**1001 cargo tests green**, clippy 0 warnings.
+Current repository: **774 tracked files**, **99,375 lines of Rust** across **196** `src/*.rs`,
+**75** parity replay suites, **82** C++ ground-truth harnesses (all tracked), **197 commits**,
+**1012 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -35,8 +35,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 |---|---|---|---|
 | 19b | `detection_options.{cc,h}` — 1,512 | ✅ | Campaign opener, eighth real gate row: six in-TU Catch cases run for real (56 assertions); the gate census flipped 32→33. Matcher legs reuse the landed rule-tree and hash homes. |
 | 19c | `fp_create.{cc,h}` — 1,774 | ✅ | Ninth zero-gate control: census unmoved at 33/9/25/1; the port's largest landing (4,511 lines over landed port/parser/treenode homes), paying part of the framework-installer debt. |
+| 19d | `fp_detect.{cc,h}` — 1,503 | ✅ | Tenth zero-gate control: census unmoved at 33/9/25/1; first non-zero THREAD_LOCAL pair of the campaign, landed as a 3,144-line cite-dense home over the landed fast-pattern matcher. |
 
-Next in this chapter (measured rank order): `fp_detect` (1,503 L, rank-1), then `extract`, `tag`, `context_switcher`, `ips_context`, `regex_offload`, `detection_module`, `service_map`, `detect`, `pcrm`, `event_trace`, `ips_context_chain`, `ips_context_data`, and then the `ips_options/` option-engine fleet.
+Next in this chapter (measured rank order, 14 remainders / 4,661 L): `detection_engine` (818 L), `extract` (697 L), `tag` (637 L), `context_switcher` (454 L), `ips_context` (339 L), `regex_offload` (332 L), `detection_module` (318 L), `service_map` (238 L), `detect_trace` (203 L), `pcrm` (143 L), `event_trace` (136 L), `ips_context_chain` (120 L), `detect` (155 L), `ips_context_data` (71 L), and then the 61-file `ips_options/` option-engine fleet.
 
 ## Earlier chapters — all completed
 
