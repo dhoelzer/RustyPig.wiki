@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **874 tracked files**, **106071 lines of Rust** across **207** `src/*.rs`,
-**87** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **213 commits**,
-**1145 cargo tests green**, clippy 0 warnings.
+Current repository: **877 tracked files**, **106256 lines of Rust** across **209** `src/*.rs`,
+**88** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **214 commits**,
+**1154 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -48,8 +48,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 | 19n | `detect.{cc,h}` — 205 | ✅ | Campaign row 13, SEVENTH zero-gate control: packet log/alert dispatch owner TU; live TLS seat eventqPerfStats (nm B, NOT DEBUG_MSGS-gated); ASYMMETRIC bare FACE1; plain==ut VACUOUS; mod.rs 21→22. |
 | 19o | `event_trace.{cc,h}` — 178 | ✅ | Campaign row 14, EIGHTH zero-gate control: event-trace log-buffer owner TU; ASYMMETRIC bare FACE1; plain==ut VACUOUS; TLS seats tlog/nEvents ride nm lowercase b face; mod.rs 22→23. |
 | 19p | `IpsApi` seam + fleet opener | ✅ | Campaign row 15, the FLEET OPENER: the IpsApiRecord seam (RuleOptType, sizeof-pin 136, rem_api layout) lands in ips_option.rs; opens the 61-file/19,860-L ips_options fleet; standalone twin 7/7; no cascade. |
+| 19q | `ips_rem` first fleet body | ✅ | Campaign row 15, BODY 1/60: ips_rem.cc 109 L (md5 2ee058245d2bb6815e61cc40aa331d62) lands as ips_rem.rs — REM_API over the 19p seam + RemModule ctor + sentinel + table; dir wired; twin 9/9; no cascade. |
 
-Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-file `ips_options/` fleet (19,860 L) OPENS at 19p — the IpsApi record seam is landed, the bodies are next (16 META / 43 DETECTION / 2 other).
+Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-file `ips_options/` fleet (19,860 L) OPENS at 19p and its FIRST BODY (ips_rem.cc 109 L) LANDED at 19q — 59 bodies remain (16 META / 43 DETECTION / 2 other minus rem).
 
 ## Earlier chapters — all completed
 
