@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **884 tracked files**, **106988 lines of Rust** across **213** `src/*.rs`,
-**91** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **217 commits**,
-**1193 cargo tests green**, clippy 0 warnings.
+Current repository: **886 tracked files**, **107241 lines of Rust** across **214** `src/*.rs`,
+**92** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **218 commits**,
+**1206 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -52,8 +52,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 | 19r | `ips_gid` first IpsInfo consumer | ✅ | Campaign row 15, BODY 2/60: ips_gid.cc 122 L (md5 6298885eb09913eb35091688318fd987) lands as ips_gid.rs — FIRST IpsInfo consumer (gid_ctor->set_gid->otn sigInfo.gid); lands carrier+set_gid static; twin 13/13. |
 | 19s | `ips_rev` tie body 2 | ✅ | Campaign row 15, BODY 3/60: ips_rev.cc 122 L (md5 14ff677a5d6cb5f3e8f4c7deaee2f300) lands as ips_rev.rs — 2nd of the four-way 122-L tie, gid_ctor twin (rev_ctor->set_rev->otn sigInfo.rev); lands set_rev; twin 13/13. |
 | 19t | `ips_sid` tie body 3 | ✅ | Campaign row 15, BODY 4/60: ips_sid.cc 122 L (md5 ca7628199c77987a80ab1b4a1ebe6f56) lands as ips_sid.rs — 3rd of the four-way 122-L tie, gid/rev_ctor twin (sid_ctor->set_sid->otn sigInfo.sid); lands set_sid; twin 13/13. |
+| 19u | `ips_target` tie body 4 | ✅ | Campaign row 15, BODY 5/60: ips_target.cc 122 L (md5 347c1b427455d4f1f5f8a06333a15840) lands as ips_target.rs — 4th & FINAL of the four-way tie, structurally diff (bool arg); lands set_target + Target enum; twin 13/13. |
 
-Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-file `ips_options/` fleet (19,860 L) OPENS at 19p, its FIRST BODY (ips_rem.cc 109 L) LANDED at 19q, BODY 2/60 (ips_gid.cc 122 L, the FIRST IpsInfo consumer) LANDED at 19r, BODY 3/60 (ips_rev.cc 122 L) LANDED at 19s, and BODY 4/60 (ips_sid.cc 122 L) LANDED at 19t — 56 bodies remain (13 META / 43 DETECTION / 2 other minus rem+gid+rev+sid).
+Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-file `ips_options/` fleet (19,860 L) OPENS at 19p, its FIRST BODY (ips_rem.cc 109 L) LANDED at 19q, BODIES 2-5/60 (the four-way 122-L tie: ips_gid/ips_rev/ips_sid/ips_target.cc 122 L each) LANDED at 19r/19s/19t/19u — the TIE IS CLOSED — 55 bodies remain (13 META / 43 DETECTION / 2 other minus rem+gid+rev+sid+target).
 
 ## Earlier chapters — all completed
 
