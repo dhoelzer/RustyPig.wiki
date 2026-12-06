@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **783 tracked files**, **100,899 lines of Rust** across **197** `src/*.rs`,
-**76** parity replay suites, **83** C++ ground-truth harnesses (all tracked), **198 commits**,
-**1022 cargo tests green**, clippy 0 warnings.
+Current repository: **792 tracked files**, **102,200 lines of Rust** across **197** `src/*.rs`,
+**77** parity replay suites, **84** C++ ground-truth harnesses (all tracked), **200 commits**,
+**1032 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -37,8 +37,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 | 19c | `fp_create.{cc,h}` — 1,774 | ✅ | Ninth zero-gate control: census unmoved at 33/9/25/1; the port's largest landing (4,511 lines over landed port/parser/treenode homes), paying part of the framework-installer debt. |
 | 19d | `fp_detect.{cc,h}` — 1,503 | ✅ | Tenth zero-gate control: census unmoved at 33/9/25/1; first non-zero THREAD_LOCAL pair of the campaign, landed as a 3,144-line cite-dense home over the landed fast-pattern matcher. |
 | 19e | `detection_engine.{cc,h}` — 998 | ✅ | Eleventh zero-gate control: census unmoved at 33/9/25/1; the detection-engine runtime TU as a 1,521-line home reusing the 19d fold; orchestrator takeover after two context-compression child deaths. |
+| 19f | `tag.{cc,h}` — 710 | ✅ | Twelfth zero-gate control: census unmoved at 33/9/25/1; the tag-cache runtime TU as a 1,329-line home over the hash/treenodes/sfip homes; orchestrator takeover after three child deaths, the 200th commit. |
 
-Next in this chapter (measured rank order, 13 remainders / 3,843 L): `tag` (637 L), `extract` (697 L), `context_switcher` (454 L), `ips_context` (339 L), `regex_offload` (332 L); then the 61-file `ips_options/` fleet.
+Next in this chapter (measured rank order, 12 remainders / 3,206 L): `extract` (697 L), `context_switcher` (454 L), `ips_context` (339 L), `regex_offload` (332 L), `service_map` (238 L); then the 61-file `ips_options/` fleet.
 
 ## Earlier chapters — all completed
 
