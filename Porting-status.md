@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **846 tracked files**, **104,996 lines of Rust** across **204** `src/*.rs`,
-**83** parity replay suites, **90** C++ ground-truth harnesses (all tracked), **209 commits**,
-**1102 cargo tests green**, clippy 0 warnings.
+Current repository: **855 tracked files**, **105432 lines of Rust** across **205** `src/*.rs`,
+**84** parity replay suites, **91** C++ ground-truth harnesses (all tracked), **210 commits**,
+**1114 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -44,8 +44,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 | 19j | `regex_offload.{cc,h}` — 427 | ✅ | Campaign row 9, THIRTEENTH zero-gate control: three in-TU REG_TEST preprocessor seats (a seat set, not a dialect macro) keep the object vacuous; census unmoved 33/9/25/1; 212-line flat-cite home; mod.rs 17→18. |
 | 19k | `detection_module.{cc,h}` — 378 | ✅ | Campaign row 10, FOURTEENTH zero-gate control: the ONE cc THREAD_LOCAL trace seat lands thread_local! + Cell (19g precedent); DETECTION_PARAMS 14-entry face; census unmoved; 300-line owner home; mod.rs 18→19. |
 | 19l | `service_map.{cc,h}` — 310 | ✅ | Campaign row 11, FIFTH zero-gate control: the 19c provider-body row — srmm/spgmm/sopg bodies wired into the fp_create seam; ONE `#if` seat :32; plain==ut VACUOUS; 296-line home; mod.rs 19→20. |
+| 19m | `detect_trace.{cc,h}` — 266 | ✅ | Campaign row 12, SIXTH zero-gate control: trace-legation row rides the fp_create TraceSink seats; VACUOUS-BY-GUARD (plain==ut); tls seats ride ONLY the DEBUG_MSGS arm; SYMMETRIC bare FACE1; mod.rs 20→21. |
 
-Next in this chapter (measured rank order, 6 remainders / 828 L of `.cc`): `detect_trace` (203 L), `detect` (155 L), `pcrm` (143 L); then the 61-file `ips_options/` fleet.
+Next in this chapter (measured rank order, 5 remainders / 625 L of `.cc`): `detect` (155 L), `pcrm` (143 L), `event_trace` (136 L); then the 61-file `ips_options/` fleet.
 
 ## Earlier chapters — all completed
 
