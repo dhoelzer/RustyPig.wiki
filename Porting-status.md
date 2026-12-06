@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **810 tracked files**, **103,684 lines of Rust** across **199** `src/*.rs`,
-**79** parity replay suites, **86** C++ ground-truth harnesses (all tracked), **204 commits**,
-**1054 cargo tests green**, clippy 0 warnings.
+Current repository: **819 tracked files**, **104,153 lines of Rust** across **201** `src/*.rs`,
+**80** parity replay suites, **87** C++ ground-truth harnesses (all tracked), **205 commits**,
+**1066 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -40,8 +40,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 | 19f | `tag.{cc,h}` — 710 | ✅ | Twelfth zero-gate control: census unmoved at 33/9/25/1; the tag-cache runtime TU as a 1,329-line home over the hash/treenodes/sfip homes; orchestrator takeover after three child deaths, the 200th commit. |
 | 19g | `extract.{cc,h}` — 782 | ✅ | Campaign row 6, FIRST test-carrying row: five in-TU CppUTest cases ride UNIT_TEST posts, no gate.txt; census walked unmoved 33/9/25/1; 578-line flat-cite home; mod.rs cascade 14→15. |
 | 19h | `context_switcher.{cc,h}` — 545 | ✅ | Campaign row 7, SECOND test-carrying row: three in-TU CppUTest cases ride UNIT_TEST posts, no gate.txt; census unmoved 33/9/25/1; 904-line home; mod.rs 15→16. |
+| 19i | `ips_context.{cc,h}` — 530 | ✅ | Campaign row 8, THIRD test-carrying row: five in-TU CppUTest cases ride UNIT_TEST posts + SECTION blocks, no gate.txt; census unmoved 33/9/25/1; 441-line owner home with the link/unlink/abort splice; mod.rs 16→17. |
 
-Next in this chapter (measured rank order, 10 remainders / 2,509 L of `.cc`): `ips_context` (339 L), `regex_offload` (332 L), `detection_module` (318 L), `service_map` (238 L), `detect_trace` (203 L); then the 61-file `ips_options/` fleet.
+Next in this chapter (measured rank order, 9 remainders / 2,055 L of `.cc`): `regex_offload` (332 L), `detection_module` (318 L), `service_map` (238 L), `detect_trace` (203 L), `detect` (155 L); then the 61-file `ips_options/` fleet.
 
 ## Earlier chapters — all completed
 
