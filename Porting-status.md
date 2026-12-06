@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **873 tracked files**, **106000 lines of Rust** across **207** `src/*.rs`,
-**86** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **212 commits**,
-**1138 cargo tests green**, clippy 0 warnings.
+Current repository: **874 tracked files**, **106071 lines of Rust** across **207** `src/*.rs`,
+**87** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **213 commits**,
+**1145 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -47,8 +47,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 | 19m | `detect_trace.{cc,h}` — 266 | ✅ | Campaign row 12, SIXTH zero-gate control: trace-legation row rides the fp_create TraceSink seats; VACUOUS-BY-GUARD (plain==ut); tls seats ride ONLY the DEBUG_MSGS arm; SYMMETRIC bare FACE1; mod.rs 20→21. |
 | 19n | `detect.{cc,h}` — 205 | ✅ | Campaign row 13, SEVENTH zero-gate control: packet log/alert dispatch owner TU; live TLS seat eventqPerfStats (nm B, NOT DEBUG_MSGS-gated); ASYMMETRIC bare FACE1; plain==ut VACUOUS; mod.rs 21→22. |
 | 19o | `event_trace.{cc,h}` — 178 | ✅ | Campaign row 14, EIGHTH zero-gate control: event-trace log-buffer owner TU; ASYMMETRIC bare FACE1; plain==ut VACUOUS; TLS seats tlog/nEvents ride nm lowercase b face; mod.rs 22→23. |
+| 19p | `IpsApi` seam + fleet opener | ✅ | Campaign row 15, the FLEET OPENER: the IpsApiRecord seam (RuleOptType, sizeof-pin 136, rem_api layout) lands in ips_option.rs; opens the 61-file/19,860-L ips_options fleet; standalone twin 7/7; no cascade. |
 
-Next in this chapter: the detection `.cc` campaign is now COMPLETE — pcrm (19c/19d), event_trace (19o), ips_context_chain + ips_context_data (in-row) all landed; the 61-file `ips_options/` fleet (19860 L) is next.
+Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-file `ips_options/` fleet (19,860 L) OPENS at 19p — the IpsApi record seam is landed, the bodies are next (16 META / 43 DETECTION / 2 other).
 
 ## Earlier chapters — all completed
 
