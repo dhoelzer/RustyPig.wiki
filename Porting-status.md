@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **892 tracked files**, **107968 lines of Rust** across **217** `src/*.rs`,
-**95** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **221 commits**,
-**1245 cargo tests green**, clippy 0 warnings.
+Current repository: **894 tracked files**, **108309 lines of Rust** across **218** `src/*.rs`,
+**96** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **222 commits**,
+**1258 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -56,8 +56,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 | 19v | `ips_msg` fleet body 6 | ✅ | Campaign row 15, BODY 6/60: ips_msg.cc 123 L (md5 6d236b0f1442ed97648a36387a06c05f) lands as ips_msg.rs — 1st STRING-seat body (PT_STRING param, std::string seat); lands set_message; twin 13/13. |
 | 19w | `ips_priority` fleet body 7 | ✅ | Campaign row 15, BODY 7/60: ips_priority.cc 123 L (md5 6270047c517507ad532ab23ecb788737) lands as ips_priority.rs — 1st PT_INT body after the tie (range 1:max31 deferred); lands set_priority; twin 13/13. |
 | 19x | `ips_soid` fleet body 8 | ✅ | Campaign row 15, BODY 8/60: ips_soid.cc 123 L (md5 a386ba42e0ff41f9aa4485a28c8e288c) lands as ips_soid.rs — 2nd STRING-seat + FIRST NON-SigInfo seat (otn soid, Option<String>); lands set_soid; twin 13/13. |
+| 19y | `ips_classtype` fleet body 9 | ✅ | Campaign row 15, BODY 9/60: ips_classtype.cc 125 L (md5 80a6ee63b3f1cdb57fb62adda78cf610) lands as ips_classtype.rs — FIRST REGISTRY-READING + FIRST MULTI-WRITE body; lands set_classtype; twin 13/13. |
 
-Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-file `ips_options/` fleet (19,860 L) OPENS at 19p, its FIRST BODY (ips_rem.cc 109 L) LANDED at 19q, the four-way 122-L tie (gid/rev/sid/target) LANDED at 19r/19s/19t/19u, BODY 6/60 (ips_msg.cc 123 L) LANDED at 19v, BODY 7/60 (ips_priority.cc 123 L) LANDED at 19w, and BODY 8/60 (ips_soid.cc 123 L) LANDED at 19x — 52 bodies remain (8 META / 43 DETECTION / 2 other).
+Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-file `ips_options/` fleet (19,860 L) OPENS at 19p, its FIRST BODY (ips_rem.cc 109 L) LANDED at 19q, the four-way 122-L tie (gid/rev/sid/target) LANDED at 19r/19s/19t/19u, BODY 6/60 (ips_msg.cc 123 L) LANDED at 19v, BODY 7/60 (ips_priority.cc 123 L) LANDED at 19w, BODY 8/60 (ips_soid.cc 123 L) LANDED at 19x, and BODY 9/60 (ips_classtype.cc 125 L) LANDED at 19y — 52 bodies remain (7 META / 43 DETECTION / 2 other).
 
 ## Earlier chapters — all completed
 
