@@ -3,8 +3,8 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **914 tracked files**, **111775 lines of Rust** across **228** `src/*.rs`,
-**106** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **234 commits**,
+Current repository: **914 tracked files**, **111777 lines of Rust** across **228** `src/*.rs`,
+**106** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **235 commits**,
 **1401 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
