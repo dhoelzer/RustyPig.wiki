@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **910 tracked files**, **111204 lines of Rust** across **226** `src/*.rs`,
-**104** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **232 commits**,
-**1370 cargo tests green**, clippy 0 warnings.
+Current repository: **912 tracked files**, **111447 lines of Rust** across **227** `src/*.rs`,
+**105** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **233 commits**,
+**1386 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -65,8 +65,9 @@ Rows land largest-block-first by measurement; the gate/census laws carried from 
 | 20e | `ips_reference` body 15 | ✅ | Campaign row 15, BODY 15/60: ips_reference.cc 141 L (md5 a7241126c81e69d9cf8e13dffd9a106b) → ips_reference.rs — FIRST fleet set() returning false; FIRST two-member begin clear; FIRST add_reference static; twin 14/14. |
 | 21a | `ips_service` body 16 | ✅ | Campaign row 16, BODY 16/60: ips_service.cc 142 L (md5 cb15aec84e0fb3abf49bf4921eda89ae) → ips_service.rs — FIRST add_service static; FIRST set() dedup-warn; FIRST Vec<String> member + begin clear; twin 16/16. |
 | 21b | `ips_file_data` body 17 | ✅ | Campaign row 17, BODY 17/60: ips_file_data.cc 151 L (md5 86598e5c4df50f2be87636e46091b6af) → ips_file_data.rs — FIRST file-data eval; FIRST 5-arg c.set; FIRST data-presence gate; twin 14/14. |
+| 21c | `ips_options_registry` body 60 | ✅ | Campaign row 18, BODY 60/60 — the LAST body and FIRST NOT an IpsApi record: the ips_options.cc 162 L plugin-loading REGISTRY (md5 5a1f547d4cafd7183ea6c4b60ff49f87); pure-data walk, twin 16/16. |
 
-Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-file `ips_options/` fleet (19,860 L) OPENS at 19p, its FIRST BODY (ips_rem.cc 109 L) LANDED at 19q, the four-way 122-L tie (gid/rev/sid/target) LANDED at 19r/19s/19t/19u, BODY 6/60 (ips_msg.cc 123 L) LANDED at 19v, BODY 7/60 (ips_priority.cc 123 L) LANDED at 19w, BODY 8/60 (ips_soid.cc 123 L) LANDED at 19x, BODY 9/60 (ips_classtype.cc 125 L) LANDED at 19y, BODY 10/60 (ips_js_data.cc 128 L) LANDED at 19z, BODY 11/60 (ips_enable.cc 129 L) LANDED at 20a, BODY 12/60 (ips_pkt_data.cc 135 L) LANDED at 20b, BODY 13/60 (ips_metadata.cc 136 L) LANDED at 20c, and BODY 14/60 (ips_detection_filter.cc 138 L) LANDED at 20d, and BODY 15/60 (ips_reference.cc 141 L) LANDED at 20e, and BODY 16/60 (ips_service.cc 142 L) LANDED at 21a, and BODY 17/60 (ips_file_data.cc 151 L) LANDED at 21b — 44 bodies remain (2 META / 40 DETECTION / 2 other).
+Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-file `ips_options/` fleet (19,860 L) OPENS at 19p, its FIRST BODY (ips_rem.cc 109 L) LANDED at 19q, the four-way 122-L tie (gid/rev/sid/target) LANDED at 19r/19s/19t/19u, BODY 6/60 (ips_msg.cc 123 L) LANDED at 19v, BODY 7/60 (ips_priority.cc 123 L) LANDED at 19w, BODY 8/60 (ips_soid.cc 123 L) LANDED at 19x, BODY 9/60 (ips_classtype.cc 125 L) LANDED at 19y, BODY 10/60 (ips_js_data.cc 128 L) LANDED at 19z, BODY 11/60 (ips_enable.cc 129 L) LANDED at 20a, BODY 12/60 (ips_pkt_data.cc 135 L) LANDED at 20b, BODY 13/60 (ips_metadata.cc 136 L) LANDED at 20c, and BODY 14/60 (ips_detection_filter.cc 138 L) LANDED at 20d, and BODY 15/60 (ips_reference.cc 141 L) LANDED at 20e, and BODY 16/60 (ips_service.cc 142 L) LANDED at 21a, and BODY 17/60 (ips_file_data.cc 151 L) LANDED at 21b, and BODY 60/60 (ips_options.cc 162 L, the LAST body — the plugin-loading REGISTRY, the FIRST body that is NOT an IpsApi record) LANDED at 21c — 43 bodies remain (2 META / 40 DETECTION / 1 other = sd_credit_card.cc EXCLUDED).
 
 ## Earlier chapters — all completed
 
