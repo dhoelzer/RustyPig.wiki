@@ -236,6 +236,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 187 | `detection/rtn_checks.h` | ✅ | Rule tree node checks (rtn_checks) |
 | 188 | `detection/rule_option_types.h` | ✅ | Rule option types (rule_option_types) |
 | 189 | `detection/service_map.h` | ✅ | Service map (service_map) |
+| 190 | `detection/sfrim.h` | ✅ | Source file rule index map (sfrim) |
 
 ## Earlier chapters — all completed
 
