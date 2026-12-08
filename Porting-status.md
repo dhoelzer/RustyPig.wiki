@@ -256,6 +256,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 207 | `dump_config/json_config_output.h` | ✅ | JSON config output |
 | 208 | `dump_config/text_config_output.h` | ✅ | Text config output |
 | 209 | `events/event.h` | ✅ | Event |
+| 210 | `events/event_queue.h` | ✅ | Event queue |
 
 ## Earlier chapters — all completed
 
