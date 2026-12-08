@@ -249,6 +249,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 200 | `hash/zhash.h` | ✅ | ZHash (zero-overhead hash table) |
 | 201 | `log/log_stats.h` | ✅ | Log stats |
 | 202 | `log/log_errors.h` | ✅ | Log errors |
+| 203 | `ports/port_group.h` | ✅ | Port group |
 
 ## Earlier chapters — all completed
 
