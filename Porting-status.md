@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **1117 tracked files**, **144322 lines of Rust** across **346** `src/*.rs`,
-**190** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **322 commits**,
-**2365 cargo tests green**, clippy 0 warnings.
+Current repository: **1120 tracked files**, **144534 lines of Rust** across **348** `src/*.rs`,
+**191** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **323 commits**,
+**2371 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -156,6 +156,7 @@ Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-f
 | Row 106 | time/packet_time.cc (84 L, md5 64fd24a783757b4b52739a8ba624b90c) + .h (38 L, md5 52b9273657d8fc7d96292f2476ded5c4); dep time/timersub.h (36 L, md5 364d32e6bcc3e70ad688436e5648d83d) | src/time/packet_time.rs | THREAD_LOCAL packet clock; the two static thread_local seats (cc:40-:41) ride std::thread_local! Cell seats; struct timeval rides the LANDED TimeVal face (file_lib.rs:181) — the file_cache.rs :648-:651 seam discharged; time/mod.rs 4 -> 5 arms (zero pins walked); twin tests 5/5. Suite 2355/0/0, 215 ok, clippy 0/0. |
 | Row 107 | mitigator/mitigator_context_processor.cc (90 L, md5 8de0b805df1ae1bd82e97e3343b35603) + .h (51 L, md5 543dcf99b44b912c60566466d8554728); dep mitigator/mitigator_types.h (87 L, md5 301c95256002521be059719f5be0eaf1) | src/mitigator/mitigator_context_processor.rs | OPENS the mitigator/ chapter (lib.rs 27 -> 28 arms); the three C static seats (cc:29-:45) ride ONCE-LOCK seats (GLOBAL_CTX plain — C:47-:50 takes NO lock; MODULE_CTXS OnceLock<Mutex<HashMap>>); five C faces VERBATIM; the pointer faces ride owned clones (structurally forced); twin tests 5/5. Suite 2360/0/0, 216 ok, clippy 0/0. |
 | Row 108 | catch/unit_test.{cc,h} + snort_catch.h | src/catch/unit_test.rs + src/catch/mod.rs + src/lib.rs 29th arm | the Catch2 wrapper seats — opens catch/ chapter; AtomicBool + OnceLock seats; Catch2 framework folded (third-party); row-107 otree/trio citations reworded | twin 5/5; suite 2365/0/0, 217 ok; clippy 0/0; commit 45f6530 |
+| Row 109 | perf_monitor/perf_formatter.{cc,h} | src/network_inspectors/perf_monitor/perf_formatter.rs + mod.rs + network_inspectors/mod.rs 4th arm | opens perf_monitor/ sub-chapter; tagged-union FormatterValue; PerfFormatterVirt pure-virtual trait; u32::MAX last_section; three register_field overloads -> named methods; MockFormatter test-only NOT landed | twin 6/6; suite 2371/0/0, 218 ok; clippy 0/0; commit 3417541 |
 
 ## Earlier chapters — all completed
 
