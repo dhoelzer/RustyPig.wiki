@@ -250,6 +250,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 201 | `log/log_stats.h` | ✅ | Log stats |
 | 202 | `log/log_errors.h` | ✅ | Log errors |
 | 203 | `ports/port_group.h` | ✅ | Port group |
+| 204 | `ports/port_utils.h` | ✅ | Port utils |
 
 ## Earlier chapters — all completed
 
