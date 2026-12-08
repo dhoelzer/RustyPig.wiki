@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1221 tracked files**, **149231 lines of Rust** across **402** `src/*.rs`,
+Current repository: **1223 tracked files**, **149275 lines of Rust** across **403** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -205,6 +205,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 156 | `connectors/std_connector/std_connector.h` | ✅ | Standard connector (StdConnectorConfig, StdConnectorModule, StdConnectorCommon, StdConnector) |
 | 157 | `connectors/std_connector/std_connector_buffer.h` | ✅ | Standard connector buffer (StdConnectorBuffer) |
 | 158 | `connectors/tcp_connector/tcp_connector.h` | ✅ | TCP connector (TcpConnector) |
+| 159 | `connectors/tcp_connector/tcp_connector_config.h` | ✅ | TCP connector configuration (TcpConnectorConfig) |
 
 ## Earlier chapters — all completed
 
