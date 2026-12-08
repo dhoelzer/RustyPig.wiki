@@ -5,14 +5,20 @@
 
 - Ground truth: `snort3 @ fe29cbe7403a` (2026-11-05) — the exact upstream tree every
   line is ported from and diffed against.
-- Scope so far: the dependency **base layers** are ported — string/bit/codec
-  primitives, the SFIP (IP/CIDR/var) subsystem, ports/parse_ports, hash tables and
-  LRU caches, the framework `value`/`range`/`ips_option` cores, the C-printf and log
-  engines, the config/parse layers, and the **rule-tree core + tokenizer FSM**
-  (rule parse → `OptTreeNode`/`RuleTreeNode`). See [Porting status](Porting-status).
-- The engine **is not yet runnable end-to-end** (no DAQ/packet I/O, codecs, option
-  engines, or the `main` CLI). This is a deliberate, honest bottom-up port — the
-  [Porting status](Porting-status) table is the source of truth for what exists.
+- Scope so far: **121 landing rows closed**. The port has advanced from the dependency
+  **base layers** (string/bit/codec primitives, SFIP, ports, hash/LRU, framework
+  `value`/`range`/`ips_option` cores, printf/log engines, config/parse) through the
+  **rule-tree core + tokenizer FSM**, the **file_api** subsystem, the **codecs** chapter,
+  the **detection-option campaign** (the 61-file `ips_options/` rule-option fleet), the
+  **packet_io / DAQ** graft faces, and the full **`main/` CLI** chapter. See
+  [Porting status](Porting-status).
+- Current repository: **1,145 tracked files · 145,934 lines of Rust across 361 `src/*.rs`
+  · 203 parity suites · 335 commits · 2,439 cargo tests green · clippy 0 warnings**.
+- The engine is **not yet runnable end-to-end**: the live AF_PACKET/DAQ capture leg
+  (plan row 20) and the `snort -q -c` end-to-end PCAP-parity test (plan row 21) are the
+  remaining open items, alongside the walled protocol-engine body mass. This is a
+  deliberate, honest bottom-up port — the [Porting status](Porting-status) board is the
+  source of truth for what exists.
 
 ## What makes this a *port*, not a rewrite
 
