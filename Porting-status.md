@@ -4,9 +4,9 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1147 tracked files**, **145,957 lines of Rust** across **361** `src/*.rs`,
-**204** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **337 commits**,
-**2,443 cargo tests green** (231 `test result: ok` blocks), clippy 0 warnings.
+Current repository: **1149 tracked files**, **146,030 lines of Rust** across **362** `src/*.rs`,
+**205** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **338 commits**,
+**2,447 cargo tests green** (232 `test result: ok` blocks), clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -28,7 +28,7 @@ Rows in landing order; pending rows in size-ranked order.
 | 24j | `help.{cc,h}` — 411 | ✅ | The help/usage owner pair — sixth zero-gate control. |
 | 24k | `network_module.{cc,h}` — 179 | ✅ | Chapter-21 closer: smallest `main/` pair, seventh zero-gate control. |
 
-## Landed campaign rows (36–122) — all completed
+## Landed campaign rows (36–123) — all completed
 
 Every row below is landed: ground pair → Rust module + parity twin, full suite green, clippy 0/0.
 Descriptions are condensed; the landing-commit body carries the full forensics.
@@ -169,6 +169,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | Row | Ground pair | Status | What landed |
 |---|---|---|---|
 | 122 | `pub_sub/external_event_ids.h` | ✅ | ExternalEventIds event-id faces (CPE_OS_INFO/DATA_DECRYPT/EVE_PROCESS/MCP_DETECTED + num_ids sentinel) + external_pub_key tuple seat; pub_sub 4th arm |
+| 123 | `pub_sub/appid_event_ids.h` | ✅ | AppIdEventIds event-id faces (ANY_CHANGE/DEBUG_LOG/DHCP_DATA/DHCP_INFO/FP_SMB_DATA/DOMAIN_FRONTING + num_ids sentinel) + appid_pub_key tuple seat; pub_sub 5th arm |
 
 ## Earlier chapters — all completed
 
