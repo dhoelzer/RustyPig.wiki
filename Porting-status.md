@@ -197,6 +197,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 148 | `profiler/active_context.h` | ✅ | Active context template (ActiveContext<T> C++ class template) |
 | 149 | `actions/actions_module.h` | ✅ | Actions module (ActionsModule C class inheriting from snort::Module) |
 | 150 | `codecs/codec_api.h` | ✅ | Codec API include wrapper (load_codecs function) |
+| 151 | `codecs/codec_module.h` | ✅ | Codec module (CodecSid enum, BaseCodecModule, CodecModule) |
 
 ## Earlier chapters — all completed
 
