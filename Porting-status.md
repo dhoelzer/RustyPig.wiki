@@ -239,6 +239,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 190 | `detection/sfrim.h` | ✅ | Source file rule index map (sfrim) |
 | 191 | `detection/signature.h` | ✅ | Signature (SigInfo) |
 | 192 | `detection/tag.h` | ✅ | Tag (TagData) |
+| 193 | `detection/treenodes.h` | ✅ | Tree nodes (rule tree) |
 
 ## Earlier chapters — all completed
 
