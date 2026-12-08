@@ -248,6 +248,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 199 | `framework/ips_option.h` | ✅ | IPS option |
 | 200 | `hash/zhash.h` | ✅ | ZHash (zero-overhead hash table) |
 | 201 | `log/log_stats.h` | ✅ | Log stats |
+| 202 | `log/log_errors.h` | ✅ | Log errors |
 
 ## Earlier chapters — all completed
 
