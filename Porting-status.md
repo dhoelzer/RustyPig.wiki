@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1168 tracked files**, **147082 lines of Rust** across **373** `src/*.rs`,
+Current repository: **1170 tracked files**, **147265 lines of Rust** across **374** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -179,6 +179,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 130 | `profiler/profiler_nodes.h` | ✅ | Profiler node tree (ProfilerNode name/children/getter/stats + ProfilerNodeMap ordered-Vec registry) |
 | 131 | `profiler/profiler_tree_builder.h` | ✅ | Profiler tree builder (templated ProfilerBuilder<View> + nested Entry; opens profiler/) |
 | 132 | `profiler/rule_profiler_defs.h` | ✅ | Rule profiler definitions (OutType + RuleProfilerConfig + RuleContext RAII + RulePause guard) |
+| 133 | `profiler/rule_profiler.h` | ✅ | Rule profiler (free functions + rule_stats::View struct with OtnState/SigInfo slots) |
 
 ## Earlier chapters — all completed
 
