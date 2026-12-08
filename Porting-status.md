@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1153 tracked files**, **146196 lines of Rust** across **364** `src/*.rs`,
+Current repository: **1155 tracked files**, **146311 lines of Rust** across **366** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -172,6 +172,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 123 | `pub_sub/appid_event_ids.h` | ✅ | AppIdEventIds event-id faces (ANY_CHANGE/DEBUG_LOG/DHCP_DATA/DHCP_INFO/FP_SMB_DATA/DOMAIN_FRONTING + num_ids sentinel) + appid_pub_key tuple seat; pub_sub 5th arm |
 | 124 | `pub_sub/stream_event_ids.h` | ✅ | StreamEventIds event-id faces (IP/ICMP/TCP/UDP/HA new-flow + bidirectional + TCP_SYN/SYN_ACK/MIDSTREAM/ESTABLISHED + num_ids sentinel) + stream_pub_key tuple seat; pub_sub 6th arm |
 | 125 | `pub_sub/http_event_ids.h` | ✅ | HttpEventIds event-id faces (REQUEST/RESPONSE_HEADER, REQUEST_BODY, BODY, DOH_BODY, END_OF_TRANSACTION, HTTP_PUBLISH_LENGTH, MIME_FORM_DATA + num_ids sentinel) + http_pub_key tuple seat ("http_inspect"); pub_sub 7th arm |
+| 126 | `framework/endianness.h` | ✅ | Endianness abstract trait (get_offset_endianness(i32) → Option<u8>); the C virtual-interface shape rides the Rust trait shape; framework/mod.rs arm |
 
 ## Earlier chapters — all completed
 
