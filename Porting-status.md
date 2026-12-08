@@ -227,6 +227,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 178 | `detection/event_trace.h` | ✅ | Event trace facility (EventTrace) |
 | 179 | `detection/extract.h` | ✅ | Extraction facility (ByteData, extract) |
 | 180 | `detection/fp_config.h` | ✅ | Fast pattern config (FastPatternConfig) |
+| 181 | `detection/fp_create.h` | ✅ | Fast pattern creation (fp_create) |
 
 ## Earlier chapters — all completed
 
