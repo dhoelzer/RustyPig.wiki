@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1232 tracked files**, **149507 lines of Rust** across **408** `src/*.rs`,
+Current repository: **1237 tracked files**, **149621 lines of Rust** across **411** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -210,6 +210,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 161 | `connectors/unixdomain_connector/unixdomain_connector.h` | ✅ | Unix domain connector (UnixDomainConnector) |
 | 162 | `connectors/unixdomain_connector/unixdomain_connector_config.h` | ✅ | Unix domain connector config (UnixDomainConnectorConfig) |
 | 163 | `connectors/unixdomain_connector/unixdomain_connector_module.h` | ✅ | Unix domain connector module (UnixDomainConnectorModule) |
+| 164 | `control/control.h` + `control/control_mgmt.h` | ✅ | Control connection (ControlConn) + Control management (ControlMgmt) |
 
 ## Earlier chapters — all completed
 
