@@ -234,6 +234,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 185 | `detection/pcrm.h` | ✅ | Packet classification rule manager (pcrm) |
 | 186 | `detection/regex_offload.h` | ✅ | Regex offload (regex_offload) |
 | 187 | `detection/rtn_checks.h` | ✅ | Rule tree node checks (rtn_checks) |
+| 188 | `detection/rule_option_types.h` | ✅ | Rule option types (rule_option_types) |
 
 ## Earlier chapters — all completed
 
