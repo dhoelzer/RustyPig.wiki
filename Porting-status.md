@@ -4,9 +4,9 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1145 tracked files**, **145,934 lines of Rust** across **361** `src/*.rs`,
-**203** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **335 commits**,
-**2,439 cargo tests green** (230 `test result: ok` blocks), clippy 0 warnings.
+Current repository: **1147 tracked files**, **145,957 lines of Rust** across **361** `src/*.rs`,
+**204** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **337 commits**,
+**2,443 cargo tests green** (231 `test result: ok` blocks), clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -28,7 +28,7 @@ Rows in landing order; pending rows in size-ranked order.
 | 24j | `help.{cc,h}` — 411 | ✅ | The help/usage owner pair — sixth zero-gate control. |
 | 24k | `network_module.{cc,h}` — 179 | ✅ | Chapter-21 closer: smallest `main/` pair, seventh zero-gate control. |
 
-## Landed campaign rows (36–121) — all completed
+## Landed campaign rows (36–122) — all completed
 
 Every row below is landed: ground pair → Rust module + parity twin, full suite green, clippy 0/0.
 Descriptions are condensed; the landing-commit body carries the full forensics.
@@ -163,6 +163,12 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | Row | Ground pair | Status | What landed |
 |---|---|---|---|
 | 121 | `network_inspectors/extractor/extractor_enums.h` | ✅ | ServiceType/FormatType/TimeType + value siblings; extractor 2nd arm |
+
+**pub_sub (row 122 — latest landed seat)**
+
+| Row | Ground pair | Status | What landed |
+|---|---|---|---|
+| 122 | `pub_sub/external_event_ids.h` | ✅ | ExternalEventIds event-id faces (CPE_OS_INFO/DATA_DECRYPT/EVE_PROCESS/MCP_DETECTED + num_ids sentinel) + external_pub_key tuple seat; pub_sub 4th arm |
 
 ## Earlier chapters — all completed
 
