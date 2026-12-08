@@ -251,6 +251,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 202 | `log/log_errors.h` | ✅ | Log errors |
 | 203 | `ports/port_group.h` | ✅ | Port group |
 | 204 | `ports/port_utils.h` | ✅ | Port utils |
+| 205 | `filters/sfthreshold.h` | ✅ | SFThreshold |
 
 ## Earlier chapters — all completed
 
