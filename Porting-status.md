@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1244 tracked files**, **149800 lines of Rust** across **415** `src/*.rs`,
+Current repository: **1246 tracked files**, **149869 lines of Rust** across **416** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -214,6 +214,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 165 | `decompress/file_decomp.h` | ✅ | File decompression session (FileDecompSession) |
 | 166 | `decompress/file_decomp_pdf.h` | ✅ | PDF file decompression (FileDecompPdf) |
 | 167 | `decompress/file_decomp_swf.h` | ✅ | SWF file decompression (FileDecompSwf) |
+| 168 | `decompress/file_decomp_zip.h` | ✅ | ZIP file decompression (FileDecompZip) |
 
 ## Earlier chapters — all completed
 
