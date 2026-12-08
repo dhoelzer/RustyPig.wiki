@@ -226,6 +226,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 177 | `detection/detection_options.h` | ✅ | Detection options support (detection_option_tree, dot_node_state) |
 | 178 | `detection/event_trace.h` | ✅ | Event trace facility (EventTrace) |
 | 179 | `detection/extract.h` | ✅ | Extraction facility (ByteData, extract) |
+| 180 | `detection/fp_config.h` | ✅ | Fast pattern config (FastPatternConfig) |
 
 ## Earlier chapters — all completed
 
