@@ -241,6 +241,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 192 | `detection/tag.h` | ✅ | Tag (TagData) |
 | 193 | `detection/treenodes.h` | ✅ | Tree nodes (rule tree) |
 | 194 | `dump_config/config_data.h` | ✅ | Config data |
+| 195 | `dump_config/config_output.h` | ✅ | Config output |
 
 ## Earlier chapters — all completed
 
