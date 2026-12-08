@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **1114 tracked files**, **144238 lines of Rust** across **344** `src/*.rs`,
-**189** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **321 commits**,
-**2360 cargo tests green**, clippy 0 warnings.
+Current repository: **1117 tracked files**, **144322 lines of Rust** across **346** `src/*.rs`,
+**190** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **322 commits**,
+**2365 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -155,6 +155,7 @@ Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-f
 | Row 105 | main/ac_shell_cmd.cc (58 L, md5 b0f996fb69d35cd87b3f7f2d4ebf064e) + .h (49 L, md5 f14bd5e69e90732e3ef329c448bdf3a4) | src/main/ac_shell_cmd.rs | ACShellCmd control-channel wrapper; composition seat over AnalyzerCommand + owned wrapped command; ControlConnFace block/unblock/set_user_network_policy default no-op legs; AtomicU32 pending-cmd counter; dtor rides impl Drop; main/mod.rs 15 -> 16 arms (full cascade walked); twin tests 5/5. Suite 2350/0/0, 214 ok, clippy 0/0. |
 | Row 106 | time/packet_time.cc (84 L, md5 64fd24a783757b4b52739a8ba624b90c) + .h (38 L, md5 52b9273657d8fc7d96292f2476ded5c4); dep time/timersub.h (36 L, md5 364d32e6bcc3e70ad688436e5648d83d) | src/time/packet_time.rs | THREAD_LOCAL packet clock; the two static thread_local seats (cc:40-:41) ride std::thread_local! Cell seats; struct timeval rides the LANDED TimeVal face (file_lib.rs:181) — the file_cache.rs :648-:651 seam discharged; time/mod.rs 4 -> 5 arms (zero pins walked); twin tests 5/5. Suite 2355/0/0, 215 ok, clippy 0/0. |
 | Row 107 | mitigator/mitigator_context_processor.cc (90 L, md5 8de0b805df1ae1bd82e97e3343b35603) + .h (51 L, md5 543dcf99b44b912c60566466d8554728); dep mitigator/mitigator_types.h (87 L, md5 301c95256002521be059719f5be0eaf1) | src/mitigator/mitigator_context_processor.rs | OPENS the mitigator/ chapter (lib.rs 27 -> 28 arms); the three C static seats (cc:29-:45) ride ONCE-LOCK seats (GLOBAL_CTX plain — C:47-:50 takes NO lock; MODULE_CTXS OnceLock<Mutex<HashMap>>); five C faces VERBATIM; the pointer faces ride owned clones (structurally forced); twin tests 5/5. Suite 2360/0/0, 216 ok, clippy 0/0. |
+| Row 108 | catch/unit_test.{cc,h} + snort_catch.h | src/catch/unit_test.rs + src/catch/mod.rs + src/lib.rs 29th arm | the Catch2 wrapper seats — opens catch/ chapter; AtomicBool + OnceLock seats; Catch2 framework folded (third-party); row-107 otree/trio citations reworded | twin 5/5; suite 2365/0/0, 217 ok; clippy 0/0; commit 45f6530 |
 
 ## Earlier chapters — all completed
 
