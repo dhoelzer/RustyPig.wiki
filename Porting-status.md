@@ -247,6 +247,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 198 | `framework/mpse.h` | ✅ | MPSE (Multi-Pattern Search Engine) |
 | 199 | `framework/ips_option.h` | ✅ | IPS option |
 | 200 | `hash/zhash.h` | ✅ | ZHash (zero-overhead hash table) |
+| 201 | `log/log_stats.h` | ✅ | Log stats |
 
 ## Earlier chapters — all completed
 
