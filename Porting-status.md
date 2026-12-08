@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1186 tracked files**, **147978 lines of Rust** across **382** `src/*.rs`,
+Current repository: **1188 tracked files**, **148015 lines of Rust** across **383** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -188,6 +188,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 139 | `profiler/table_view.h` | ✅ | Table view (print_entries free function for table-formatted profiler output) |
 | 140 | `profiler/memory_context.h` | ✅ | Memory context (MemoryProfiler class with consolidate_fallthrough_stats static method) |
 | 141 | `profiler/memory_profiler_active_context.h` | ✅ | Memory profiler active context (MemoryActiveContext class inheriting ActiveContext<MemoryTracker>) |
+| 142 | `profiler/time_profiler.h` | ✅ | Time profiler (show_time_profiler_stats and print_time_profiler_stats free functions) |
 
 ## Earlier chapters — all completed
 
