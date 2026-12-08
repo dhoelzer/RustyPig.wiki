@@ -219,6 +219,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 170 | `decompress/file_oleheader.h` | ✅ | OLE header parsing (OleHeader) |
 | 171 | `detection/detect.h` | ✅ | Detection API (snort_ignore, snort_log, CallLogFuncs) |
 | 172 | `detection/context_switcher.{h,cc}` + `detection/ips_context_chain.{h,cc}` | ✅ | Context switcher (ContextSwitcher, IpsContextChain) |
+| 173 | `detection/detect_trace.h` | ✅ | Detection trace utility (TraceType, detection_trace) |
 
 ## Earlier chapters — all completed
 
