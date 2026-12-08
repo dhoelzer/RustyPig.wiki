@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1164 tracked files**, **146771 lines of Rust** across **371** `src/*.rs`,
+Current repository: **1166 tracked files**, **146880 lines of Rust** across **372** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -177,6 +177,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 128 | `helpers/flag_context.h` | ✅ | RAII flag-set/clear guard (FlagContext: ctor sets dst|=flags, Drop clears dst&=~flags) |
 | 129 | `framework/lua_api.h` | ✅ | Lua-plugin API face (LuaApi: name/chunk members + get_base slot as Option<usize> fold) |
 | 130 | `profiler/profiler_nodes.h` | ✅ | Profiler node tree (ProfilerNode name/children/getter/stats + ProfilerNodeMap ordered-Vec registry) |
+| 131 | `profiler/profiler_tree_builder.h` | ✅ | Profiler tree builder (templated ProfilerBuilder<View> + nested Entry; opens profiler/) |
 
 ## Earlier chapters — all completed
 
