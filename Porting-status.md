@@ -238,6 +238,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 189 | `detection/service_map.h` | ✅ | Service map (service_map) |
 | 190 | `detection/sfrim.h` | ✅ | Source file rule index map (sfrim) |
 | 191 | `detection/signature.h` | ✅ | Signature (SigInfo) |
+| 192 | `detection/tag.h` | ✅ | Tag (TagData) |
 
 ## Earlier chapters — all completed
 
