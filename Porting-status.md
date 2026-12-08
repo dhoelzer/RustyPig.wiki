@@ -222,6 +222,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 173 | `detection/detect_trace.h` | ✅ | Detection trace utility (TraceType, detection_trace) |
 | 174 | `detection/detection_buf.h` | ✅ | Detection buffer utilities (DataPointer, DataBuffer, MatchedBuffer) |
 | 175 | `detection/detection_continuation.h` | ✅ | Detection continuation (Continuation, State, LState) |
+| 176 | `detection/detection_module.h` | ✅ | Detection module (DetectionModule) |
 
 ## Earlier chapters — all completed
 
