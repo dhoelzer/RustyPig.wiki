@@ -254,6 +254,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 205 | `filters/sfthreshold.h` | ✅ | SFThreshold |
 | 206 | `filters/detection_filter.h` | ✅ | DetectionFilter |
 | 207 | `dump_config/json_config_output.h` | ✅ | JSON config output |
+| 208 | `dump_config/text_config_output.h` | ✅ | Text config output |
 
 ## Earlier chapters — all completed
 
