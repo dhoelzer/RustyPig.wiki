@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **1139 tracked files**, **145594 lines of Rust** across **358** `src/*.rs`,
-**200** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **332 commits**,
-**2423 cargo tests green**, clippy 0 warnings.
+Current repository: **1141 tracked files**, **145655 lines of Rust** across **359** `src/*.rs`,
+**201** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **333 commits**,
+**2429 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -166,6 +166,7 @@ Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-f
 | Row 116 | latency/latency_rules.h (32 L header-only) | src/latency/latency_rules.rs + src/latency/mod.rs SECOND arm | the latency/ CHAPTER GID/SID data seat (row 115 opened the chapter): GID_LATENCY 134 (h :25) + the three SIDs (h :28-:30: RULE_TREE_SUSPENDED 1 / RULE_TREE_ENABLED 2 / PACKET_FASTPATHED 3) ride u32 consts VERBATIM (the dns_module.rs :67-:73 GID_DNS/DNS_EVENT_* precedent); the static const RuleMap latency_rules[] table (latency_module.cc :102-:108) LEFT-OPEN for the latency_module row — DNS_RULES rides dns_module.rs :109-:114 the same way | twin pins ground + landing md5s + all four constant values + ground face presence | twin 5/5; suite 2413/0/0, 225 ok; clippy 0/0; commit 1c4c20b |
 | Row 117 | latency/latency_stats.h (39 L header-only) | src/latency/latency_stats.rs + src/latency/mod.rs THIRD arm | the latency/ CHAPTER stats-struct seat (rows 115/116 landed the config triple + GID/SID): struct LatencyStats (h :26-:34) — seven PegCount fields (total_packets/total_usecs/max_usecs/packet_timeouts/total_rule_evals/rule_eval_timeouts/rule_tree_enables); C PegCount dependency LANDED at framework/counts.rs :20; Default all-zero matches the C aggregate; extern THREAD_LOCAL LatencyStats latency_stats (h :36) LEFT-OPEN for the latency_module row (memory_module.rs :192-:197 precedent) | twin pins ground + landing md5s + all seven field defaults + ground face presence | twin 5/5; suite 2418/0/0, 226 ok; clippy 0/0; commit c1a18b6 |
 | Row 118 | latency/latency_util.h (36 L header-only) | src/latency/latency_util.rs + src/latency/mod.rs FOURTH arm | the latency/ CHAPTER wrapper-interface seat (rows 115/116/117 landed the config triple + GID/SID + stats struct): the two pure-virtual templates ride the house pure-virtual trait law (perf_formatter.rs :71-:73 PerfFormatterVirt / tracer.rs :108 TraceLogPlugVirt) — ReferenceWrapper<T> (h :23-:26, virtual const T* operator->() const = 0) -> trait ReferenceWrapperVirt<T> { fn get(&self) -> &T; }; EventingWrapper<Event> (h :28-:31, virtual void handle(const Event&) = 0) -> trait EventingWrapperVirt<Event>; the C operator-> sugar has no Rust analogue — the accessor rides get(); users packet_latency.cc :82-:83 + rule_latency.cc :94-:95 LEFT-OPEN with their own rows | twin pins ground + landing md5s + trait impl exercise + ground face presence | twin 5/5; suite 2423/0/0, 227 ok; clippy 0/0; commit 08209f3 |
+| Row 119 | latency/rule_latency_state.h (45 L header-only) | src/latency/rule_latency_state.rs + src/latency/mod.rs FIFTH arm | the latency/ CHAPTER rule-latency state seat (rows 115-118 landed the config triple + GID/SID + stats struct + wrapper traits): struct RuleLatencyState (:26-:43) — hr_time suspend_time {} / unsigned timeouts = 0 / bool suspended = false + enable() (:32-:36) + suspend(hr_time cur_time) (:38-:42); hr_time dependency LANDED at time/clock_defs.rs :24; hr_time value-init rides Rust zero-init (HrTime = i64); unsigned rides u32; users rule_latency.cc :41/:620 + detection_options.h :53/:170/:177 LEFT-OPEN | twin pins ground + landing md5s + field defaults + enable/suspend verbatim + ground faces | twin 6/6; suite 2429/0/0, 228 ok; clippy 0/0; commit 8ea542a |
 
 ## Earlier chapters — all completed
 
