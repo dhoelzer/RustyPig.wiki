@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1228 tracked files**, **149415 lines of Rust** across **406** `src/*.rs`,
+Current repository: **1230 tracked files**, **149467 lines of Rust** across **407** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -208,6 +208,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 159 | `connectors/tcp_connector/tcp_connector_config.h` | ✅ | TCP connector configuration (TcpConnectorConfig) |
 | 160 | `connectors/tcp_connector/tcp_connector_module.h` | ✅ | TCP connector module (TcpConnectorModule) |
 | 161 | `connectors/unixdomain_connector/unixdomain_connector.h` | ✅ | Unix domain connector (UnixDomainConnector) |
+| 162 | `connectors/unixdomain_connector/unixdomain_connector_config.h` | ✅ | Unix domain connector config (UnixDomainConnectorConfig) |
 
 ## Earlier chapters — all completed
 
