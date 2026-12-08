@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1196 tracked files**, **148502 lines of Rust** across **387** `src/*.rs`,
+Current repository: **1198 tracked files**, **148666 lines of Rust** across **388** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -193,6 +193,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 144 | `profiler/memory_profiler_defs.h` | ✅ | Memory profiler definitions (MemoryProfilerConfig struct, snort::MemoryContext and snort::MemoryExclude classes) |
 | 145 | `profiler/memory_profiler.h` | ✅ | Memory profiler (show_memory_profiler_stats free function) |
 | 146 | `profiler/time_profiler_defs.h` | ✅ | Time profiler definitions (TimeProfilerConfig, TimeProfilerStats, TimeContext, TimeExclude) |
+| 147 | `profiler/profiler_defs.h` | ✅ | Profiler definitions (ProfilerType, ProfilerConfig, ProfileStats, ProfileContext, NoMemContext, ProfileDisabled) |
 
 ## Earlier chapters — all completed
 
