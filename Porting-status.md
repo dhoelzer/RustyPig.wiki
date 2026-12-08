@@ -4,9 +4,9 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1151 tracked files**, **146,119 lines of Rust** across **363** `src/*.rs`,
-**206** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **339 commits**,
-**2,451 cargo tests green** (233 `test result: ok` blocks), clippy 0 warnings.
+Current repository: **1153 tracked files**, **146196 lines of Rust** across **364** `src/*.rs`,
+**207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
+**2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -28,7 +28,7 @@ Rows in landing order; pending rows in size-ranked order.
 | 24j | `help.{cc,h}` — 411 | ✅ | The help/usage owner pair — sixth zero-gate control. |
 | 24k | `network_module.{cc,h}` — 179 | ✅ | Chapter-21 closer: smallest `main/` pair, seventh zero-gate control. |
 
-## Landed campaign rows (36–124) — all completed
+## Landed campaign rows (36–125) — all completed
 
 Every row below is landed: ground pair → Rust module + parity twin, full suite green, clippy 0/0.
 Descriptions are condensed; the landing-commit body carries the full forensics.
@@ -171,6 +171,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 122 | `pub_sub/external_event_ids.h` | ✅ | ExternalEventIds event-id faces (CPE_OS_INFO/DATA_DECRYPT/EVE_PROCESS/MCP_DETECTED + num_ids sentinel) + external_pub_key tuple seat; pub_sub 4th arm |
 | 123 | `pub_sub/appid_event_ids.h` | ✅ | AppIdEventIds event-id faces (ANY_CHANGE/DEBUG_LOG/DHCP_DATA/DHCP_INFO/FP_SMB_DATA/DOMAIN_FRONTING + num_ids sentinel) + appid_pub_key tuple seat; pub_sub 5th arm |
 | 124 | `pub_sub/stream_event_ids.h` | ✅ | StreamEventIds event-id faces (IP/ICMP/TCP/UDP/HA new-flow + bidirectional + TCP_SYN/SYN_ACK/MIDSTREAM/ESTABLISHED + num_ids sentinel) + stream_pub_key tuple seat; pub_sub 6th arm |
+| 125 | `pub_sub/http_event_ids.h` | ✅ | HttpEventIds event-id faces (REQUEST/RESPONSE_HEADER, REQUEST_BODY, BODY, DOH_BODY, END_OF_TRANSACTION, HTTP_PUBLISH_LENGTH, MIME_FORM_DATA + num_ids sentinel) + http_pub_key tuple seat ("http_inspect"); pub_sub 7th arm |
 
 ## Earlier chapters — all completed
 
