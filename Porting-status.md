@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **1126 tracked files**, **145074 lines of Rust** across **351** `src/*.rs`,
-**194** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **326 commits**,
-**2389 cargo tests green**, clippy 0 warnings.
+Current repository: **1128 tracked files**, **145143 lines of Rust** across **352** `src/*.rs`,
+**195** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **327 commits**,
+**2394 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -160,6 +160,7 @@ Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-f
 | Row 110 | perf_monitor/csv_formatter.{cc,h} | src/network_inspectors/perf_monitor/csv_formatter.rs + perf_monitor/mod.rs 2nd arm | CSVFormatter subclass via composition (pub base: PerfFormatter); fprintf/fwrite ride io::Write; null-guard cc:71-:72 dead in Rust; CATCH_TEST_BUILD test-only NOT landed, cooked vector VERBATIM; row-108 catch-state race fixed in-commit | twin 6/6; suite 2376/0/0, 219 ok; clippy 0/0; commit 4ef855c |
 | Row 111 | perf_monitor/json_formatter.{cc,h} | src/network_inspectors/perf_monitor/json_formatter.rs + perf_monitor/mod.rs 3rd arm | JSONFormatter subclass via composition (pub base: PerfFormatter); C delegating ctor (h :29) structurally inert; ostringstream cc:38-:122 rides String accumulator; s truth test cc:70 rides !is_empty (S non-null by construction); CATCH_TEST_BUILD cc:136-:192 test-only NOT landed, cooked vector cc:140-:141 VERBATIM; second record cc:173-:176 rides continuation formatter (same first_write state — &'static faces cannot be zeroed in place) | twin 7/7; suite 2383/0/0, 220 ok; clippy 0/0; commit 25b6f79 |
 | Row 112 | perf_monitor/text_formatter.{cc,h} | src/network_inspectors/perf_monitor/text_formatter.rs + perf_monitor/mod.rs 4th arm | TextFormatter subclass via composition (pub base: PerfFormatter); C delegating ctor (h :29) inert; write routes through the landed log faces (LogLabel/LogCount/LogValue) not the FILE* — C FILE* rides Phase, s_ctrlcon rides &mut LogEngine; fflush (cc :95) no counterpart; UNIT_TEST cc:98-:160 test-only, cooked vector cc:106-:116 VERBATIM byte-exact via real log faces; second write cc:142-:145 rides continuation formatter (empty emission) | twin 6/6; suite 2389/0/0, 221 ok; clippy 0/0; commit 32998ce |
+| Row 113 | perf_monitor/perf_pegs.h | src/network_inspectors/perf_monitor/perf_pegs.rs + perf_monitor/mod.rs 5th arm | HEADER-ONLY peg-table seat (no .cc): C static const PegInfo perf_module_pegs[] (h :28-:36) -> PERF_MODULE_PEGS, FIVE Sum rows + END sentinel in load-bearing order (peg-table law, counts.h :24-:26); names/help VERBATIM; C { nullptr, nullptr } terminator -> name:"" help:"" (landed PegInfo sentinel posture); struct PerfPegStats (h :38-:45) -> five PegCount fields, no derive; THREAD_LOCAL pmstats instance seat DEFERRED with the perf_monitor row | no C++ UNIT_TEST in the header; twin pins ground md5 + landing md5 + verbatim table order + field order + peg-sequence law | twin 5/5; suite 2394/0/0, 222 ok; clippy 0/0; commit 12e3c85 |
 
 ## Earlier chapters — all completed
 
