@@ -221,6 +221,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 172 | `detection/context_switcher.{h,cc}` + `detection/ips_context_chain.{h,cc}` | ✅ | Context switcher (ContextSwitcher, IpsContextChain) |
 | 173 | `detection/detect_trace.h` | ✅ | Detection trace utility (TraceType, detection_trace) |
 | 174 | `detection/detection_buf.h` | ✅ | Detection buffer utilities (DataPointer, DataBuffer, MatchedBuffer) |
+| 175 | `detection/detection_continuation.h` | ✅ | Detection continuation (Continuation, State, LState) |
 
 ## Earlier chapters — all completed
 
