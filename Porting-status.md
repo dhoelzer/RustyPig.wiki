@@ -230,6 +230,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 181 | `detection/fp_create.h` | ✅ | Fast pattern creation (fp_create) |
 | 182 | `detection/fp_detect.h` | ✅ | Fast pattern detection (fp_detect) |
 | 183 | `detection/fp_utils.h` | ✅ | Fast pattern utilities (fp_utils) |
+| 184 | `detection/pattern_match_data.h` | ✅ | Pattern match data (PatternMatchData) |
 
 ## Earlier chapters — all completed
 
