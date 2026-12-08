@@ -258,6 +258,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 209 | `events/event.h` | ✅ | Event |
 | 210 | `events/event_queue.h` | ✅ | Event queue |
 | 211 | `events/sfeventq.h` | ✅ | SF event queue |
+| 212 | `file_api/circular_buffer.h` | ✅ | Circular buffer |
 
 ## Earlier chapters — all completed
 
