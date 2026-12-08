@@ -228,6 +228,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 179 | `detection/extract.h` | ✅ | Extraction facility (ByteData, extract) |
 | 180 | `detection/fp_config.h` | ✅ | Fast pattern config (FastPatternConfig) |
 | 181 | `detection/fp_create.h` | ✅ | Fast pattern creation (fp_create) |
+| 182 | `detection/fp_detect.h` | ✅ | Fast pattern detection (fp_detect) |
 
 ## Earlier chapters — all completed
 
