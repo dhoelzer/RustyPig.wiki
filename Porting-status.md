@@ -237,6 +237,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 188 | `detection/rule_option_types.h` | ✅ | Rule option types (rule_option_types) |
 | 189 | `detection/service_map.h` | ✅ | Service map (service_map) |
 | 190 | `detection/sfrim.h` | ✅ | Source file rule index map (sfrim) |
+| 191 | `detection/signature.h` | ✅ | Signature (SigInfo) |
 
 ## Earlier chapters — all completed
 
