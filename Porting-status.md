@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1159 tracked files**, **146585 lines of Rust** across **368** `src/*.rs`,
+Current repository: **1161 tracked files**, **146634 lines of Rust** across **369** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -175,6 +175,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 126 | `framework/endianness.h` | ✅ | Endianness abstract trait (get_offset_endianness(i32) → Option<u8>); the C virtual-interface shape rides the Rust trait shape; framework/mod.rs arm |
 | 127 | `framework/connector.h` | ✅ | Connector family: msg buffer + config + trait + common holder + API record (BaseApi fold, fn-slot presence bools) |
 | 128 | `helpers/flag_context.h` | ✅ | RAII flag-set/clear guard (FlagContext: ctor sets dst|=flags, Drop clears dst&=~flags) |
+| 129 | `framework/lua_api.h` | ✅ | Lua-plugin API face (LuaApi: name/chunk members + get_base slot as Option<usize> fold) |
 
 ## Earlier chapters — all completed
 
