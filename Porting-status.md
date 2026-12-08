@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1157 tracked files**, **146520 lines of Rust** across **367** `src/*.rs`,
+Current repository: **1159 tracked files**, **146585 lines of Rust** across **368** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -174,6 +174,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 125 | `pub_sub/http_event_ids.h` | ✅ | HttpEventIds event-id faces (REQUEST/RESPONSE_HEADER, REQUEST_BODY, BODY, DOH_BODY, END_OF_TRANSACTION, HTTP_PUBLISH_LENGTH, MIME_FORM_DATA + num_ids sentinel) + http_pub_key tuple seat ("http_inspect"); pub_sub 7th arm |
 | 126 | `framework/endianness.h` | ✅ | Endianness abstract trait (get_offset_endianness(i32) → Option<u8>); the C virtual-interface shape rides the Rust trait shape; framework/mod.rs arm |
 | 127 | `framework/connector.h` | ✅ | Connector family: msg buffer + config + trait + common holder + API record (BaseApi fold, fn-slot presence bools) |
+| 128 | `helpers/flag_context.h` | ✅ | RAII flag-set/clear guard (FlagContext: ctor sets dst|=flags, Drop clears dst&=~flags) |
 
 ## Earlier chapters — all completed
 
