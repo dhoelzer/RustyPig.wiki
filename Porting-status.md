@@ -233,6 +233,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 184 | `detection/pattern_match_data.h` | ✅ | Pattern match data (PatternMatchData) |
 | 185 | `detection/pcrm.h` | ✅ | Packet classification rule manager (pcrm) |
 | 186 | `detection/regex_offload.h` | ✅ | Regex offload (regex_offload) |
+| 187 | `detection/rtn_checks.h` | ✅ | Rule tree node checks (rtn_checks) |
 
 ## Earlier chapters — all completed
 
