@@ -217,6 +217,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 168 | `decompress/file_decomp_zip.h` | ✅ | ZIP file decompression (FileDecompZip) |
 | 169 | `decompress/file_olefile.h` | ✅ | OLE file decompression (FileProperty) |
 | 170 | `decompress/file_oleheader.h` | ✅ | OLE header parsing (OleHeader) |
+| 171 | `detection/detect.h` | ✅ | Detection API (snort_ignore, snort_log, CallLogFuncs) |
 
 ## Earlier chapters — all completed
 
