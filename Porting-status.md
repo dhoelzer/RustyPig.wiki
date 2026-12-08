@@ -3,9 +3,9 @@
 Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe29cbe7403a`,
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
-Current repository: **1122 tracked files**, **144689 lines of Rust** across **349** `src/*.rs`,
-**192** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **324 commits**,
-**2376 cargo tests green**, clippy 0 warnings.
+Current repository: **1124 tracked files**, **144923 lines of Rust** across **350** `src/*.rs`,
+**193** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **325 commits**,
+**2383 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -158,6 +158,7 @@ Next in this chapter: the detection `.cc` campaign is COMPLETE (24/24); the 61-f
 | Row 108 | catch/unit_test.{cc,h} + snort_catch.h | src/catch/unit_test.rs + src/catch/mod.rs + src/lib.rs 29th arm | the Catch2 wrapper seats — opens catch/ chapter; AtomicBool + OnceLock seats; Catch2 framework folded (third-party); row-107 otree/trio citations reworded | twin 5/5; suite 2365/0/0, 217 ok; clippy 0/0; commit 45f6530 |
 | Row 109 | perf_monitor/perf_formatter.{cc,h} | src/network_inspectors/perf_monitor/perf_formatter.rs + mod.rs + network_inspectors/mod.rs 4th arm | opens perf_monitor/ sub-chapter; tagged-union FormatterValue; PerfFormatterVirt pure-virtual trait; u32::MAX last_section; three register_field overloads -> named methods; MockFormatter test-only NOT landed | twin 6/6; suite 2371/0/0, 218 ok; clippy 0/0; commit 3417541 |
 | Row 110 | perf_monitor/csv_formatter.{cc,h} | src/network_inspectors/perf_monitor/csv_formatter.rs + perf_monitor/mod.rs 2nd arm | CSVFormatter subclass via composition (pub base: PerfFormatter); fprintf/fwrite ride io::Write; null-guard cc:71-:72 dead in Rust; CATCH_TEST_BUILD test-only NOT landed, cooked vector VERBATIM; row-108 catch-state race fixed in-commit | twin 6/6; suite 2376/0/0, 219 ok; clippy 0/0; commit 4ef855c |
+| Row 111 | perf_monitor/json_formatter.{cc,h} | src/network_inspectors/perf_monitor/json_formatter.rs + perf_monitor/mod.rs 3rd arm | JSONFormatter subclass via composition (pub base: PerfFormatter); C delegating ctor (h :29) structurally inert; ostringstream cc:38-:122 rides String accumulator; s truth test cc:70 rides !is_empty (S non-null by construction); CATCH_TEST_BUILD cc:136-:192 test-only NOT landed, cooked vector cc:140-:141 VERBATIM; second record cc:173-:176 rides continuation formatter (same first_write state — &'static faces cannot be zeroed in place) | twin 7/7; suite 2383/0/0, 220 ok; clippy 0/0; commit 25b6f79 |
 
 ## Earlier chapters — all completed
 
