@@ -244,6 +244,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 195 | `dump_config/config_output.h` | ✅ | Config output |
 | 196 | `hash/hashes.h` | ✅ | Hash functions |
 | 197 | `hash/primetable.h` | ✅ | Prime table |
+| 198 | `framework/mpse.h` | ✅ | MPSE (Multi-Pattern Search Engine) |
 
 ## Earlier chapters — all completed
 
