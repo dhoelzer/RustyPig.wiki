@@ -225,6 +225,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 176 | `detection/detection_module.h` | ✅ | Detection module (DetectionModule) |
 | 177 | `detection/detection_options.h` | ✅ | Detection options support (detection_option_tree, dot_node_state) |
 | 178 | `detection/event_trace.h` | ✅ | Event trace facility (EventTrace) |
+| 179 | `detection/extract.h` | ✅ | Extraction facility (ByteData, extract) |
 
 ## Earlier chapters — all completed
 
