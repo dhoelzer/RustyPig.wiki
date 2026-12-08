@@ -245,6 +245,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 196 | `hash/hashes.h` | ✅ | Hash functions |
 | 197 | `hash/primetable.h` | ✅ | Prime table |
 | 198 | `framework/mpse.h` | ✅ | MPSE (Multi-Pattern Search Engine) |
+| 199 | `framework/ips_option.h` | ✅ | IPS option |
 
 ## Earlier chapters — all completed
 
