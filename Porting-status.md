@@ -253,6 +253,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 204 | `ports/port_utils.h` | ✅ | Port utils |
 | 205 | `filters/sfthreshold.h` | ✅ | SFThreshold |
 | 206 | `filters/detection_filter.h` | ✅ | DetectionFilter |
+| 207 | `dump_config/json_config_output.h` | ✅ | JSON config output |
 
 ## Earlier chapters — all completed
 
