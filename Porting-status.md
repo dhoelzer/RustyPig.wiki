@@ -257,6 +257,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 208 | `dump_config/text_config_output.h` | ✅ | Text config output |
 | 209 | `events/event.h` | ✅ | Event |
 | 210 | `events/event_queue.h` | ✅ | Event queue |
+| 211 | `events/sfeventq.h` | ✅ | SF event queue |
 
 ## Earlier chapters — all completed
 
