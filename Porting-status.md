@@ -867,6 +867,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 818 | `stream/base/stream_module.h` | DONE | stream_module (CARRY-IN) |
 | 819 | `stream/file/file_session.h` | DONE | file_session (CARRY-IN) |
 | 820 | `stream/file/stream_file.h` | DONE | stream_file (CARRY-IN) |
+| 821 | `stream/flush_bucket.h` | DONE | flush_bucket (CARRY-IN) |
+| 822 | `stream/icmp/icmp_ha.h` | DONE | icmp_ha (CARRY-IN) |
+| 823 | `stream/icmp/icmp_module.h` | DONE | icmp_module (CARRY-IN) |
+| 824 | `stream/icmp/icmp_session.h` | DONE | icmp_session (CARRY-IN) |
+| 825 | `stream/icmp/stream_icmp.h` | DONE | stream_icmp (CARRY-IN) |
+| 826 | `stream/ip/ip_defrag.h` | DONE | ip_defrag (CARRY-IN) |
+| 827 | `stream/ip/ip_ha.h` | DONE | ip_ha (CARRY-IN) |
+| 828 | `stream/ip/stream_ip.h` | DONE | stream_ip (CARRY-IN) |
+| 829 | `stream/paf_stats.h` | DONE | paf_stats (CARRY-IN) |
+| 830 | `stream/pafng.h` | DONE | pafng (CARRY-IN) |
+| 831 | `stream/stream_inspectors.h` | DONE | stream_inspectors (CARRY-IN) |
+| 832 | `stream/tcp/held_packet_queue.h` | DONE | held_packet_queue (CARRY-IN) |
+| 833 | `stream/tcp/stream_tcp.h` | DONE | stream_tcp (CARRY-IN) |
+| 834 | `stream/tcp/tcp_alerts.h` | DONE | tcp_alerts (CARRY-IN) |
+| 835 | `stream/tcp/tcp_event_logger.h` | DONE | tcp_event_logger (CARRY-IN) |
+| 836 | `stream/tcp/tcp_ha.h` | DONE | tcp_ha (CARRY-IN) |
+| 837 | `stream/tcp/tcp_normalizer.h` | DONE | tcp_normalizer (CARRY-IN) |
+| 838 | `stream/tcp/tcp_normalizers.h` | DONE | tcp_normalizers (CARRY-IN) |
+| 839 | `stream/tcp/tcp_overlap_resolver.h` | DONE | tcp_overlap_resolver (CARRY-IN) |
+| 840 | `stream/tcp/tcp_reassembler.h` | DONE | tcp_reassembler (CARRY-IN) |
+| 841 | `stream/tcp/tcp_reassembler_ids.h` | DONE | tcp_reassembler_ids (CARRY-IN) |
+| 842 | `stream/tcp/tcp_reassembler_ips.h` | DONE | tcp_reassembler_ips (CARRY-IN) |
+| 843 | `stream/tcp/tcp_reassembly_segments.h` | DONE | tcp_reassembly_segments (CARRY-IN) |
+| 844 | `stream/tcp/tcp_segment_descriptor.h` | DONE | tcp_segment_descriptor (CARRY-IN) |
+| 845 | `stream/tcp/tcp_segment_node.h` | DONE | tcp_segment_node (CARRY-IN) |
+| 846 | `stream/tcp/tcp_session.h` | DONE | tcp_session (CARRY-IN) |
+| 847 | `stream/tcp/tcp_state_close_wait.h` | DONE | tcp_state_close_wait (CARRY-IN) |
+| 848 | `stream/tcp/tcp_state_closed.h` | DONE | tcp_state_closed (CARRY-IN) |
+| 849 | `stream/tcp/tcp_state_closing.h` | DONE | tcp_state_closing (CARRY-IN) |
+| 850 | `stream/tcp/tcp_state_established.h` | DONE | tcp_state_established (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
