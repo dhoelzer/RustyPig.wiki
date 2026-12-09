@@ -411,6 +411,12 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 362 | `network_inspectors/appid/appid_config.h` | DONE | appid_config (CARRY-IN) |
 | 363 | `network_inspectors/appid/appid_cpu_profile_table.h` | DONE | appid_cpu_profile_table (NEW LANDING) |
 | 364 | `network_inspectors/appid/appid_data_decrypt_event_handler.h` | DONE | appid_data_decrypt_event_handler (NEW LANDING) |
+| 365 | `network_inspectors/appid/appid_dcerpc_event_handler.h` | DONE | appid_dcerpc_event_handler (CARRY-IN) |
+| 366 | `network_inspectors/appid/appid_debug.h` | DONE | appid_debug (CARRY-IN) |
+| 367 | `network_inspectors/appid/appid_detector.h` | DONE | appid_detector (CARRY-IN) |
+| 368 | `network_inspectors/appid/appid_discovery.h` | DONE | appid_discovery (CARRY-IN) |
+| 369 | `network_inspectors/appid/appid_dns_payload_event_handler.h` | DONE | appid_dns_payload_event_handler (CARRY-IN) |
+| 370 | `network_inspectors/appid/appid_dns_session.h` | DONE | appid_dns_session (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
