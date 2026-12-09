@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1280 tracked files**, **151216 lines of Rust** across **448** `src/*.rs`,
+Current repository: **1281 tracked files**, **151228 lines of Rust** across **449** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -319,6 +319,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 270 | `helpers/grouped_list.h` | ✅ | Grouped list (CARRY-IN) |
 | 271 | `helpers/hyper_scratch_allocator.h` | DONE | hyper scratch allocator (NEW LANDING) |
 | 272 | `helpers/hyper_search.h` | DONE | hyper search (NEW LANDING) |
+| 273 | `helpers/json_stream.h` | DONE | json stream (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
