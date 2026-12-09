@@ -5,7 +5,7 @@
 
 - Ground truth: `snort3 @ fe29cbe7403a` (2026-11-05) — the exact upstream tree every
   line is ported from and diffed against.
-- Scope so far: **219 landing rows closed**. The port has advanced from the dependency
+- Scope so far: **220 landing rows closed**. The port has advanced from the dependency
   **base layers** (string/bit/codec primitives, SFIP, ports, hash/LRU, framework
   `value`/`range`/`ips_option` cores, printf/log engines, config/parse) through the
   **rule-tree core + tokenizer FSM**, the **file_api** subsystem, the **codecs** chapter,

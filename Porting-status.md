@@ -266,6 +266,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 217 | `file_api/file_config.h` | ✅ | File config |
 | 218 | `file_api/file_flows.h` | ✅ | File flows |
 | 219 | `file_api/file_identifier.h` | ✅ | File identifier |
+| 220 | `file_api/file_mempool.h` | ✅ | File mempool |
 
 ## Earlier chapters — all completed
 
