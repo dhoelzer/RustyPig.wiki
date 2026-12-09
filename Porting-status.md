@@ -287,6 +287,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 238 | `flow/prune_stats.h` | ✅ | Flow pruning statistics (NEW LANDING) |
 | 239 | `flow/stream_flow.h` | ✅ | Stream flow (NEW LANDING) |
 | 240 | `framework/act_info.h` | ✅ | Action info (NEW LANDING) |
+| 241 | `framework/cursor.h` | ✅ | Cursor (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
