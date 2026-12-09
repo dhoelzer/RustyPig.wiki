@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1255 tracked files**, **150343 lines of Rust** across **423** `src/*.rs`,
+Current repository: **1256 tracked files**, **150433 lines of Rust** across **424** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -273,6 +273,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 224 | `filters/sfrf.h` | ✅ | SFRF (NEW LANDING) |
 | 225 | `flow/deferred_trust.h` | ✅ | Deferred trust (NEW LANDING) |
 | 226 | `flow/dump_flows.h` | ✅ | Dump flows (NEW LANDING) |
+| 227 | `flow/dump_flows_descriptor.h` | ✅ | Dump flows descriptor (NEW LANDING) |
 
 ## Earlier chapters — all completed
 
