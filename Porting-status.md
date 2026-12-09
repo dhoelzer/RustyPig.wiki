@@ -315,6 +315,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 266 | `helpers/boyer_moore_search.h` | ✅ | Boyer-Moore search (CARRY-IN) |
 | 267 | `helpers/challenge_response_auth.h` | ✅ | Challenge-response auth (NEW LANDING) |
 | 268 | `helpers/discovery_filter.h` | ✅ | Discovery filter (NEW LANDING) |
+| 269 | `helpers/event_gen.h` | ✅ | Event generation (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
