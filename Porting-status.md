@@ -837,6 +837,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 788 | `service_inspectors/socks/socks_ips.h` | DONE | socks_ips (CARRY-IN) |
 | 789 | `service_inspectors/socks/socks_module.h` | DONE | socks_module (CARRY-IN) |
 | 790 | `service_inspectors/socks/socks_splitter.h` | DONE | socks_splitter (CARRY-IN) |
+| 791 | `service_inspectors/ssh/ssh_config.h` | DONE | ssh_config (CARRY-IN) |
+| 792 | `service_inspectors/ssh/ssh_module.h` | DONE | ssh_module (CARRY-IN) |
+| 793 | `service_inspectors/ssh/ssh_splitter.h` | DONE | ssh_splitter (CARRY-IN) |
+| 794 | `service_inspectors/ssl/ssl_config.h` | DONE | ssl_config (CARRY-IN) |
+| 795 | `service_inspectors/ssl/ssl_flow_data.h` | DONE | ssl_flow_data (CARRY-IN) |
+| 796 | `service_inspectors/ssl/ssl_inspector.h` | DONE | ssl_inspector (CARRY-IN) |
+| 797 | `service_inspectors/ssl/ssl_module.h` | DONE | ssl_module (CARRY-IN) |
+| 798 | `service_inspectors/ssl/ssl_splitter.h` | DONE | ssl_splitter (CARRY-IN) |
+| 799 | `service_inspectors/tlv_pdu/tlv_pdu.h` | DONE | tlv_pdu (CARRY-IN) |
+| 800 | `service_inspectors/wizard/curse_book.h` | DONE | curse_book (CARRY-IN) |
+| 801 | `service_inspectors/wizard/dce_curse.h` | DONE | dce_curse (CARRY-IN) |
+| 802 | `service_inspectors/wizard/mms_curse.h` | DONE | mms_curse (CARRY-IN) |
+| 803 | `service_inspectors/wizard/opcua_curse.h` | DONE | opcua_curse (CARRY-IN) |
+| 804 | `service_inspectors/wizard/s7commplus_curse.h` | DONE | s7commplus_curse (CARRY-IN) |
+| 805 | `service_inspectors/wizard/socks_curse.h` | DONE | socks_curse (CARRY-IN) |
+| 806 | `service_inspectors/wizard/ssl_curse.h` | DONE | ssl_curse (CARRY-IN) |
+| 807 | `service_inspectors/wizard/wiz_module.h` | DONE | wiz_module (CARRY-IN) |
+| 808 | `sfip/sf_cidr.h` | DONE | sf_cidr (CARRY-IN) |
+| 809 | `sfip/sf_ip.h` | DONE | sf_ip (CARRY-IN) |
+| 810 | `sfip/sf_vartable.h` | DONE | sf_vartable (CARRY-IN) |
+| 811 | `sfrt/sfrt.h` | DONE | sfrt (CARRY-IN) |
+| 812 | `sfrt/sfrt_flat.h` | DONE | sfrt_flat (CARRY-IN) |
+| 813 | `sfrt/sfrt_flat_dir.h` | DONE | sfrt_flat_dir (CARRY-IN) |
+| 814 | `side_channel/side_channel.h` | DONE | side_channel (CARRY-IN) |
+| 815 | `side_channel/side_channel_format.h` | DONE | side_channel_format (CARRY-IN) |
+| 816 | `side_channel/side_channel_module.h` | DONE | side_channel_module (CARRY-IN) |
+| 817 | `stream/base/stream_ha.h` | DONE | stream_ha (CARRY-IN) |
+| 818 | `stream/base/stream_module.h` | DONE | stream_module (CARRY-IN) |
+| 819 | `stream/file/file_session.h` | DONE | file_session (CARRY-IN) |
+| 820 | `stream/file/stream_file.h` | DONE | stream_file (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
