@@ -627,6 +627,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 578 | `pub_sub/netflow_event.h` | DONE | netflow_event (CARRY-IN) |
 | 579 | `pub_sub/opportunistic_tls_event.h` | DONE | opportunistic_tls_event (CARRY-IN) |
 | 580 | `pub_sub/packet_events.h` | DONE | packet_events (CARRY-IN) |
+| 581 | `pub_sub/quic_events.h` | DONE | quic_events (CARRY-IN) |
+| 582 | `pub_sub/reputation_events.h` | DONE | reputation_events (CARRY-IN) |
+| 583 | `pub_sub/rna_events.h` | DONE | rna_events (CARRY-IN) |
+| 584 | `pub_sub/shadowtraffic_aggregator.h` | DONE | shadowtraffic_aggregator (CARRY-IN) |
+| 585 | `pub_sub/sip_events.h` | DONE | sip_events (CARRY-IN) |
+| 586 | `pub_sub/ssl_events.h` | DONE | ssl_events (CARRY-IN) |
+| 587 | `search_engines/acsmx2.h` | DONE | acsmx2 (CARRY-IN) |
+| 588 | `search_engines/bnfa_search.h` | DONE | bnfa_search (CARRY-IN) |
+| 589 | `search_engines/pat_stats.h` | DONE | pat_stats (CARRY-IN) |
+| 590 | `search_engines/search_common.h` | DONE | search_common (CARRY-IN) |
+| 591 | `search_engines/search_engines.h` | DONE | search_engines (CARRY-IN) |
+| 592 | `service_inspectors/cip/cip_definitions.h` | DONE | cip_definitions (CARRY-IN) |
+| 593 | `service_inspectors/cip/cip_module.h` | DONE | cip_module (CARRY-IN) |
+| 594 | `service_inspectors/cip/cip_paf.h` | DONE | cip_paf (CARRY-IN) |
+| 595 | `service_inspectors/cip/cip_parsing.h` | DONE | cip_parsing (CARRY-IN) |
+| 596 | `service_inspectors/cip/cip_session.h` | DONE | cip_session (CARRY-IN) |
+| 597 | `service_inspectors/dce_rpc/dce_co.h` | DONE | dce_co (CARRY-IN) |
+| 598 | `service_inspectors/dce_rpc/dce_context_data.h` | DONE | dce_context_data (CARRY-IN) |
+| 599 | `service_inspectors/dce_rpc/dce_db.h` | DONE | dce_db (CARRY-IN) |
+| 600 | `service_inspectors/dce_rpc/dce_expected_session.h` | DONE | dce_expected_session (CARRY-IN) |
+| 601 | `service_inspectors/dce_rpc/dce_http_proxy_splitter.h` | DONE | dce_http_proxy_splitter (CARRY-IN) |
+| 602 | `service_inspectors/dce_rpc/dce_http_server_splitter.h` | DONE | dce_http_server_splitter (CARRY-IN) |
+| 603 | `service_inspectors/dce_rpc/dce_list.h` | DONE | dce_list (CARRY-IN) |
+| 604 | `service_inspectors/dce_rpc/dce_smb.h` | DONE | dce_smb (CARRY-IN) |
+| 605 | `service_inspectors/dce_rpc/dce_smb2.h` | DONE | dce_smb2 (CARRY-IN) |
+| 606 | `service_inspectors/dce_rpc/dce_smb2_commands.h` | DONE | dce_smb2_commands (CARRY-IN) |
+| 607 | `service_inspectors/dce_rpc/dce_smb2_utils.h` | DONE | dce_smb2_utils (CARRY-IN) |
+| 608 | `service_inspectors/dce_rpc/dce_smb_commands.h` | DONE | dce_smb_commands (CARRY-IN) |
+| 609 | `service_inspectors/dce_rpc/dce_smb_module.h` | DONE | dce_smb_module (CARRY-IN) |
+| 610 | `service_inspectors/dce_rpc/dce_smb_paf.h` | DONE | dce_smb_paf (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
