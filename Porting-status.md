@@ -322,6 +322,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 273 | `helpers/json_stream.h` | DONE | json stream (CARRY-IN) |
 | 274 | `helpers/literal_search.h` | DONE | literal search (NEW LANDING) |
 | 275 | `helpers/lockless_ring.h` | DONE | lockless ring (CARRY-IN) |
+| 276 | `helpers/memcap_allocator.h` | DONE | memcap allocator (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
