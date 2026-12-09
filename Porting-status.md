@@ -747,6 +747,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 698 | `service_inspectors/http_inspect/http_module.h` | DONE | http_module (CARRY-IN) |
 | 699 | `service_inspectors/http_inspect/http_msg_body.h` | DONE | http_msg_body (CARRY-IN) |
 | 700 | `service_inspectors/http_inspect/http_msg_body_chunk.h` | DONE | http_msg_body_chunk (CARRY-IN) |
+| 701 | `service_inspectors/http_inspect/http_msg_body_cl.h` | DONE | http_msg_body_cl (CARRY-IN) |
+| 702 | `service_inspectors/http_inspect/http_msg_body_hx.h` | DONE | http_msg_body_hx (CARRY-IN) |
+| 703 | `service_inspectors/http_inspect/http_msg_body_old.h` | DONE | http_msg_body_old (CARRY-IN) |
+| 704 | `service_inspectors/http_inspect/http_msg_head_shared.h` | DONE | http_msg_head_shared (CARRY-IN) |
+| 705 | `service_inspectors/http_inspect/http_msg_header.h` | DONE | http_msg_header (CARRY-IN) |
+| 706 | `service_inspectors/http_inspect/http_msg_request.h` | DONE | http_msg_request (CARRY-IN) |
+| 707 | `service_inspectors/http_inspect/http_msg_section.h` | DONE | http_msg_section (CARRY-IN) |
+| 708 | `service_inspectors/http_inspect/http_msg_start.h` | DONE | http_msg_start (CARRY-IN) |
+| 709 | `service_inspectors/http_inspect/http_msg_status.h` | DONE | http_msg_status (CARRY-IN) |
+| 710 | `service_inspectors/http_inspect/http_msg_trailer.h` | DONE | http_msg_trailer (CARRY-IN) |
+| 711 | `service_inspectors/http_inspect/http_normalized_header.h` | DONE | http_normalized_header (CARRY-IN) |
+| 712 | `service_inspectors/http_inspect/http_normalizers.h` | DONE | http_normalizers (CARRY-IN) |
+| 713 | `service_inspectors/http_inspect/http_param.h` | DONE | http_param (CARRY-IN) |
+| 714 | `service_inspectors/http_inspect/http_query_parser.h` | DONE | http_query_parser (CARRY-IN) |
+| 715 | `service_inspectors/http_inspect/http_stream_splitter.h` | DONE | http_stream_splitter (CARRY-IN) |
+| 716 | `service_inspectors/http_inspect/http_stream_splitter_base.h` | DONE | http_stream_splitter_base (CARRY-IN) |
+| 717 | `service_inspectors/http_inspect/http_test_input.h` | DONE | http_test_input (CARRY-IN) |
+| 718 | `service_inspectors/http_inspect/http_test_manager.h` | DONE | http_test_manager (CARRY-IN) |
+| 719 | `service_inspectors/http_inspect/http_transaction.h` | DONE | http_transaction (CARRY-IN) |
+| 720 | `service_inspectors/http_inspect/http_uri.h` | DONE | http_uri (CARRY-IN) |
+| 721 | `service_inspectors/http_inspect/http_uri_norm.h` | DONE | http_uri_norm (CARRY-IN) |
+| 722 | `service_inspectors/http_inspect/ips_http.h` | DONE | ips_http (CARRY-IN) |
+| 723 | `service_inspectors/http_inspect/ips_http_buffer.h` | DONE | ips_http_buffer (CARRY-IN) |
+| 724 | `service_inspectors/http_inspect/ips_http_num_hdrs.h` | DONE | ips_http_num_hdrs (CARRY-IN) |
+| 725 | `service_inspectors/http_inspect/ips_http_param.h` | DONE | ips_http_param (CARRY-IN) |
+| 726 | `service_inspectors/http_inspect/ips_http_test.h` | DONE | ips_http_test (CARRY-IN) |
+| 727 | `service_inspectors/http_inspect/ips_http_version.h` | DONE | ips_http_version (CARRY-IN) |
+| 728 | `service_inspectors/iec104/iec104.h` | DONE | iec104 (CARRY-IN) |
+| 729 | `service_inspectors/iec104/iec104_decode.h` | DONE | iec104_decode (CARRY-IN) |
+| 730 | `service_inspectors/iec104/iec104_module.h` | DONE | iec104_module (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
