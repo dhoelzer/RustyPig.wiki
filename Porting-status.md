@@ -293,6 +293,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 244 | `framework/ips_info.h` | ✅ | IPS info (CARRY-IN) |
 | 245 | `framework/mp_data_bus.h` | ✅ | MP data bus (NEW LANDING) |
 | 246 | `framework/mp_transport.h` | ✅ | MP transport (NEW LANDING) |
+| 247 | `framework/parameter.h` | ✅ | Parameter (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
