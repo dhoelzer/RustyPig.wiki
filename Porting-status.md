@@ -597,6 +597,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 548 | `ports/rule_port_tables.h` | DONE | rule_port_tables (CARRY-IN) |
 | 549 | `protocols/arp.h` | DONE | arp (CARRY-IN) |
 | 550 | `protocols/bpdu.h` | DONE | bpdu (CARRY-IN) |
+| 551 | `protocols/cdp.h` | DONE | cdp (CARRY-IN) |
+| 552 | `protocols/eapol.h` | DONE | eapol (CARRY-IN) |
+| 553 | `protocols/ipv4_options.h` | DONE | ipv4_options (CARRY-IN) |
+| 554 | `protocols/layer.h` | DONE | layer (CARRY-IN) |
+| 555 | `protocols/linux_sll.h` | DONE | linux_sll (CARRY-IN) |
+| 556 | `protocols/tcp_options.h` | DONE | tcp_options (CARRY-IN) |
+| 557 | `protocols/token_ring.h` | DONE | token_ring (CARRY-IN) |
+| 558 | `protocols/wlan.h` | DONE | wlan (CARRY-IN) |
+| 559 | `pub_sub/active_events.h` | DONE | active_events (CARRY-IN) |
+| 560 | `pub_sub/assistant_gadget_event.h` | DONE | assistant_gadget_event (CARRY-IN) |
+| 561 | `pub_sub/auxiliary_ip_event.h` | DONE | auxiliary_ip_event (CARRY-IN) |
+| 562 | `pub_sub/daq_message_event.h` | DONE | daq_message_event (CARRY-IN) |
+| 563 | `pub_sub/dcerpc_events.h` | DONE | dcerpc_events (CARRY-IN) |
+| 564 | `pub_sub/detection_events.h` | DONE | detection_events (CARRY-IN) |
+| 565 | `pub_sub/deviceinfo_events.h` | DONE | deviceinfo_events (CARRY-IN) |
+| 566 | `pub_sub/dns_events.h` | DONE | dns_events (CARRY-IN) |
+| 567 | `pub_sub/dns_payload_event.h` | DONE | dns_payload_event (CARRY-IN) |
+| 568 | `pub_sub/eof_event.h` | DONE | eof_event (CARRY-IN) |
+| 569 | `pub_sub/expect_events.h` | DONE | expect_events (CARRY-IN) |
+| 570 | `pub_sub/file_events_ids.h` | DONE | file_events_ids (CARRY-IN) |
+| 571 | `pub_sub/finalize_packet_event.h` | DONE | finalize_packet_event (CARRY-IN) |
+| 572 | `pub_sub/ftp_events.h` | DONE | ftp_events (CARRY-IN) |
+| 573 | `pub_sub/http_events.h` | DONE | http_events (CARRY-IN) |
+| 574 | `pub_sub/http_form_data_event.h` | DONE | http_form_data_event (CARRY-IN) |
+| 575 | `pub_sub/http_publish_length_event.h` | DONE | http_publish_length_event (CARRY-IN) |
+| 576 | `pub_sub/http_request_body_event.h` | DONE | http_request_body_event (CARRY-IN) |
+| 577 | `pub_sub/http_transaction_end_event.h` | DONE | http_transaction_end_event (CARRY-IN) |
+| 578 | `pub_sub/netflow_event.h` | DONE | netflow_event (CARRY-IN) |
+| 579 | `pub_sub/opportunistic_tls_event.h` | DONE | opportunistic_tls_event (CARRY-IN) |
+| 580 | `pub_sub/packet_events.h` | DONE | packet_events (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
