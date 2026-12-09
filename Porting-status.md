@@ -567,6 +567,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 518 | `network_inspectors/rna/rna_pnd.h` | DONE | rna_pnd (CARRY-IN) |
 | 519 | `network_inspectors/rna/rna_tracker.h` | DONE | rna_tracker (CARRY-IN) |
 | 520 | `network_inspectors/snort_ml/snort_ml_engine.h` | DONE | snort_ml_engine (CARRY-IN) |
+| 521 | `network_inspectors/snort_ml/snort_ml_inspector.h` | DONE | snort_ml_inspector (CARRY-IN) |
+| 522 | `network_inspectors/snort_ml/snort_ml_module.h` | DONE | snort_ml_module (CARRY-IN) |
+| 523 | `packet_io/active_counts.h` | DONE | active_counts (CARRY-IN) |
+| 524 | `parser/arg_list.h` | DONE | arg_list (CARRY-IN) |
+| 525 | `parser/cmd_line.h` | DONE | cmd_line (CARRY-IN) |
+| 526 | `parser/config_file.h` | DONE | config_file (CARRY-IN) |
+| 527 | `parser/parse_ip.h` | DONE | parse_ip (CARRY-IN) |
+| 528 | `parser/parse_ports.h` | DONE | parse_ports (CARRY-IN) |
+| 529 | `parser/parse_rule.h` | DONE | parse_rule (CARRY-IN) |
+| 530 | `parser/parse_so_rule.h` | DONE | parse_so_rule (CARRY-IN) |
+| 531 | `parser/parse_stream.h` | DONE | parse_stream (CARRY-IN) |
+| 532 | `parser/parse_utils.h` | DONE | parse_utils (CARRY-IN) |
+| 533 | `parser/var_dependency.h` | DONE | var_dependency (CARRY-IN) |
+| 534 | `parser/vars.h` | DONE | vars (CARRY-IN) |
+| 535 | `payload_injector/payload_injector.h` | DONE | payload_injector (CARRY-IN) |
+| 536 | `payload_injector/payload_injector_config.h` | DONE | payload_injector_config (CARRY-IN) |
+| 537 | `payload_injector/payload_injector_module.h` | DONE | payload_injector_module (CARRY-IN) |
+| 538 | `policy_selectors/address_space_selector/address_space_selector_module.h` | DONE | address_space_selector_module (CARRY-IN) |
+| 539 | `policy_selectors/int_set_to_string.h` | DONE | int_set_to_string (CARRY-IN) |
+| 540 | `policy_selectors/parse_int_set.h` | DONE | parse_int_set (CARRY-IN) |
+| 541 | `policy_selectors/policy_selectors.h` | DONE | policy_selectors (CARRY-IN) |
+| 542 | `policy_selectors/tenant_selector/tenant_selector_module.h` | DONE | tenant_selector_module (CARRY-IN) |
+| 543 | `ports/port_item.h` | DONE | port_item (CARRY-IN) |
+| 544 | `ports/port_object.h` | DONE | port_object (CARRY-IN) |
+| 545 | `ports/port_object2.h` | DONE | port_object2 (CARRY-IN) |
+| 546 | `ports/port_table.h` | DONE | port_table (CARRY-IN) |
+| 547 | `ports/port_var_table.h` | DONE | port_var_table (CARRY-IN) |
+| 548 | `ports/rule_port_tables.h` | DONE | rule_port_tables (CARRY-IN) |
+| 549 | `protocols/arp.h` | DONE | arp (CARRY-IN) |
+| 550 | `protocols/bpdu.h` | DONE | bpdu (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
