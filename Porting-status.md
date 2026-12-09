@@ -357,6 +357,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 308 | `log/u2_packet.h` | DONE | u2 packet (NEW LANDING) |
 | 309 | `log/unified2.h` | DONE | unified2 (NEW LANDING) |
 | 310 | `loggers/loggers.h` | DONE | loggers (NEW LANDING) |
+| 311 | `lua/lua_ref.h` | DONE | lua_ref (NEW LANDING) |
+| 312 | `lua/lua_script.h` | DONE | lua_script (NEW LANDING) |
+| 313 | `lua/lua_stack.h` | DONE | lua_stack (NEW LANDING) |
+| 314 | `lua/lua_table.h` | DONE | lua_table (NEW LANDING) |
+| 315 | `main/ac_shell_cmd.h` | DONE | ac_shell_cmd (CARRY-IN) |
+| 316 | `main/alt_signal_stack.h` | DONE | alt_signal_stack (NEW LANDING) |
+| 317 | `main/network_module.h` | DONE | network_module (CARRY-IN) |
+| 318 | `main/oops_handler.h` | DONE | oops_handler (NEW LANDING) |
+| 319 | `main/reload_tracker.h` | DONE | reload_tracker (CARRY-IN) |
+| 320 | `main/reload_tuner.h` | DONE | reload_tuner (NEW LANDING) |
+| 321 | `main/stats_output_format.h` | DONE | stats_output_format (NEW LANDING) |
+| 322 | `main/swapper.h` | DONE | swapper (NEW LANDING) |
+| 323 | `managers/action_manager.h` | DONE | action_manager (NEW LANDING) |
+| 324 | `managers/connector_manager.h` | DONE | connector_manager (NEW LANDING) |
+| 325 | `managers/event_manager.h` | DONE | event_manager (NEW LANDING) |
+| 326 | `managers/inspector_manager.h` | DONE | inspector_manager (NEW LANDING) |
+| 327 | `managers/ips_manager.h` | DONE | ips_manager (NEW LANDING) |
+| 328 | `managers/lua_plugin_defs.h` | DONE | lua_plugin_defs (NEW LANDING) |
+| 329 | `managers/mp_transport_manager.h` | DONE | mp_transport_manager (NEW LANDING) |
+| 330 | `managers/mpse_manager.h` | DONE | mpse_manager (NEW LANDING) |
+| 331 | `managers/plug_interface.h` | DONE | plug_interface (NEW LANDING) |
+| 332 | `managers/plugin.h` | DONE | plugin (NEW LANDING) |
+| 333 | `managers/plugin_manager.h` | DONE | plugin_manager (NEW LANDING) |
+| 334 | `managers/policy_selector_manager.h` | DONE | policy_selector_manager (NEW LANDING) |
+| 335 | `managers/script_manager.h` | DONE | script_manager (NEW LANDING) |
+| 336 | `managers/so_manager.h` | DONE | so_manager (NEW LANDING) |
+| 337 | `managers/trace_logger_manager.h` | DONE | trace_logger_manager (NEW LANDING) |
+| 338 | `memory/heap_interface.h` | DONE | heap_interface (NEW LANDING) |
+| 339 | `memory/memory_overloads.h` | DONE | memory_overloads (NEW LANDING) |
+| 340 | `mime/decode_b64.h` | DONE | decode_b64 (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
