@@ -477,6 +477,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 428 | `network_inspectors/appid/service_plugins/service_lpr.h` | DONE | service_lpr (CARRY-IN) |
 | 429 | `network_inspectors/appid/service_plugins/service_mdns.h` | DONE | service_mdns (CARRY-IN) |
 | 430 | `network_inspectors/appid/service_plugins/service_mysql.h` | DONE | service_mysql (CARRY-IN) |
+| 431 | `network_inspectors/appid/service_plugins/service_netbios.h` | DONE | service_netbios (CARRY-IN) |
+| 432 | `network_inspectors/appid/service_plugins/service_nntp.h` | DONE | service_nntp (CARRY-IN) |
+| 433 | `network_inspectors/appid/service_plugins/service_ntp.h` | DONE | service_ntp (CARRY-IN) |
+| 434 | `network_inspectors/appid/service_plugins/service_radius.h` | DONE | service_radius (CARRY-IN) |
+| 435 | `network_inspectors/appid/service_plugins/service_regtest.h` | DONE | service_regtest (CARRY-IN) |
+| 436 | `network_inspectors/appid/service_plugins/service_rexec.h` | DONE | service_rexec (CARRY-IN) |
+| 437 | `network_inspectors/appid/service_plugins/service_rfb.h` | DONE | service_rfb (CARRY-IN) |
+| 438 | `network_inspectors/appid/service_plugins/service_rlogin.h` | DONE | service_rlogin (CARRY-IN) |
+| 439 | `network_inspectors/appid/service_plugins/service_rpc.h` | DONE | service_rpc (CARRY-IN) |
+| 440 | `network_inspectors/appid/service_plugins/service_rshell.h` | DONE | service_rshell (CARRY-IN) |
+| 441 | `network_inspectors/appid/service_plugins/service_rsync.h` | DONE | service_rsync (CARRY-IN) |
+| 442 | `network_inspectors/appid/service_plugins/service_rtmp.h` | DONE | service_rtmp (CARRY-IN) |
+| 443 | `network_inspectors/appid/service_plugins/service_snmp.h` | DONE | service_snmp (CARRY-IN) |
+| 444 | `network_inspectors/appid/service_plugins/service_ssl.h` | DONE | service_ssl (CARRY-IN) |
+| 445 | `network_inspectors/appid/service_plugins/service_telnet.h` | DONE | service_telnet (CARRY-IN) |
+| 446 | `network_inspectors/appid/service_plugins/service_tftp.h` | DONE | service_tftp (CARRY-IN) |
+| 447 | `network_inspectors/appid/service_plugins/service_timbuktu.h` | DONE | service_timbuktu (CARRY-IN) |
+| 448 | `network_inspectors/appid/service_plugins/service_tns.h` | DONE | service_tns (CARRY-IN) |
+| 449 | `network_inspectors/appid/service_state.h` | DONE | service_state (CARRY-IN) |
+| 450 | `network_inspectors/appid/tp_appid_module_api.h` | DONE | tp_appid_module_api (CARRY-IN) |
+| 451 | `network_inspectors/appid/tp_appid_session_api.h` | DONE | tp_appid_session_api (CARRY-IN) |
+| 452 | `network_inspectors/appid/tp_appid_types.h` | DONE | tp_appid_types (CARRY-IN) |
+| 453 | `network_inspectors/appid/tp_appid_utils.h` | DONE | tp_appid_utils (CARRY-IN) |
+| 454 | `network_inspectors/appid/tp_lib_handler.h` | DONE | tp_lib_handler (CARRY-IN) |
+| 455 | `network_inspectors/appid/user_data_map.h` | DONE | user_data_map (CARRY-IN) |
+| 456 | `network_inspectors/arp_spoof/arp_module.h` | DONE | arp_module (CARRY-IN) |
+| 457 | `network_inspectors/binder/bind_module.h` | DONE | bind_module (CARRY-IN) |
+| 458 | `network_inspectors/binder/binding.h` | DONE | binding (CARRY-IN) |
+| 459 | `network_inspectors/extractor/extractor.h` | DONE | extractor (CARRY-IN) |
+| 460 | `network_inspectors/extractor/extractor_conn.h` | DONE | extractor_conn (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
