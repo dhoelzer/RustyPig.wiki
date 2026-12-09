@@ -657,6 +657,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 608 | `service_inspectors/dce_rpc/dce_smb_commands.h` | DONE | dce_smb_commands (CARRY-IN) |
 | 609 | `service_inspectors/dce_rpc/dce_smb_module.h` | DONE | dce_smb_module (CARRY-IN) |
 | 610 | `service_inspectors/dce_rpc/dce_smb_paf.h` | DONE | dce_smb_paf (CARRY-IN) |
+| 611 | `service_inspectors/dce_rpc/dce_smb_transaction.h` | DONE | dce_smb_transaction (CARRY-IN) |
+| 612 | `service_inspectors/dce_rpc/dce_smb_transaction_utils.h` | DONE | dce_smb_transaction_utils (CARRY-IN) |
+| 613 | `service_inspectors/dce_rpc/dce_smb_utils.h` | DONE | dce_smb_utils (CARRY-IN) |
+| 614 | `service_inspectors/dce_rpc/dce_tcp.h` | DONE | dce_tcp (CARRY-IN) |
+| 615 | `service_inspectors/dce_rpc/dce_tcp_module.h` | DONE | dce_tcp_module (CARRY-IN) |
+| 616 | `service_inspectors/dce_rpc/dce_tcp_paf.h` | DONE | dce_tcp_paf (CARRY-IN) |
+| 617 | `service_inspectors/dce_rpc/dce_udp.h` | DONE | dce_udp (CARRY-IN) |
+| 618 | `service_inspectors/dce_rpc/dce_udp_module.h` | DONE | dce_udp_module (CARRY-IN) |
+| 619 | `service_inspectors/dce_rpc/dce_utils.h` | DONE | dce_utils (CARRY-IN) |
+| 620 | `service_inspectors/dce_rpc/smb_common.h` | DONE | smb_common (CARRY-IN) |
+| 621 | `service_inspectors/dce_rpc/smb_message.h` | DONE | smb_message (CARRY-IN) |
+| 622 | `service_inspectors/dnp3/dnp3.h` | DONE | dnp3 (CARRY-IN) |
+| 623 | `service_inspectors/dnp3/dnp3_map.h` | DONE | dnp3_map (CARRY-IN) |
+| 624 | `service_inspectors/dnp3/dnp3_module.h` | DONE | dnp3_module (CARRY-IN) |
+| 625 | `service_inspectors/dnp3/dnp3_paf.h` | DONE | dnp3_paf (CARRY-IN) |
+| 626 | `service_inspectors/dnp3/dnp3_reassembly.h` | DONE | dnp3_reassembly (CARRY-IN) |
+| 627 | `service_inspectors/dns/dns_splitter.h` | DONE | dns_splitter (CARRY-IN) |
+| 628 | `service_inspectors/ftp_telnet/ft_main.h` | DONE | ft_main (CARRY-IN) |
+| 629 | `service_inspectors/ftp_telnet/ftp_bounce_lookup.h` | DONE | ftp_bounce_lookup (CARRY-IN) |
+| 630 | `service_inspectors/ftp_telnet/ftp_client.h` | DONE | ftp_client (CARRY-IN) |
+| 631 | `service_inspectors/ftp_telnet/ftp_cmd_lookup.h` | DONE | ftp_cmd_lookup (CARRY-IN) |
+| 632 | `service_inspectors/ftp_telnet/ftp_data.h` | DONE | ftp_data (CARRY-IN) |
+| 633 | `service_inspectors/ftp_telnet/ftp_module.h` | DONE | ftp_module (CARRY-IN) |
+| 634 | `service_inspectors/ftp_telnet/ftp_parse.h` | DONE | ftp_parse (CARRY-IN) |
+| 635 | `service_inspectors/ftp_telnet/ftp_print.h` | DONE | ftp_print (CARRY-IN) |
+| 636 | `service_inspectors/ftp_telnet/ftp_server.h` | DONE | ftp_server (CARRY-IN) |
+| 637 | `service_inspectors/ftp_telnet/ftpdata_splitter.h` | DONE | ftpdata_splitter (CARRY-IN) |
+| 638 | `service_inspectors/ftp_telnet/ftpp_return_codes.h` | DONE | ftpp_return_codes (CARRY-IN) |
+| 639 | `service_inspectors/ftp_telnet/ftpp_si.h` | DONE | ftpp_si (CARRY-IN) |
+| 640 | `service_inspectors/ftp_telnet/ftpp_ui_config.h` | DONE | ftpp_ui_config (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
