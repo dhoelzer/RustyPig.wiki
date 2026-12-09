@@ -687,6 +687,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 638 | `service_inspectors/ftp_telnet/ftpp_return_codes.h` | DONE | ftpp_return_codes (CARRY-IN) |
 | 639 | `service_inspectors/ftp_telnet/ftpp_si.h` | DONE | ftpp_si (CARRY-IN) |
 | 640 | `service_inspectors/ftp_telnet/ftpp_ui_config.h` | DONE | ftpp_ui_config (CARRY-IN) |
+| 641 | `service_inspectors/ftp_telnet/kmap.h` | DONE | kmap (CARRY-IN) |
+| 642 | `service_inspectors/ftp_telnet/pp_ftp.h` | DONE | pp_ftp (CARRY-IN) |
+| 643 | `service_inspectors/ftp_telnet/pp_telnet.h` | DONE | pp_telnet (CARRY-IN) |
+| 644 | `service_inspectors/ftp_telnet/telnet_module.h` | DONE | telnet_module (CARRY-IN) |
+| 645 | `service_inspectors/ftp_telnet/telnet_splitter.h` | DONE | telnet_splitter (CARRY-IN) |
+| 646 | `service_inspectors/gtp/gtp.h` | DONE | gtp (CARRY-IN) |
+| 647 | `service_inspectors/gtp/gtp_inspect.h` | DONE | gtp_inspect (CARRY-IN) |
+| 648 | `service_inspectors/gtp/gtp_module.h` | DONE | gtp_module (CARRY-IN) |
+| 649 | `service_inspectors/gtp/gtp_parser.h` | DONE | gtp_parser (CARRY-IN) |
+| 650 | `service_inspectors/http2_inspect/http2_api.h` | DONE | http2_api (CARRY-IN) |
+| 651 | `service_inspectors/http2_inspect/http2_data_cutter.h` | DONE | http2_data_cutter (CARRY-IN) |
+| 652 | `service_inspectors/http2_inspect/http2_data_frame.h` | DONE | http2_data_frame (CARRY-IN) |
+| 653 | `service_inspectors/http2_inspect/http2_frame.h` | DONE | http2_frame (CARRY-IN) |
+| 654 | `service_inspectors/http2_inspect/http2_goaway_frame.h` | DONE | http2_goaway_frame (CARRY-IN) |
+| 655 | `service_inspectors/http2_inspect/http2_headers_frame.h` | DONE | http2_headers_frame (CARRY-IN) |
+| 656 | `service_inspectors/http2_inspect/http2_headers_frame_header.h` | DONE | http2_headers_frame_header (CARRY-IN) |
+| 657 | `service_inspectors/http2_inspect/http2_headers_frame_trailer.h` | DONE | http2_headers_frame_trailer (CARRY-IN) |
+| 658 | `service_inspectors/http2_inspect/http2_headers_frame_with_startline.h` | DONE | http2_headers_frame_with_startline (CARRY-IN) |
+| 659 | `service_inspectors/http2_inspect/http2_hpack.h` | DONE | http2_hpack (CARRY-IN) |
+| 660 | `service_inspectors/http2_inspect/http2_hpack_cookie_header_buffer.h` | DONE | http2_hpack_cookie_header_buffer (CARRY-IN) |
+| 661 | `service_inspectors/http2_inspect/http2_hpack_dynamic_table.h` | DONE | http2_hpack_dynamic_table (CARRY-IN) |
+| 662 | `service_inspectors/http2_inspect/http2_hpack_int_decode.h` | DONE | http2_hpack_int_decode (CARRY-IN) |
+| 663 | `service_inspectors/http2_inspect/http2_hpack_string_decode.h` | DONE | http2_hpack_string_decode (CARRY-IN) |
+| 664 | `service_inspectors/http2_inspect/http2_hpack_table.h` | DONE | http2_hpack_table (CARRY-IN) |
+| 665 | `service_inspectors/http2_inspect/http2_huffman_state_machine.h` | DONE | http2_huffman_state_machine (CARRY-IN) |
+| 666 | `service_inspectors/http2_inspect/http2_inspect.h` | DONE | http2_inspect (CARRY-IN) |
+| 667 | `service_inspectors/http2_inspect/http2_module.h` | DONE | http2_module (CARRY-IN) |
+| 668 | `service_inspectors/http2_inspect/http2_ping_frame.h` | DONE | http2_ping_frame (CARRY-IN) |
+| 669 | `service_inspectors/http2_inspect/http2_priority_frame.h` | DONE | http2_priority_frame (CARRY-IN) |
+| 670 | `service_inspectors/http2_inspect/http2_push_promise_frame.h` | DONE | http2_push_promise_frame (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
