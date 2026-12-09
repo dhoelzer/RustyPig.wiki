@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1274 tracked files**, **151117 lines of Rust** across **442** `src/*.rs`,
+Current repository: **1275 tracked files**, **151142 lines of Rust** across **443** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -298,6 +298,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 249 | `framework/pig_pen.h` | ✅ | Pigpen (NEW LANDING) |
 | 250 | `framework/plugins.h` | ✅ | Plugins (NEW LANDING) |
 | 251 | `framework/range.h` | ✅ | Range (CARRY-IN) |
+| 252 | `framework/reload_survivor_subscriptions_impl.h` | ✅ | Reload-survivor subs impl (NEW LANDING) |
 
 ## Earlier chapters — all completed
 
