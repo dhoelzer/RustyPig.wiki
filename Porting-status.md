@@ -305,6 +305,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 256 | `hash/hash_defs.h` | ✅ | Hash defs (CARRY-IN) |
 | 257 | `hash/hash_key_operations.h` | ✅ | Hash key ops (CARRY-IN) |
 | 258 | `hash/hash_lru_cache.h` | ✅ | Hash LRU cache (CARRY-IN) |
+| 259 | `hash/lru_cache_local.h` | ✅ | LRU cache local (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
