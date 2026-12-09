@@ -953,6 +953,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | Chapter 19 — framework/main | 19a, 21a, 21b, 22a, 22b | ✅ | Module base + reload tracker, reload-survivor registry, survivor flow data. |
 | Chapter 20 — packet_io / DAQ | 23a–23i | ✅ | Nine rows built against the real libdaq SDK: sfdaq pair, instance, module, director. |
 | Chapter 30 — FTP/Telnet inspector bodies | ftp_telnet sub-chapter | ✅ | All 17 ground .cc bodies ported: ftp_print, ftpdata_splitter, telnet_module, telnet_splitter, ftp_bounce_lookup, ftpp_ui_config, ft_main, ftp_cmd_lookup, telnet, kmap, ftp_data, pp_telnet, ftp_module, ftp_parse, ftpp_si, and pp_ftp (2,007 L — the chapter's last row, landed at 55da601 in 8 sections: validate_param tree, check_ftp pipeline, stateful checks). |
+| Chapter 30 — HTTP inspector bodies | http_inspect sub-chapter | 🔵 | Foundation headers landed: http_common.h (57 L, row 892) and http_enum.h (547 L, row 893) at 950ddf5. The detailed-parsing bodies (~22,920 L across 43 stub seats) remain; the body-variant headers (http_msg_body_chunk/_cl/_hx/_old, http_field, http_msg_start) depend on HttpMsgBody and ride the next rows. |
 
 ## Not yet started / out of scope
 
