@@ -387,6 +387,8 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 338 | `memory/heap_interface.h` | DONE | heap_interface (NEW LANDING) |
 | 339 | `memory/memory_overloads.h` | DONE | memory_overloads (NEW LANDING) |
 | 340 | `mime/decode_b64.h` | DONE | decode_b64 (CARRY-IN) |
+| 341 | `mime/decode_buffer.h` | DONE | decode_buffer (NEW LANDING) |
+| 342 | `mime/decode_qp.h` | DONE | decode_qp (NEW LANDING) |
 | 343 | `mime/decode_uu.h` | DONE | decode_uu (NEW LANDING) |
 | 344 | `mime/file_mime_decode.h` | DONE | file_mime_decode (NEW LANDING) |
 | 345 | `mime/file_mime_log.h` | DONE | file_mime_log (NEW LANDING) |
