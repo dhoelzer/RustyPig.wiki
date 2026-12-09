@@ -307,6 +307,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 258 | `hash/hash_lru_cache.h` | ✅ | Hash LRU cache (CARRY-IN) |
 | 259 | `hash/lru_cache_local.h` | ✅ | LRU cache local (CARRY-IN) |
 | 260 | `hash/lru_cache_shared.h` | ✅ | LRU cache shared (CARRY-IN) |
+| 261 | `hash/lru_segmented_cache_shared.h` | ✅ | LRU segmented cache shared (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
