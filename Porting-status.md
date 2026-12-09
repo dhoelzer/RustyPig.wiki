@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1276 tracked files**, **151163 lines of Rust** across **444** `src/*.rs`,
+Current repository: **1277 tracked files**, **151176 lines of Rust** across **445** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -308,6 +308,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 259 | `hash/lru_cache_local.h` | ✅ | LRU cache local (CARRY-IN) |
 | 260 | `hash/lru_cache_shared.h` | ✅ | LRU cache shared (CARRY-IN) |
 | 261 | `hash/lru_segmented_cache_shared.h` | ✅ | LRU segmented cache shared (CARRY-IN) |
+| 262 | `helpers/backtrace.h` | ✅ | Backtrace (NEW LANDING) |
 
 ## Earlier chapters — all completed
 
