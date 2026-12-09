@@ -387,6 +387,28 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 338 | `memory/heap_interface.h` | DONE | heap_interface (NEW LANDING) |
 | 339 | `memory/memory_overloads.h` | DONE | memory_overloads (NEW LANDING) |
 | 340 | `mime/decode_b64.h` | DONE | decode_b64 (CARRY-IN) |
+| 343 | `mime/decode_uu.h` | DONE | decode_uu (NEW LANDING) |
+| 344 | `mime/file_mime_decode.h` | DONE | file_mime_decode (NEW LANDING) |
+| 345 | `mime/file_mime_log.h` | DONE | file_mime_log (NEW LANDING) |
+| 346 | `mime/file_mime_paf.h` | DONE | file_mime_paf (NEW LANDING) |
+| 347 | `mime/file_mime_process.h` | DONE | file_mime_process (NEW LANDING) |
+| 348 | `mitigator/mitigator.h` | DONE | mitigator (NEW LANDING) |
+| 349 | `mitigator/mitigator_action_exception.h` | DONE | mitigator_action_exception (NEW LANDING) |
+| 350 | `mitigator/mitigator_api.h` | DONE | mitigator_api (NEW LANDING) |
+| 351 | `mitigator/mitigator_context_processor.h` | DONE | mitigator_context_processor (CARRY-IN) |
+| 352 | `mitigator/mitigator_exception.h` | DONE | mitigator_exception (NEW LANDING) |
+| 353 | `mitigator/mitigator_helpers.h` | DONE | mitigator_helpers (NEW LANDING) |
+| 354 | `mitigator/mitigator_module.h` | DONE | mitigator_module (NEW LANDING) |
+| 355 | `mp_transport/mp_transports.h` | DONE | mp_transports (NEW LANDING) |
+| 356 | `mp_transport/mp_unix_transport/mp_unix_transport.h` | DONE | mp_unix_transport (NEW LANDING) |
+| 357 | `mp_transport/mp_unix_transport/mp_unix_transport_module.h` | DONE | mp_unix_transport_module (NEW LANDING) |
+| 358 | `network_inspectors/appid/app_info_table.h` | DONE | app_info_table (NEW LANDING) |
+| 359 | `network_inspectors/appid/appid_api.h` | DONE | appid_api (NEW LANDING) |
+| 360 | `network_inspectors/appid/appid_app_descriptor.h` | DONE | appid_app_descriptor (NEW LANDING) |
+| 361 | `network_inspectors/appid/appid_cip_event_handler.h` | DONE | appid_cip_event_handler (NEW LANDING) |
+| 362 | `network_inspectors/appid/appid_config.h` | DONE | appid_config (CARRY-IN) |
+| 363 | `network_inspectors/appid/appid_cpu_profile_table.h` | DONE | appid_cpu_profile_table (NEW LANDING) |
+| 364 | `network_inspectors/appid/appid_data_decrypt_event_handler.h` | DONE | appid_data_decrypt_event_handler (NEW LANDING) |
 
 ## Earlier chapters — all completed
 
