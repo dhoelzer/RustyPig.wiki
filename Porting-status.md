@@ -447,6 +447,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 398 | `network_inspectors/appid/client_plugins/client_detector.h` | DONE | client_detector (CARRY-IN) |
 | 399 | `network_inspectors/appid/client_plugins/client_discovery.h` | DONE | client_discovery (CARRY-IN) |
 | 400 | `network_inspectors/appid/client_plugins/eve_ca_patterns.h` | DONE | eve_ca_patterns (CARRY-IN) |
+| 401 | `network_inspectors/appid/detector_plugins/cip_patterns.h` | DONE | cip_patterns (CARRY-IN) |
+| 402 | `network_inspectors/appid/detector_plugins/detector_dns.h` | DONE | detector_dns (CARRY-IN) |
+| 403 | `network_inspectors/appid/detector_plugins/detector_imap.h` | DONE | detector_imap (CARRY-IN) |
+| 404 | `network_inspectors/appid/detector_plugins/detector_kerberos.h` | DONE | detector_kerberos (CARRY-IN) |
+| 405 | `network_inspectors/appid/detector_plugins/detector_pattern.h` | DONE | detector_pattern (CARRY-IN) |
+| 406 | `network_inspectors/appid/detector_plugins/detector_pop3.h` | DONE | detector_pop3 (CARRY-IN) |
+| 407 | `network_inspectors/appid/detector_plugins/detector_sip.h` | DONE | detector_sip (CARRY-IN) |
+| 408 | `network_inspectors/appid/detector_plugins/detector_smtp.h` | DONE | detector_smtp (CARRY-IN) |
+| 409 | `network_inspectors/appid/detector_plugins/dns_patterns.h` | DONE | dns_patterns (CARRY-IN) |
+| 410 | `network_inspectors/appid/detector_plugins/host_patterns.h` | DONE | host_patterns (CARRY-IN) |
+| 411 | `network_inspectors/appid/detector_plugins/http_url_patterns.h` | DONE | http_url_patterns (CARRY-IN) |
+| 412 | `network_inspectors/appid/detector_plugins/sip_patterns.h` | DONE | sip_patterns (CARRY-IN) |
+| 413 | `network_inspectors/appid/host_port_app_cache.h` | DONE | host_port_app_cache (CARRY-IN) |
+| 414 | `network_inspectors/appid/length_app_cache.h` | DONE | length_app_cache (CARRY-IN) |
+| 415 | `network_inspectors/appid/lua_detector_api.h` | DONE | lua_detector_api (CARRY-IN) |
+| 416 | `network_inspectors/appid/lua_detector_flow_api.h` | DONE | lua_detector_flow_api (CARRY-IN) |
+| 417 | `network_inspectors/appid/lua_detector_module.h` | DONE | lua_detector_module (CARRY-IN) |
+| 418 | `network_inspectors/appid/lua_detector_util.h` | DONE | lua_detector_util (CARRY-IN) |
+| 419 | `network_inspectors/appid/service_plugins/alpn_patterns.h` | DONE | alpn_patterns (CARRY-IN) |
+| 420 | `network_inspectors/appid/service_plugins/service_bgp.h` | DONE | service_bgp (CARRY-IN) |
+| 421 | `network_inspectors/appid/service_plugins/service_bit.h` | DONE | service_bit (CARRY-IN) |
+| 422 | `network_inspectors/appid/service_plugins/service_bootp.h` | DONE | service_bootp (CARRY-IN) |
+| 423 | `network_inspectors/appid/service_plugins/service_dcerpc.h` | DONE | service_dcerpc (CARRY-IN) |
+| 424 | `network_inspectors/appid/service_plugins/service_detector.h` | DONE | service_detector (CARRY-IN) |
+| 425 | `network_inspectors/appid/service_plugins/service_discovery.h` | DONE | service_discovery (CARRY-IN) |
+| 426 | `network_inspectors/appid/service_plugins/service_ftp.h` | DONE | service_ftp (CARRY-IN) |
+| 427 | `network_inspectors/appid/service_plugins/service_irc.h` | DONE | service_irc (CARRY-IN) |
+| 428 | `network_inspectors/appid/service_plugins/service_lpr.h` | DONE | service_lpr (CARRY-IN) |
+| 429 | `network_inspectors/appid/service_plugins/service_mdns.h` | DONE | service_mdns (CARRY-IN) |
+| 430 | `network_inspectors/appid/service_plugins/service_mysql.h` | DONE | service_mysql (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
