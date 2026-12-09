@@ -316,6 +316,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 267 | `helpers/challenge_response_auth.h` | ✅ | Challenge-response auth (NEW LANDING) |
 | 268 | `helpers/discovery_filter.h` | ✅ | Discovery filter (NEW LANDING) |
 | 269 | `helpers/event_gen.h` | ✅ | Event generation (CARRY-IN) |
+| 270 | `helpers/grouped_list.h` | ✅ | Grouped list (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
