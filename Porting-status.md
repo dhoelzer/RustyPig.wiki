@@ -294,6 +294,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 245 | `framework/mp_data_bus.h` | ✅ | MP data bus (NEW LANDING) |
 | 246 | `framework/mp_transport.h` | ✅ | MP transport (NEW LANDING) |
 | 247 | `framework/parameter.h` | ✅ | Parameter (CARRY-IN) |
+| 248 | `framework/pdu_section.h` | ✅ | PDU section (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
