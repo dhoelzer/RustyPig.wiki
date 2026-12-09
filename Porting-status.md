@@ -339,6 +339,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 290 | `ips_options/ips_flowbits.h` | DONE | ips flowbits (CARRY-IN) |
 | 291 | `ips_options/ips_options.h` | DONE | ips options (NEW LANDING) |
 | 292 | `ips_options/ips_vba_data.h` | DONE | ips vba data (CARRY-IN) |
+| 293 | `ips_options/sd_credit_card.h` | DONE | sd credit card (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
