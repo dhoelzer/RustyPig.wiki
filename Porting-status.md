@@ -310,6 +310,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 261 | `hash/lru_segmented_cache_shared.h` | ✅ | LRU segmented cache shared (CARRY-IN) |
 | 262 | `helpers/backtrace.h` | ✅ | Backtrace (NEW LANDING) |
 | 263 | `helpers/base64_encoder.h` | ✅ | Base64 encoder (CARRY-IN) |
+| 264 | `helpers/ber.h` | ✅ | BER (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
