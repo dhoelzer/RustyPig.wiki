@@ -290,6 +290,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 241 | `framework/cursor.h` | ✅ | Cursor (CARRY-IN) |
 | 242 | `framework/inspector.h` | ✅ | Inspector (NEW LANDING) |
 | 243 | `framework/ips_action.h` | ✅ | IPS action (CARRY-IN) |
+| 244 | `framework/ips_info.h` | ✅ | IPS info (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
