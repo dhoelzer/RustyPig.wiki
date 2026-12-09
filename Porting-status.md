@@ -417,6 +417,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 368 | `network_inspectors/appid/appid_discovery.h` | DONE | appid_discovery (CARRY-IN) |
 | 369 | `network_inspectors/appid/appid_dns_payload_event_handler.h` | DONE | appid_dns_payload_event_handler (CARRY-IN) |
 | 370 | `network_inspectors/appid/appid_dns_session.h` | DONE | appid_dns_session (CARRY-IN) |
+| 371 | `network_inspectors/appid/appid_eve_process_event_handler.h` | DONE | appid_eve_process_event_handler (CARRY-IN) |
+| 372 | `network_inspectors/appid/appid_flow_data.h` | DONE | appid_flow_data (CARRY-IN) |
+| 373 | `network_inspectors/appid/appid_ha.h` | DONE | appid_ha (CARRY-IN) |
+| 374 | `network_inspectors/appid/appid_http_end_of_transaction_event_handler.h` | DONE | appid_http_end_of_transaction_event_handler (CARRY-IN) |
+| 375 | `network_inspectors/appid/appid_http_event_handler.h` | DONE | appid_http_event_handler (CARRY-IN) |
+| 376 | `network_inspectors/appid/appid_http_session.h` | DONE | appid_http_session (CARRY-IN) |
+| 377 | `network_inspectors/appid/appid_httpx_req_body_event_handler.h` | DONE | appid_httpx_req_body_event_handler (CARRY-IN) |
+| 378 | `network_inspectors/appid/appid_inspector.h` | DONE | appid_inspector (CARRY-IN) |
+| 379 | `network_inspectors/appid/appid_mcp_event_handler.h` | DONE | appid_mcp_event_handler (CARRY-IN) |
+| 380 | `network_inspectors/appid/appid_module.h` | DONE | appid_module (CARRY-IN) |
+| 381 | `network_inspectors/appid/appid_opportunistic_tls_event_handler.h` | DONE | appid_opportunistic_tls_event_handler (CARRY-IN) |
+| 382 | `network_inspectors/appid/appid_peg_counts.h` | DONE | appid_peg_counts (CARRY-IN) |
+| 383 | `network_inspectors/appid/appid_service_event_handler.h` | DONE | appid_service_event_handler (CARRY-IN) |
+| 384 | `network_inspectors/appid/appid_session.h` | DONE | appid_session (CARRY-IN) |
+| 385 | `network_inspectors/appid/appid_session_api.h` | DONE | appid_session_api (CARRY-IN) |
+| 386 | `network_inspectors/appid/appid_ssh_event_handler.h` | DONE | appid_ssh_event_handler (CARRY-IN) |
+| 387 | `network_inspectors/appid/appid_stats.h` | DONE | appid_stats (CARRY-IN) |
+| 388 | `network_inspectors/appid/appid_types.h` | DONE | appid_types (CARRY-IN) |
+| 389 | `network_inspectors/appid/appid_utils/ip_funcs.h` | DONE | ip_funcs (CARRY-IN) |
+| 390 | `network_inspectors/appid/appid_utils/sf_mlmp.h` | DONE | sf_mlmp (CARRY-IN) |
+| 391 | `network_inspectors/appid/client_plugins/client_app_bit.h` | DONE | client_app_bit (CARRY-IN) |
+| 392 | `network_inspectors/appid/client_plugins/client_app_bit_tracker.h` | DONE | client_app_bit_tracker (CARRY-IN) |
+| 393 | `network_inspectors/appid/client_plugins/client_app_msn.h` | DONE | client_app_msn (CARRY-IN) |
+| 394 | `network_inspectors/appid/client_plugins/client_app_rtp.h` | DONE | client_app_rtp (CARRY-IN) |
+| 395 | `network_inspectors/appid/client_plugins/client_app_timbuktu.h` | DONE | client_app_timbuktu (CARRY-IN) |
+| 396 | `network_inspectors/appid/client_plugins/client_app_tns.h` | DONE | client_app_tns (CARRY-IN) |
+| 397 | `network_inspectors/appid/client_plugins/client_app_vnc.h` | DONE | client_app_vnc (CARRY-IN) |
+| 398 | `network_inspectors/appid/client_plugins/client_detector.h` | DONE | client_detector (CARRY-IN) |
+| 399 | `network_inspectors/appid/client_plugins/client_discovery.h` | DONE | client_discovery (CARRY-IN) |
+| 400 | `network_inspectors/appid/client_plugins/eve_ca_patterns.h` | DONE | eve_ca_patterns (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
