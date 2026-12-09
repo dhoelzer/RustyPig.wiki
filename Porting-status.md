@@ -717,6 +717,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 668 | `service_inspectors/http2_inspect/http2_ping_frame.h` | DONE | http2_ping_frame (CARRY-IN) |
 | 669 | `service_inspectors/http2_inspect/http2_priority_frame.h` | DONE | http2_priority_frame (CARRY-IN) |
 | 670 | `service_inspectors/http2_inspect/http2_push_promise_frame.h` | DONE | http2_push_promise_frame (CARRY-IN) |
+| 671 | `service_inspectors/http2_inspect/http2_request_line.h` | DONE | http2_request_line (CARRY-IN) |
+| 672 | `service_inspectors/http2_inspect/http2_rst_stream_frame.h` | DONE | http2_rst_stream_frame (CARRY-IN) |
+| 673 | `service_inspectors/http2_inspect/http2_settings_frame.h` | DONE | http2_settings_frame (CARRY-IN) |
+| 674 | `service_inspectors/http2_inspect/http2_start_line.h` | DONE | http2_start_line (CARRY-IN) |
+| 675 | `service_inspectors/http2_inspect/http2_status_line.h` | DONE | http2_status_line (CARRY-IN) |
+| 676 | `service_inspectors/http2_inspect/http2_stream.h` | DONE | http2_stream (CARRY-IN) |
+| 677 | `service_inspectors/http2_inspect/http2_stream_splitter.h` | DONE | http2_stream_splitter (CARRY-IN) |
+| 678 | `service_inspectors/http2_inspect/http2_varlen_int_decode.h` | DONE | http2_varlen_int_decode (CARRY-IN) |
+| 679 | `service_inspectors/http2_inspect/http2_varlen_int_decode_impl.h` | DONE | http2_varlen_int_decode_impl (CARRY-IN) |
+| 680 | `service_inspectors/http2_inspect/http2_varlen_string_decode.h` | DONE | http2_varlen_string_decode (CARRY-IN) |
+| 681 | `service_inspectors/http2_inspect/http2_varlen_string_decode_impl.h` | DONE | http2_varlen_string_decode_impl (CARRY-IN) |
+| 682 | `service_inspectors/http2_inspect/http2_window_update_frame.h` | DONE | http2_window_update_frame (CARRY-IN) |
+| 683 | `service_inspectors/http2_inspect/ips_http2.h` | DONE | ips_http2 (CARRY-IN) |
+| 684 | `service_inspectors/http_inspect/http_api.h` | DONE | http_api (CARRY-IN) |
+| 685 | `service_inspectors/http_inspect/http_buffer_info.h` | DONE | http_buffer_info (CARRY-IN) |
+| 686 | `service_inspectors/http_inspect/http_cache_data.h` | DONE | http_cache_data (CARRY-IN) |
+| 687 | `service_inspectors/http_inspect/http_compress_stream.h` | DONE | http_compress_stream (CARRY-IN) |
+| 688 | `service_inspectors/http_inspect/http_context_data.h` | DONE | http_context_data (CARRY-IN) |
+| 689 | `service_inspectors/http_inspect/http_cursor_data.h` | DONE | http_cursor_data (CARRY-IN) |
+| 690 | `service_inspectors/http_inspect/http_cutter.h` | DONE | http_cutter (CARRY-IN) |
+| 691 | `service_inspectors/http_inspect/http_event.h` | DONE | http_event (CARRY-IN) |
+| 692 | `service_inspectors/http_inspect/http_field.h` | DONE | http_field (CARRY-IN) |
+| 693 | `service_inspectors/http_inspect/http_field_buffer.h` | DONE | http_field_buffer (CARRY-IN) |
+| 694 | `service_inspectors/http_inspect/http_flow_data.h` | DONE | http_flow_data (CARRY-IN) |
+| 695 | `service_inspectors/http_inspect/http_inspect.h` | DONE | http_inspect (CARRY-IN) |
+| 696 | `service_inspectors/http_inspect/http_inspect_base.h` | DONE | http_inspect_base (CARRY-IN) |
+| 697 | `service_inspectors/http_inspect/http_js_norm.h` | DONE | http_js_norm (CARRY-IN) |
+| 698 | `service_inspectors/http_inspect/http_module.h` | DONE | http_module (CARRY-IN) |
+| 699 | `service_inspectors/http_inspect/http_msg_body.h` | DONE | http_msg_body (CARRY-IN) |
+| 700 | `service_inspectors/http_inspect/http_msg_body_chunk.h` | DONE | http_msg_body_chunk (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
