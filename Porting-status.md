@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1282 tracked files**, **151241 lines of Rust** across **450** `src/*.rs`,
+Current repository: **1282 tracked files**, **151242 lines of Rust** across **450** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -323,6 +323,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 274 | `helpers/literal_search.h` | DONE | literal search (NEW LANDING) |
 | 275 | `helpers/lockless_ring.h` | DONE | lockless ring (CARRY-IN) |
 | 276 | `helpers/memcap_allocator.h` | DONE | memcap allocator (CARRY-IN) |
+| 277 | `helpers/primed_allocator.h` | DONE | primed allocator (NEW LANDING) |
 
 ## Earlier chapters — all completed
 
