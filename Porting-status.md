@@ -927,6 +927,17 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 878 | `trace/trace_parser.h` | DONE | trace_parser (CARRY-IN) |
 | 879 | `trace/trace_swap.h` | DONE | trace_swap (CARRY-IN) |
 | 880 | `tracer/syslog_trace_logger.h` | DONE | syslog_trace_logger (CARRY-IN) |
+| 881 | `tracer/trace_loader.h` | DONE | trace_loader (CARRY-IN) |
+| 882 | `utils/cpp_macros.h` | DONE | cpp_macros (CARRY-IN) |
+| 883 | `utils/sflsq.h` | DONE | sflsq (CARRY-IN) |
+| 884 | `utils/snort_bounds.h` | DONE | snort_bounds (CARRY-IN) |
+| 885 | `utils/snort_pcre.h` | DONE | snort_pcre (CARRY-IN) |
+| 886 | `utils/stats/output_json.h` | DONE | output_json (CARRY-IN) |
+| 887 | `utils/stats/output_text.h` | DONE | output_text (CARRY-IN) |
+| 888 | `utils/stats/response_buf.h` | DONE | response_buf (CARRY-IN) |
+| 889 | `utils/util_cstring.h` | DONE | util_cstring (CARRY-IN) |
+| 890 | `utils/util_jsnorm.h` | DONE | util_jsnorm (CARRY-IN) |
+| 891 | `utils/util_unfold.h` | DONE | util_unfold (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
