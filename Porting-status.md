@@ -261,6 +261,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 212 | `file_api/circular_buffer.h` | ✅ | Circular buffer |
 | 213 | `file_api/file_api.h` | ✅ | File API |
 | 214 | `file_api/file_cache.h` | ✅ | File cache |
+| 215 | `file_api/file_cache_share.h` | ✅ | File cache share |
 
 ## Earlier chapters — all completed
 
