@@ -297,6 +297,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 248 | `framework/pdu_section.h` | ✅ | PDU section (CARRY-IN) |
 | 249 | `framework/pig_pen.h` | ✅ | Pigpen (NEW LANDING) |
 | 250 | `framework/plugins.h` | ✅ | Plugins (NEW LANDING) |
+| 251 | `framework/range.h` | ✅ | Range (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
