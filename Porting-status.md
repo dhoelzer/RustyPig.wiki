@@ -312,6 +312,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 263 | `helpers/base64_encoder.h` | ✅ | Base64 encoder (CARRY-IN) |
 | 264 | `helpers/ber.h` | ✅ | BER (CARRY-IN) |
 | 265 | `helpers/boyer_moore.h` | ✅ | Boyer-Moore (CARRY-IN) |
+| 266 | `helpers/boyer_moore_search.h` | ✅ | Boyer-Moore search (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
