@@ -263,6 +263,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 214 | `file_api/file_cache.h` | ✅ | File cache |
 | 215 | `file_api/file_cache_share.h` | ✅ | File cache share |
 | 216 | `file_api/file_capture.h` | ✅ | File capture |
+| 217 | `file_api/file_config.h` | ✅ | File config |
 
 ## Earlier chapters — all completed
 
