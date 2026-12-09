@@ -807,6 +807,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 758 | `service_inspectors/opcua/opcua_module.h` | DONE | opcua_module (CARRY-IN) |
 | 759 | `service_inspectors/opcua/opcua_msg_service.h` | DONE | opcua_msg_service (CARRY-IN) |
 | 760 | `service_inspectors/opcua/opcua_session.h` | DONE | opcua_session (CARRY-IN) |
+| 761 | `service_inspectors/opcua/opcua_splitter.h` | DONE | opcua_splitter (CARRY-IN) |
+| 762 | `service_inspectors/pop/pop.h` | DONE | pop (CARRY-IN) |
+| 763 | `service_inspectors/pop/pop_config.h` | DONE | pop_config (CARRY-IN) |
+| 764 | `service_inspectors/pop/pop_module.h` | DONE | pop_module (CARRY-IN) |
+| 765 | `service_inspectors/pop/pop_paf.h` | DONE | pop_paf (CARRY-IN) |
+| 766 | `service_inspectors/s7commplus/s7comm.h` | DONE | s7comm (CARRY-IN) |
+| 767 | `service_inspectors/s7commplus/s7comm_decode.h` | DONE | s7comm_decode (CARRY-IN) |
+| 768 | `service_inspectors/s7commplus/s7comm_module.h` | DONE | s7comm_module (CARRY-IN) |
+| 769 | `service_inspectors/s7commplus/s7comm_paf.h` | DONE | s7comm_paf (CARRY-IN) |
+| 770 | `service_inspectors/service_inspectors.h` | DONE | service_inspectors (CARRY-IN) |
+| 771 | `service_inspectors/sip/sip_common.h` | DONE | sip_common (CARRY-IN) |
+| 772 | `service_inspectors/sip/sip_config.h` | DONE | sip_config (CARRY-IN) |
+| 773 | `service_inspectors/sip/sip_dialog.h` | DONE | sip_dialog (CARRY-IN) |
+| 774 | `service_inspectors/sip/sip_module.h` | DONE | sip_module (CARRY-IN) |
+| 775 | `service_inspectors/sip/sip_parser.h` | DONE | sip_parser (CARRY-IN) |
+| 776 | `service_inspectors/sip/sip_roptions.h` | DONE | sip_roptions (CARRY-IN) |
+| 777 | `service_inspectors/sip/sip_splitter.h` | DONE | sip_splitter (CARRY-IN) |
+| 778 | `service_inspectors/sip/sip_utils.h` | DONE | sip_utils (CARRY-IN) |
+| 779 | `service_inspectors/smtp/smtp_config.h` | DONE | smtp_config (CARRY-IN) |
+| 780 | `service_inspectors/smtp/smtp_module.h` | DONE | smtp_module (CARRY-IN) |
+| 781 | `service_inspectors/smtp/smtp_normalize.h` | DONE | smtp_normalize (CARRY-IN) |
+| 782 | `service_inspectors/smtp/smtp_paf.h` | DONE | smtp_paf (CARRY-IN) |
+| 783 | `service_inspectors/smtp/smtp_util.h` | DONE | smtp_util (CARRY-IN) |
+| 784 | `service_inspectors/smtp/smtp_xlink2state.h` | DONE | smtp_xlink2state (CARRY-IN) |
+| 785 | `service_inspectors/socks/socks.h` | DONE | socks (CARRY-IN) |
+| 786 | `service_inspectors/socks/socks_event.h` | DONE | socks_event (CARRY-IN) |
+| 787 | `service_inspectors/socks/socks_flow_data.h` | DONE | socks_flow_data (CARRY-IN) |
+| 788 | `service_inspectors/socks/socks_ips.h` | DONE | socks_ips (CARRY-IN) |
+| 789 | `service_inspectors/socks/socks_module.h` | DONE | socks_module (CARRY-IN) |
+| 790 | `service_inspectors/socks/socks_splitter.h` | DONE | socks_splitter (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
