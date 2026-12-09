@@ -537,6 +537,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 488 | `network_inspectors/port_scan/ps_detect.h` | DONE | ps_detect (CARRY-IN) |
 | 489 | `network_inspectors/port_scan/ps_inspect.h` | DONE | ps_inspect (CARRY-IN) |
 | 490 | `network_inspectors/port_scan/ps_module.h` | DONE | ps_module (CARRY-IN) |
+| 491 | `network_inspectors/port_scan/ps_pegs.h` | DONE | ps_pegs (CARRY-IN) |
+| 492 | `network_inspectors/reputation/reputation_commands.h` | DONE | reputation_commands (CARRY-IN) |
+| 493 | `network_inspectors/reputation/reputation_common.h` | DONE | reputation_common (CARRY-IN) |
+| 494 | `network_inspectors/reputation/reputation_config.h` | DONE | reputation_config (CARRY-IN) |
+| 495 | `network_inspectors/reputation/reputation_inspect.h` | DONE | reputation_inspect (CARRY-IN) |
+| 496 | `network_inspectors/reputation/reputation_module.h` | DONE | reputation_module (CARRY-IN) |
+| 497 | `network_inspectors/reputation/reputation_parse.h` | DONE | reputation_parse (CARRY-IN) |
+| 498 | `network_inspectors/rna/data_purge_cmd.h` | DONE | data_purge_cmd (CARRY-IN) |
+| 499 | `network_inspectors/rna/deviceinfo_stash.h` | DONE | deviceinfo_stash (CARRY-IN) |
+| 500 | `network_inspectors/rna/rna_app_discovery.h` | DONE | rna_app_discovery (CARRY-IN) |
+| 501 | `network_inspectors/rna/rna_config.h` | DONE | rna_config (CARRY-IN) |
+| 502 | `network_inspectors/rna/rna_cpe_os.h` | DONE | rna_cpe_os (CARRY-IN) |
+| 503 | `network_inspectors/rna/rna_event_handler.h` | DONE | rna_event_handler (CARRY-IN) |
+| 504 | `network_inspectors/rna/rna_fingerprint.h` | DONE | rna_fingerprint (CARRY-IN) |
+| 505 | `network_inspectors/rna/rna_fingerprint_deviceinfo.h` | DONE | rna_fingerprint_deviceinfo (CARRY-IN) |
+| 506 | `network_inspectors/rna/rna_fingerprint_smb.h` | DONE | rna_fingerprint_smb (CARRY-IN) |
+| 507 | `network_inspectors/rna/rna_fingerprint_tcp.h` | DONE | rna_fingerprint_tcp (CARRY-IN) |
+| 508 | `network_inspectors/rna/rna_fingerprint_ua.h` | DONE | rna_fingerprint_ua (CARRY-IN) |
+| 509 | `network_inspectors/rna/rna_fingerprint_udp.h` | DONE | rna_fingerprint_udp (CARRY-IN) |
+| 510 | `network_inspectors/rna/rna_flow.h` | DONE | rna_flow (CARRY-IN) |
+| 511 | `network_inspectors/rna/rna_inspector.h` | DONE | rna_inspector (CARRY-IN) |
+| 512 | `network_inspectors/rna/rna_logger.h` | DONE | rna_logger (CARRY-IN) |
+| 513 | `network_inspectors/rna/rna_logger_common.h` | DONE | rna_logger_common (CARRY-IN) |
+| 514 | `network_inspectors/rna/rna_logger_event.h` | DONE | rna_logger_event (CARRY-IN) |
+| 515 | `network_inspectors/rna/rna_mac_cache.h` | DONE | rna_mac_cache (CARRY-IN) |
+| 516 | `network_inspectors/rna/rna_module.h` | DONE | rna_module (CARRY-IN) |
+| 517 | `network_inspectors/rna/rna_name.h` | DONE | rna_name (CARRY-IN) |
+| 518 | `network_inspectors/rna/rna_pnd.h` | DONE | rna_pnd (CARRY-IN) |
+| 519 | `network_inspectors/rna/rna_tracker.h` | DONE | rna_tracker (CARRY-IN) |
+| 520 | `network_inspectors/snort_ml/snort_ml_engine.h` | DONE | snort_ml_engine (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
