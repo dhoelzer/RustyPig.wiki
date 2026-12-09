@@ -300,6 +300,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 251 | `framework/range.h` | ✅ | Range (CARRY-IN) |
 | 252 | `framework/reload_survivor_subscriptions_impl.h` | ✅ | Reload-survivor subs impl (NEW LANDING) |
 | 253 | `framework/so_rule.h` | ✅ | SO rule (NEW LANDING) |
+| 254 | `hash/fnv.h` | ✅ | FNV hash (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
