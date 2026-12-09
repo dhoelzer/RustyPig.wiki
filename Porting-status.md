@@ -897,6 +897,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 848 | `stream/tcp/tcp_state_closed.h` | DONE | tcp_state_closed (CARRY-IN) |
 | 849 | `stream/tcp/tcp_state_closing.h` | DONE | tcp_state_closing (CARRY-IN) |
 | 850 | `stream/tcp/tcp_state_established.h` | DONE | tcp_state_established (CARRY-IN) |
+| 851 | `stream/tcp/tcp_state_fin_wait1.h` | DONE | tcp_state_fin_wait1 (CARRY-IN) |
+| 852 | `stream/tcp/tcp_state_fin_wait2.h` | DONE | tcp_state_fin_wait2 (CARRY-IN) |
+| 853 | `stream/tcp/tcp_state_handler.h` | DONE | tcp_state_handler (CARRY-IN) |
+| 854 | `stream/tcp/tcp_state_last_ack.h` | DONE | tcp_state_last_ack (CARRY-IN) |
+| 855 | `stream/tcp/tcp_state_listen.h` | DONE | tcp_state_listen (CARRY-IN) |
+| 856 | `stream/tcp/tcp_state_machine.h` | DONE | tcp_state_machine (CARRY-IN) |
+| 857 | `stream/tcp/tcp_state_mid_stream_recv.h` | DONE | tcp_state_mid_stream_recv (CARRY-IN) |
+| 858 | `stream/tcp/tcp_state_mid_stream_sent.h` | DONE | tcp_state_mid_stream_sent (CARRY-IN) |
+| 859 | `stream/tcp/tcp_state_none.h` | DONE | tcp_state_none (CARRY-IN) |
+| 860 | `stream/tcp/tcp_state_syn_recv.h` | DONE | tcp_state_syn_recv (CARRY-IN) |
+| 861 | `stream/tcp/tcp_state_syn_sent.h` | DONE | tcp_state_syn_sent (CARRY-IN) |
+| 862 | `stream/tcp/tcp_state_time_wait.h` | DONE | tcp_state_time_wait (CARRY-IN) |
+| 863 | `stream/tcp/tcp_stream_tracker.h` | DONE | tcp_stream_tracker (CARRY-IN) |
+| 864 | `stream/tcp/tcp_trace.h` | DONE | tcp_trace (CARRY-IN) |
+| 865 | `stream/udp/stream_udp.h` | DONE | stream_udp (CARRY-IN) |
+| 866 | `stream/udp/udp_ha.h` | DONE | udp_ha (CARRY-IN) |
+| 867 | `stream/udp/udp_session.h` | DONE | udp_session (CARRY-IN) |
+| 868 | `stream/user/stream_user.h` | DONE | stream_user (CARRY-IN) |
+| 869 | `stream/user/user_module.h` | DONE | user_module (CARRY-IN) |
+| 870 | `stream/user/user_session.h` | DONE | user_session (CARRY-IN) |
+| 871 | `target_based/host_attributes.h` | DONE | host_attributes (CARRY-IN) |
+| 872 | `target_based/snort_protocols.h` | DONE | snort_protocols (CARRY-IN) |
+| 873 | `time/packet_time.h` | DONE | packet_time (CARRY-IN) |
+| 874 | `time/periodic.h` | DONE | periodic (CARRY-IN) |
+| 875 | `trace/trace_api.h` | DONE | trace_api (CARRY-IN) |
+| 876 | `trace/trace_config.h` | DONE | trace_config (CARRY-IN) |
+| 877 | `trace/trace_module.h` | DONE | trace_module (CARRY-IN) |
+| 878 | `trace/trace_parser.h` | DONE | trace_parser (CARRY-IN) |
+| 879 | `trace/trace_swap.h` | DONE | trace_swap (CARRY-IN) |
+| 880 | `tracer/syslog_trace_logger.h` | DONE | syslog_trace_logger (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
