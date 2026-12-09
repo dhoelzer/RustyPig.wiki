@@ -327,6 +327,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 278 | `helpers/ring2.h` | DONE | ring2 (CARRY-IN) |
 | 279 | `helpers/sigsafe.h` | DONE | sigsafe (NEW LANDING) |
 | 280 | `helpers/streambuf.h` | DONE | streambuf (CARRY-IN) |
+| 281 | `helpers/utf.h` | DONE | utf (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
