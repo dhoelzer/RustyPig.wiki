@@ -311,6 +311,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 262 | `helpers/backtrace.h` | ✅ | Backtrace (NEW LANDING) |
 | 263 | `helpers/base64_encoder.h` | ✅ | Base64 encoder (CARRY-IN) |
 | 264 | `helpers/ber.h` | ✅ | BER (CARRY-IN) |
+| 265 | `helpers/boyer_moore.h` | ✅ | Boyer-Moore (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
