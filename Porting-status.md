@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1264 tracked files**, **150799 lines of Rust** across **432** `src/*.rs`,
+Current repository: **1265 tracked files**, **150843 lines of Rust** across **433** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -282,6 +282,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 233 | `flow/flow_control.h` | ✅ | Flow control (NEW LANDING) |
 | 234 | `flow/flow_stash.h` | ✅ | Flow stash (NEW LANDING) |
 | 235 | `flow/flow_uni_list.h` | ✅ | Flow uni-directional list (NEW LANDING) |
+| 236 | `flow/ha.h` | ✅ | High availability (NEW LANDING) |
 
 ## Earlier chapters — all completed
 
