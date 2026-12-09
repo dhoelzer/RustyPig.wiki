@@ -507,6 +507,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 458 | `network_inspectors/binder/binding.h` | DONE | binding (CARRY-IN) |
 | 459 | `network_inspectors/extractor/extractor.h` | DONE | extractor (CARRY-IN) |
 | 460 | `network_inspectors/extractor/extractor_conn.h` | DONE | extractor_conn (CARRY-IN) |
+| 461 | `network_inspectors/extractor/extractor_csv_logger.h` | DONE | extractor_csv_logger (CARRY-IN) |
+| 462 | `network_inspectors/extractor/extractor_detection.h` | DONE | extractor_detection (CARRY-IN) |
+| 463 | `network_inspectors/extractor/extractor_dns.h` | DONE | extractor_dns (CARRY-IN) |
+| 464 | `network_inspectors/extractor/extractor_file.h` | DONE | extractor_file (CARRY-IN) |
+| 465 | `network_inspectors/extractor/extractor_ftp.h` | DONE | extractor_ftp (CARRY-IN) |
+| 466 | `network_inspectors/extractor/extractor_http.h` | DONE | extractor_http (CARRY-IN) |
+| 467 | `network_inspectors/extractor/extractor_json_logger.h` | DONE | extractor_json_logger (CARRY-IN) |
+| 468 | `network_inspectors/extractor/extractor_logger.h` | DONE | extractor_logger (CARRY-IN) |
+| 469 | `network_inspectors/extractor/extractor_null_conn.h` | DONE | extractor_null_conn (CARRY-IN) |
+| 470 | `network_inspectors/extractor/extractor_quic.h` | DONE | extractor_quic (CARRY-IN) |
+| 471 | `network_inspectors/extractor/extractor_rate_filter.h` | DONE | extractor_rate_filter (CARRY-IN) |
+| 472 | `network_inspectors/extractor/extractor_service.h` | DONE | extractor_service (CARRY-IN) |
+| 473 | `network_inspectors/extractor/extractor_ssh.h` | DONE | extractor_ssh (CARRY-IN) |
+| 474 | `network_inspectors/extractor/extractor_ssl.h` | DONE | extractor_ssl (CARRY-IN) |
+| 475 | `network_inspectors/extractor/extractors.h` | DONE | extractors (CARRY-IN) |
+| 476 | `network_inspectors/network_inspectors.h` | DONE | network_inspectors (CARRY-IN) |
+| 477 | `network_inspectors/normalize/normalize.h` | DONE | normalize (CARRY-IN) |
+| 478 | `network_inspectors/packet_capture/capture_module.h` | DONE | capture_module (CARRY-IN) |
+| 479 | `network_inspectors/packet_capture/packet_capture.h` | DONE | packet_capture (CARRY-IN) |
+| 480 | `network_inspectors/perf_monitor/base_tracker.h` | DONE | base_tracker (CARRY-IN) |
+| 481 | `network_inspectors/perf_monitor/cpu_tracker.h` | DONE | cpu_tracker (CARRY-IN) |
+| 482 | `network_inspectors/perf_monitor/flow_ip_tracker.h` | DONE | flow_ip_tracker (CARRY-IN) |
+| 483 | `network_inspectors/perf_monitor/flow_tracker.h` | DONE | flow_tracker (CARRY-IN) |
+| 484 | `network_inspectors/perf_monitor/perf_monitor.h` | DONE | perf_monitor (CARRY-IN) |
+| 485 | `network_inspectors/perf_monitor/perf_reload_tuner.h` | DONE | perf_reload_tuner (CARRY-IN) |
+| 486 | `network_inspectors/perf_monitor/perf_tracker.h` | DONE | perf_tracker (CARRY-IN) |
+| 487 | `network_inspectors/port_scan/ipobj.h` | DONE | ipobj (CARRY-IN) |
+| 488 | `network_inspectors/port_scan/ps_detect.h` | DONE | ps_detect (CARRY-IN) |
+| 489 | `network_inspectors/port_scan/ps_inspect.h` | DONE | ps_inspect (CARRY-IN) |
+| 490 | `network_inspectors/port_scan/ps_module.h` | DONE | ps_module (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
