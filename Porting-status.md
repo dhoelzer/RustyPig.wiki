@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1299 tracked files**, **151439 lines of Rust** across **467** `src/*.rs`,
+Current repository: **1300 tracked files**, **151452 lines of Rust** across **468** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -345,6 +345,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 296 | `js_norm/js_identifier_ctx.h` | DONE | js identifier ctx (NEW LANDING) |
 | 297 | `js_norm/js_norm.h` | DONE | js norm (NEW LANDING) |
 | 298 | `js_norm/js_norm_module.h` | DONE | js norm module (NEW LANDING) |
+| 299 | `js_norm/js_normalizer.h` | DONE | js normalizer (NEW LANDING) |
 
 ## Earlier chapters — all completed
 
