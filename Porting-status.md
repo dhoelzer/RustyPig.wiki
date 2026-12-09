@@ -777,6 +777,36 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 728 | `service_inspectors/iec104/iec104.h` | DONE | iec104 (CARRY-IN) |
 | 729 | `service_inspectors/iec104/iec104_decode.h` | DONE | iec104_decode (CARRY-IN) |
 | 730 | `service_inspectors/iec104/iec104_module.h` | DONE | iec104_module (CARRY-IN) |
+| 731 | `service_inspectors/iec104/iec104_paf.h` | DONE | iec104_paf (CARRY-IN) |
+| 732 | `service_inspectors/iec104/iec104_parse_apdu.h` | DONE | iec104_parse_apdu (CARRY-IN) |
+| 733 | `service_inspectors/iec104/iec104_parse_information_object_elements.h` | DONE | iec104_parse_information_object_elements (CARRY-IN) |
+| 734 | `service_inspectors/iec104/iec104_trace.h` | DONE | iec104_trace (CARRY-IN) |
+| 735 | `service_inspectors/imap/imap_config.h` | DONE | imap_config (CARRY-IN) |
+| 736 | `service_inspectors/imap/imap_module.h` | DONE | imap_module (CARRY-IN) |
+| 737 | `service_inspectors/imap/imap_paf.h` | DONE | imap_paf (CARRY-IN) |
+| 738 | `service_inspectors/mms/mms.h` | DONE | mms (CARRY-IN) |
+| 739 | `service_inspectors/mms/mms_decode.h` | DONE | mms_decode (CARRY-IN) |
+| 740 | `service_inspectors/mms/mms_module.h` | DONE | mms_module (CARRY-IN) |
+| 741 | `service_inspectors/mms/mms_splitter.h` | DONE | mms_splitter (CARRY-IN) |
+| 742 | `service_inspectors/mms/tpkt/cotp_decode.h` | DONE | cotp_decode (CARRY-IN) |
+| 743 | `service_inspectors/mms/tpkt/osi_acse_decode.h` | DONE | osi_acse_decode (CARRY-IN) |
+| 744 | `service_inspectors/mms/tpkt/osi_pres_decode.h` | DONE | osi_pres_decode (CARRY-IN) |
+| 745 | `service_inspectors/mms/tpkt/osi_session_decode.h` | DONE | osi_session_decode (CARRY-IN) |
+| 746 | `service_inspectors/mms/tpkt/tpkt_decode.h` | DONE | tpkt_decode (CARRY-IN) |
+| 747 | `service_inspectors/mms/util_tpkt.h` | DONE | util_tpkt (CARRY-IN) |
+| 748 | `service_inspectors/modbus/modbus.h` | DONE | modbus (CARRY-IN) |
+| 749 | `service_inspectors/modbus/modbus_decode.h` | DONE | modbus_decode (CARRY-IN) |
+| 750 | `service_inspectors/modbus/modbus_module.h` | DONE | modbus_module (CARRY-IN) |
+| 751 | `service_inspectors/modbus/modbus_paf.h` | DONE | modbus_paf (CARRY-IN) |
+| 752 | `service_inspectors/netflow/netflow.h` | DONE | netflow (CARRY-IN) |
+| 753 | `service_inspectors/netflow/netflow_cache.h` | DONE | netflow_cache (CARRY-IN) |
+| 754 | `service_inspectors/netflow/netflow_headers.h` | DONE | netflow_headers (CARRY-IN) |
+| 755 | `service_inspectors/netflow/netflow_module.h` | DONE | netflow_module (CARRY-IN) |
+| 756 | `service_inspectors/netflow/netflow_record.h` | DONE | netflow_record (CARRY-IN) |
+| 757 | `service_inspectors/opcua/opcua_decode.h` | DONE | opcua_decode (CARRY-IN) |
+| 758 | `service_inspectors/opcua/opcua_module.h` | DONE | opcua_module (CARRY-IN) |
+| 759 | `service_inspectors/opcua/opcua_msg_service.h` | DONE | opcua_msg_service (CARRY-IN) |
+| 760 | `service_inspectors/opcua/opcua_session.h` | DONE | opcua_session (CARRY-IN) |
 
 ## Earlier chapters — all completed
 
