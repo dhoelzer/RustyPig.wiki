@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1306 tracked files**, **151530 lines of Rust** across **474** `src/*.rs`,
+Current repository: **1307 tracked files**, **151543 lines of Rust** across **475** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -352,6 +352,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 303 | `latency/latency_module.h` | DONE | latency module (NEW LANDING) |
 | 304 | `latency/packet_latency.h` | DONE | packet latency (NEW LANDING) |
 | 305 | `latency/rule_latency.h` | DONE | rule latency (NEW LANDING) |
+| 306 | `log/log_text.h` | DONE | log text (NEW LANDING) |
 
 ## Earlier chapters — all completed
 
