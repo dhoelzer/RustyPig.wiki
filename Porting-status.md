@@ -4,7 +4,7 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1294 tracked files**, **151385 lines of Rust** across **462** `src/*.rs`,
+Current repository: **1294 tracked files**, **151386 lines of Rust** across **462** `src/*.rs`,
 **207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
 **2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
 
@@ -340,6 +340,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 291 | `ips_options/ips_options.h` | DONE | ips options (NEW LANDING) |
 | 292 | `ips_options/ips_vba_data.h` | DONE | ips vba data (CARRY-IN) |
 | 293 | `ips_options/sd_credit_card.h` | DONE | sd credit card (CARRY-IN) |
+| 294 | `js_norm/js_config.h` | DONE | js config (NEW LANDING) |
 
 ## Earlier chapters — all completed
 
