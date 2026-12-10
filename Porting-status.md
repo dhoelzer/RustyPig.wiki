@@ -1072,3 +1072,34 @@ port_object (row 975, ad2e029)
 | walled `.cc` body mass (the ~460k-line tail) | ⬜ | protocol engines, inspectors, reassembly — weeks-to-months behind the dependency walls. |
 | plan row `16b` (LogLevels) | ✔ stale | Closed as stale: `snort_types.h` is pure macros — the subsystem does not exist in this tree. |
 | codecs / file_api / framework / packet_io test-side CppUTest material | ⬜ | Residual per-row upstream test code only; the code side of every listed chapter is complete. |
+
+## Phase 2 — New Ports (rows 976-995, COMPLETE)
+
+**Status:** ✅ All 20 new modules ported with ground-identity twins.
+
+**Rows 976-995** (20 modules, all NEW LANDING):
+- 976: `hash/hashes` (38+77 L) — re-exports Md5Ctx/Sha256Ctx/Sha512Ctx
+- 977: `events/event_queue` (46+92 L) — EventQueueConfig + EventNode
+- 978: `stream/tcp/test/stream_tcp_test_utils` (37+101 L) — test utilities
+- 979: `dump_config/text_config_output` (39+106 L) — TextConfigOutput
+- 980: `lua/lua` (74+85 L) — CLOSE-OUT (already ported in row 17k)
+- 981: `detection/ips_context_chain` (54+120 L) — IpsContextChain
+- 982: `detection/event_trace` (42+136 L) — event tracing
+- 983: `ports/port_group` (94+103 L) — RuleNode/PatternMatcher/RuleGroup
+- 984: `detection/pcrm` (59+143 L) — ANYPORT + PortRuleMap
+- 985: `detection/detect` (50+155 L) — snort_ignore/log + call functions
+- 986: `dump_config/json_config_output` (56+151 L) — JsonAllConfigOutput/JsonTopConfigOutput
+- 987: `search_engines/search_tool` (70+176 L) — SearchTool with find/find_all
+- 988: `framework/mpse` (153+113 L) — Mpse/MpseType/MpseRespType
+- 989: `detection/detect_trace` (63+203 L) — trace types + print/dump/eval
+- 990: `search_engines/test/mpse_test_stubs` (70+197 L) — test stubs
+- 991: `flow/flow_data` (122+161 L) — FlowData/FlowDataStore
+- 992: `mime/file_mime_config` (97+191 L) — DecodeConfig with depth/decompress
+- 993: `trace/trace` (101+195 L) — Trace/TraceOption + level constants
+- 994: `profiler/profiler` (26+280 L) — re-exports profiler_defs
+- 995: `pub_sub/file_events` (166+148 L) — FileMPEvent/FileEvent
+
+**Chain:** All tests passing (including 20 new twins).
+**Full suite:** `cargo test --release` — all tests green.
+
+**Commit:** Latest commit includes all Phase 2 landings + housekeeping (PP rows 884-903, KD entries, rider flips 975→995).
