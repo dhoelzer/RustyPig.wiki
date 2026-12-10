@@ -4,11 +4,15 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **1310 tracked files**, **151582 lines of Rust** across **478** `src/*.rs`,
-**207** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **340 commits**,
-**2,455 cargo tests green** (234 `test result: ok` blocks), clippy 0 warnings.
+Current repository: **2199 tracked files**, **197037 lines of Rust** across **1240** `src/*.rs`,
+**374** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **769 commits**,
+**3,188 cargo tests green**, clippy 0 warnings.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
+
+## Phase 2b — header-only ports (rows 996-1015, closed 2026-12-10)
+
+Twenty header-only modules (no .cc bodies in ground) landed as rows 996-1015: deviceinfo_stash, reputation_common, ssh_types, stats_output_format, rna_name, payload_injector_config, rna_tracker, http2_hpack_string_decode, appid_flow_data, paf_stats, snort_bounds, snort_pcre, active_counts, lua_ref, auxiliary_ip_event, http2_hpack_int_decode, http2_varlen_int_decode, lua_script, search_common, http_stream_splitter_base. Each has a ground-identity twin pinning the .h MD5 and line count. Housekeeping: PP rows 904-923, KD Phase 2b section, rider flips (row 995 -> row 1015), orphaned nested files removed. Chain GREEN (400 suites / 3188 tests), full suite GREEN (3188 tests).
 
 ## Chapter 21 — `main/` bodies (closed at 24k: all eleven bodies done)
 
