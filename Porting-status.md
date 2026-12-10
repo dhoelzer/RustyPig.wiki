@@ -1107,3 +1107,60 @@ port_object (row 975, ad2e029)
 **Full suite:** `cargo test --release` — all tests green.
 
 **Commit:** Latest commit includes all Phase 2 landings + housekeeping (PP rows 884-903, KD entries, rider flips 975→995).
+
+
+## managers/codec_manager (row 1016, closed 2026-12-10)
+
+**Status:** ✅ Landed with ground-identity twin.
+
+**Row 1016** (1 module, NEW LANDING):
+- 1016: `managers/codec_manager` (90+271 L) — CodecManager with ground-identity twin pinning .h 90 L + .cc 271 L
+
+**Chain:** All tests passing (including codec_manager twin).
+**Full suite:** `cargo test --release` — all tests green.
+
+**Commit:** `17b3186` — codec_manager landing + housekeeping (PP row 1016, KD entry, rider pin flips 1015→1016).
+
+## Option A — pub_sub deepenings (22 modules, closed 2026-12-10)
+
+**Status:** ✅ All 22 shallow pub_sub stubs deepened to full ground-identity ports.
+
+**Modules deepened** (22 total, commits `2f4b448` → `6b1f178`):
+- cip_events, ssh_events, external_event_ids, appid_event_ids, stream_event_ids, http_event_ids
+- dns_events, ssl_events, sip_events, quic_events, reputation_events, rna_events, eof_event
+- expect_events, finalize_packet_event, ftp_events, http_events, http_publish_length_event
+- http_request_body_event, http_transaction_end_event, netflow_event, opportunistic_tls_event
+- packet_events, shadowtraffic_aggregator, dns_payload_event, file_events_ids
+
+**Chain:** All tests passing (including 22 deepened twins).
+**Full suite:** `cargo test --release` — all tests green.
+
+**Commits:** 22 commits from `2f4b448` to `6b1f178`, one per module deepening.
+
+## Option A — new-landing batch (rows 1017-1025, closed 2026-12-10)
+
+**Status:** ✅ All 9 pub_sub modules landed with ground-identity twins.
+
+**Rows 1017-1025** (9 modules, all NEW LANDING):
+- 1017: `pub_sub/data_decrypt_event` (46+0 L) — DataDecryptEvent
+- 1018: `pub_sub/mcp_detection_event` (53+0 L) — McpDetectionEvent
+- 1019: `pub_sub/intrinsic_event_ids` (74+0 L) — IntrinsicEventIds (25 pub consts)
+- 1020: `pub_sub/domain_fronting` (55+0 L) — DomainFrontingStatus enum + TLSDomainFrontCheckEvent
+- 1021: `pub_sub/smb_events` (56+0 L) — FpSMBDataEvent
+- 1022: `pub_sub/appid_debug_log_event` (50+0 L) — AppIdDebugLogEvent
+- 1023: `pub_sub/eve_process_event` (112+0 L) — EveProcessEvent (3 ctors, 13 accessors)
+- 1024: `pub_sub/dhcp_events` (112+0 L) — DHCPInfoEvent + DHCPDataEvent + DHCP_OP55/60_MAX_SIZE consts
+- 1025: `pub_sub/appid_events` (159+0 L) — AppidChangeBit enum (24 variants) + AppidChangeBits + change_bits_to_string + AppidEvent
+
+**Chain:** All tests passing (including 9 new twins).
+**Full suite:** `cargo test --release` — 3252 passed / 0 failed.
+
+**Commits:** 9 commits from `8a69e81` to `78b015a`, one per landing.
+**Housekeeping:** `ae1e510` — PP rows 1017-1025 + KD Option A new-landing batch + rider pin flips (13 pins, 7 files).
+
+**Current state:**
+- HEAD: `ae1e510` (pushed)
+- Unpushed commits: 0
+- Shallow stubs remaining: 0
+- Full suite: 3252 passed / 0 failed
+- Wiki: updated to reflect codec_manager + Option A deepenings + Option A new-landing batch
