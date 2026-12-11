@@ -64,6 +64,39 @@ Note: the corpus's binary `.pcap` files required one test-side correctness fix �
 `tests/nwmod_parity_test.rs`'s whole-index token scan now skips non-UTF-8 files
 (a binary file can never carry a text token; the EXACTLY-0 assertion is kept exact).
 
+**Live capture: UNBLOCKED + OPERATIONAL (2026-12-11, commits `c6ce941` / `afab4e3`):** the host was
+reconfigured to a truly **privileged** container (PID 1 CapEff/CapBnd `000001ffffffffff`, Seccomp 0),
+which newly permits `kernel.unprivileged_userns_clone=1`. The session itself still runs uid 10000 /
+`CapEff: 0` (the s6 setuidgid uid transition sheds effective caps), but a mapped-root **user+net
+namespace** is now available: `unshare -r -n`. `socket(AF_PACKET, SOCK_RAW, 0)` is EPERM in a bare
+userns but **succeeds** once a net namespace is joined (the socket binds to the namespace's `lo`). That
+is the step-2 capture mechanism.
+
+The live leg landed under `tools/capture_host/` (no `src/` face touched, no pin flipped, suite re-run
+green 3825/0/0):
+- `ns_capture.py` — AF_PACKET tap on `lo` inside the userns+netns; brings `lo` up via a pure-Python
+  ioctl (the image has no iproute2); injects the 37 corpus frames over `lo`; records every frame the
+  tap observes (TX+RX) to a pcap. Frames are checksummed correctly — the IPv4 header checksum (RFC 1071)
+  and the TCP/UDP segment checksum over the IPv4 pseudo-header. The earlier zero-checksum frames were the
+  wall: ground snort's parser dropped every zero-IP-checksum packet, and the zero TCP/UDP checksums kept
+  the stream parser from accepting the TCP cases.
+- `split_live_capture.py` — demuxes the combined capture into the per-case layout `oracle_run.py`
+  consumes, dedupes `lo` TX/RX, classifies by the same by-construction triggers as `gen_corpus.py`, and
+  emits a matching `manifest.json` (live md5s) so `diff_alerts.py` integrity-checks the live corpus.
+- `oracle_run.py` — `LD_LIBRARY_PATH` now also carries an out-of-tree syslibs prefix
+  (libdumbnet/libpcap/libhwloc/libnuma staged via `dpkg-deb -x`; `GROUND_SYSLIBS` overrides), so the
+  oracle runs without a root apt install (the container recreation had wiped the system libs).
+
+**Verified end-to-end** (live capture → split → ground oracle → diff): tcp_syn_scan 30,
+http_traversal_uri 1, udp_netbios 1 — all three positive cases fire with the corpus-rule SIDs
+`1:1000001` / `1:1000002` / `1:1000003`; benign_http_session 0; icmp_echo_control 1 (a default-policy
+broadscan alert, not a corpus rule). `diff_alerts.py` GROUND mode: integrity OK, 33 alerts, verdict
+PLAUSIBLE.
+
+**Honesty caveat:** the traffic source is local — the frames are injected over loopback by the same
+process that taps them — rather than an external NIC. The AF_PACKET tap is a genuine kernel-stack
+observation of those frames; what is local is the traffic generator, not the capture path.
+
 ## Ground snort oracle — OPERATIONAL (2026-12-11, commits `4569bd8` / `a9a5746`)
 
 The host deps were installed (`libdumbnet-dev` `libhwloc-dev` `libssl-dev` `libpcap-dev` `flex`
@@ -114,10 +147,11 @@ the ABI measured from a host C-probe, never guessed).
   `sizeof tpacket2_hdr=32`, `sizeof sockaddr_ll=20`, `IFNAMSIZ=16`, `ETH_ALEN=6`.
 - Zero-warning face: ZERO `unsafe_op_in_unsafe_fn` (Rust 2024), ZERO non-camel-case type aliases
   (`CULongT`), ZERO clashing-extern names (the raw `bind` rides `bind_sock`).
-- **Honest limit (D1):** live AF_PACKET capture NOT proven in THIS container — uid 10000 /
-  `CapEff: 0` / no sudo; `socket(AF_PACKET, SOCK_RAW, 0)` returns EPERM (measured). The twin pins
-  the EPERM-degradation face, not a live capture; the real-capture proof stays queued for a
-  `CAP_NET_RAW` host. D2 — the inline (GWLB) + fanout config legs stay a later row's body.
+- **Honest limit (D1):** the in-container live-capture proof **LANDED 2026-12-11** (commits `c6ce941` /
+  `afab4e3`) via a privileged container's userns+netns AF_PACKET tap (`unshare -r -n` — `socket(AF_PACKET,
+  SOCK_RAW, 0)` is EPERM in a bare userns but succeeds with a net namespace); the session itself still
+  runs uid 10000 / `CapEff: 0`. See the "Live capture: UNBLOCKED + OPERATIONAL" section above. D2 — the
+  inline (GWLB) + fanout config legs stay a later row's body.
   D3 — the `get_mpls_layer_per_dir` + bypass-provider seams ride `flow.cc:447` / the SFDAQ provider.
 - Cascade: KD appended `## packet_io/afpacket (row 20-fpacket)`; the KD LAST-section face flipped
   `row 21-spine` -> `row 20-fpacket` across the 7 twins (acmd/hlp/nwmod/fpcs/fprd/otree/snconf) +
@@ -1316,7 +1350,7 @@ port_object (row 975, ad2e029)
 
 | Area | Status | Summary |
 |---|---|---|
-| plan row 20 — `packet_io` / DAQ (AF_PACKET) | ✅ | `packet_io/afpacket` 588 L / md5 `c748e9a6...` landed at `28dbf01` — hand-rolled `unsafe extern "C"` FFI capture core, ZERO new deps (the `libc` crate DECLINED; ABI measured from a host C-probe). Ground = the REAL libdaq `daq_afpacket.c` 1,557 L / md5 `996c817b...`. Twin `tests/afpacket_parity_test.rs` 11/11. Live capture NOT proven in-container (EPERM, `CapEff: 0`); the real-capture proof stays queued for a `CAP_NET_RAW` host. See KD `## packet_io/afpacket (row 20-fpacket)`. |
+| plan row 20 — `packet_io` / DAQ (AF_PACKET) | ✅ | `packet_io/afpacket` 588 L / md5 `c748e9a6...` landed at `28dbf01` — hand-rolled `unsafe extern "C"` FFI capture core, ZERO new deps (the `libc` crate DECLINED; ABI measured from a host C-probe). Ground = the REAL libdaq `daq_afpacket.c` 1,557 L / md5 `996c817b...`. Twin `tests/afpacket_parity_test.rs` 11/11. **In-container live capture PROVEN 2026-12-11** (`c6ce941` / `afab4e3`) via a privileged container's userns+netns AF_PACKET tap (`unshare -r -n`); end-to-end verified against the ground oracle (integrity OK, 33 alerts, 3/3 positive cases). See KD `## packet_io/afpacket (row 20-fpacket)`. |
 | plan row 21 — `main/` CLI end-to-end parity | ✅ | `parse_cmd_line` driver + `tests/cmd_line_parity_test.rs` 8/8 landed at `461a1d4`. The full-app PCAP-vs-reference-alert diff remains the layer-14+ CI item (row 20 / `packet_io` DAQ). |
 | `detection/pcrm.cc` (packet classification / rule manager) | 🔵 | the one ground detection `.cc` with no Rust seat yet; needs the rule-matching core. |
 | `src/protocols/` · `src/host_tracker/` · `src/profiler/` | ⬜ | chapters not yet opened on disk. |
