@@ -1905,3 +1905,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added 15 missing `SSNFLAG_*` session-flag constants to `src/flow/flow.rs` (all u32), each citing its ground `flow.h` line: `ECN_CLIENT_QUERY`, `ECN_SERVER_REPLY`, `CLIENT_FIN`, `SERVER_FIN`, `COUNTED_INITIALIZE`, `COUNTED_ESTABLISH`, `COUNTED_CLOSING`, `COUNTED_CLOSED`, `RESET`, `STREAM_ORDER_BAD`, `CLIENT_SWAP`, `CLIENT_SWAPPED`, `NONE`, `SEEN_SENDER`, `SEEN_RESPONDER`.
 - Completes the ground `SSNFLAG_*` surface (`flow.h:53-97`).
 - Build green (~17.4s); tests 3,829 passed / 0 failed / 0 ignored at `b62344a`.
+
+### Flow STREAM_STATE_* constant completion (2026-12-12, commit `a305dec`)
+- Added 6 missing `STREAM_STATE_*` constants to `src/flow/flow.rs` (all u16), each citing its ground `flow.h` line: `NONE`, `ESTABLISHED`, `MIDSTREAM`, `UNREACH`, `CLOSED`, `RELEASING`.
+- Completes the ground `STREAM_STATE_*` surface (`flow.h:99-108`).
+- Build green (~17.3s); tests 3,829 passed / 0 failed / 0 ignored at `a305dec`.
