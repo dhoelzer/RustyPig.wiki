@@ -1920,3 +1920,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added 5 missing fields to the `Flow` struct in `src/flow/flow.rs`, each citing its ground `flow.h` line: `bitop` *mut BitOp (:504), `ha_state` *mut FlowHAState (:505), `previous_ssn_state` LwState (:527), `last_verdict` u32 (:540), `data_log_filtering_state` u64 (:538).
 - `bitop`/`ha_state` are null-pointer seats (BitOp landed at `helpers/bitop.rs`, FlowHAState at `flow/ha.rs`). `last_verdict` defaults to `MAX_DAQ_VERDICT` (`sfdaq.rs:98`). `data_log_filtering_state` uses u64 to mirror `std::bitset<64>`.
 - Build green (~17.5s); tests 3,829 passed / 0 failed / 0 ignored at `b800ee7`.
+
+### flow.rs PktType::Max sentinel (2026-12-12, commit `6b71677`)
+- Added the missing `PktType::Max = 8` variant to the `flow.rs` `PktType` enum, matching the canonical `decode_data.rs` `PktType` and ground `decode_data.h:48` (`PktType::MAX`).
+- The sentinel is the protocol-array bound used by `FlowCache` `max_protocols` (`flow_cache.rs:39`) and `LRUPruneStats` indexing (`prune_stats.rs`).
+- Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `6b71677`.
