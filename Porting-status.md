@@ -1900,3 +1900,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added 16 missing `PKT_*` flag constants to `src/protocols/packet.rs` (all u64), each citing its ground `packet.h` line: `PKT_STREAM_INSERT`, `PKT_STREAM_TWH`, `PKT_ALLOW_MULTIPLE_DETECT`, `PKT_PAYLOAD_OBFUSCATE`, `PKT_PASS_RULE`, `PKT_IP_RULE`, `PKT_IP_RULE_2ND`, `PKT_MODIFIED`, `PKT_RESIZED`, `PKT_STREAM_ORDER_OK`, `PKT_STREAM_ORDER_BAD`, `PKT_FILE_EVENT_SET`, `PKT_IGNORE`, `PKT_USE_DIRECT_INJECT`, `PKT_MORE_TO_FLUSH`, `PKT_FAST_PAT_EVAL`, `PKT_TCP_INJECT_BLOCKED`.
 - Module-scoped u32 twins at `file_cache.rs:252` / `active.rs:203/207`; no cross-module ambiguity.
 - Build green (~17.4s); tests 3,829 passed / 0 failed / 0 ignored at `e887e21`.
+
+### Flow SSNFLAG_* constant completion (2026-12-12, commit `b62344a`)
+- Added 15 missing `SSNFLAG_*` session-flag constants to `src/flow/flow.rs` (all u32), each citing its ground `flow.h` line: `ECN_CLIENT_QUERY`, `ECN_SERVER_REPLY`, `CLIENT_FIN`, `SERVER_FIN`, `COUNTED_INITIALIZE`, `COUNTED_ESTABLISH`, `COUNTED_CLOSING`, `COUNTED_CLOSED`, `RESET`, `STREAM_ORDER_BAD`, `CLIENT_SWAP`, `CLIENT_SWAPPED`, `NONE`, `SEEN_SENDER`, `SEEN_RESPONDER`.
+- Completes the ground `SSNFLAG_*` surface (`flow.h:53-97`).
+- Build green (~17.4s); tests 3,829 passed / 0 failed / 0 ignored at `b62344a`.
