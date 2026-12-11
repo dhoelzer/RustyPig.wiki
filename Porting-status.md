@@ -1737,3 +1737,13 @@ Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `d0b0a45`.
   (flow.h:555) and DAQ_PKT_FLAG_REV_FLOW 0x2000 (daq_common.h:127).
 
 Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `7e27437`.
+
+### Packet predicate batch (2026-12-12, commit `5cc0e3f`)
+
+- `5cc0e3f` — **Packet predicates + detect_limit** (ground `packet.h:190-264`).
+  is_eth(), is_data() (PDU/FILE/USER), is_cooked() (PKT_PSEUDO), is_fragment()
+  (DECODE_FRAG), set_detect_limit()/get_detect_limit() (alt_dsize pair). New
+  fields alt_dsize + proto_bits; new constants PKT_PSEUDO, PKT_DETECT_LIMIT,
+  PROTO_BIT__ETH, PROTO_BIT__UDP_TUNNELED, DECODE_FRAG.
+
+Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `5cc0e3f`.
