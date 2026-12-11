@@ -1936,3 +1936,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added `NormalizerPolicy` and `OverlapPolicy` enums (ground `Normalizer::Policy` / `Overlap::Policy`).
 - Added `TF_NONE` 0x0000 (`tcp_defs.h:39`) to the `tf_flags` module in `tcp_stream_tracker.rs` (was missing from the TF_ face).
 - Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `ffdbf82`.
+
+### TcpStreamTracker field completion (2026-12-12, commit `c966047`)
+- Added 18 missing fields to `src/stream/tcp/tcp_stream_tracker.rs`, each citing its ground `tcp_stream_tracker.h` line: `bytes_skipped`, `bytes_missing`, `holes_detected`, `r_win_base`, `small_seg_count`, `ts_last_packet`, `ts_last`, `fin_final_seq`, `fin_i_seq`, `fin_seq_adjust`, `hole_left_edge`, `hole_right_edge`, `snd_wnd`, `snd_wl1`, `snd_wl2`, `snd_up`, `rcv_up`, `service_search_byte_limit`. All zero-defaulted in `new()`.
+- These are the sequence-tracking / hole-tracking / timestamp fields the tracker getters read.
+- Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `c966047`.
