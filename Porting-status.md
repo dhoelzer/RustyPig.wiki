@@ -1863,3 +1863,11 @@ Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `460c5d2`.
   fields + DAQ_PKTHDR_UNKNOWN; no new constants. Null-pkth guard deviation.
 
 Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `94d25b2`.
+
+### Packet::is_detection_enabled/test_session_flags (2026-12-12, commit `bc75124`)
+
+- `bc75124` — **Packet is_detection_enabled / test_session_flags**
+  (packet.cc:240-251) + SSNFLAG_NO_DETECT_TO_CLIENT/SERVER (flow.h:85-86).
+  Null-flow guards (ground assumes p->flow non-null).
+
+Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `bc75124`.
