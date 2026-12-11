@@ -1756,3 +1756,11 @@ Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `5cc0e3f`.
   New constants PKT_REBUILT_FRAG, PKT_PDU_HEAD, PKT_PDU_TAIL, PKT_PDU_FULL.
 
 Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `4a42168`.
+
+### FilteringState batch (2026-12-12, commit `b378d8a`)
+
+- `b378d8a` — **Flow::FilteringState** (ground `flow.h:122-142`). Standalone
+  struct (generation_id/matched) with clear()/was_checked()/set_matched(),
+  wired into Flow as `filtering_state` (flow.h:539).
+
+Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `b378d8a`.
