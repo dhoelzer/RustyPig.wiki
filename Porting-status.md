@@ -1871,3 +1871,11 @@ Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `94d25b2`.
   Null-flow guards (ground assumes p->flow non-null).
 
 Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `bc75124`.
+
+### Packet::get/set_snort_protocol_id (2026-12-12, commit `4689b0c`)
+
+- `4689b0c` — **Packet get_snort_protocol_id / set_snort_protocol_id**
+  (packet.cc:253-259, packet.h:376-382). Reuses UNKNOWN_PROTOCOL_ID,
+  IpsContext::get_snort_protocol_id, PktType::Pdu; no new constants.
+
+Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `4689b0c`.
