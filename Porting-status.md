@@ -1830,3 +1830,12 @@ Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `38894ac`.
   Completes the packet.h:224-252 inline predicate face except the tunnel pair.
 
 Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `79b803a`.
+
+### Packet tunnel pair (2026-12-12, commit `c11a11d`)
+
+- `c11a11d` — **Packet is_udp_tunneled / is_tunnel_encapsulated**
+  (packet.h:224-240) + PROTO_BIT__TUNNEL_DECAP 0x800000 (decode_data.h:114).
+  Closes the packet.h:190-252 inline predicate surface except
+  is_http_inject_permission_unset + inter-group getters.
+
+Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `c11a11d`.
