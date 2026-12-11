@@ -4,9 +4,40 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **2385 tracked files**, **221538 lines of Rust** across **1350** `src/*.rs`,
-**446** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **959 commits**,
-**3,812 cargo tests green**, **0 build warnings**, **2 binaries** (`snort`, `snort3_daemon`).
+Current repository: **2387 tracked files**, **222231 lines of Rust** across **1351** `src/*.rs`,
+**447** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **961 commits**,
+**3,825 cargo tests green**, **0 build warnings**, **2 binaries** (`snort`, `snort3_daemon`).
+
+## Row 20-fpacket — the AF_PACKET live-capture leg: `packet_io/afpacket` (landed `28dbf01`, 2026-12-11)
+
+Step 2 of the 4-step campaign. The REAL libdaq AF_PACKET DAQ ported as a hand-rolled
+`unsafe extern "C"` capture core — **ZERO new dependencies** (the `libc` crate DECLINED;
+the ABI measured from a host C-probe, never guessed).
+
+- Ground: `/opt/data/libdaq/modules/afpacket/daq_afpacket.c` 1,557 L / md5 `996c817b25341c299d57b244e73f8e53`
+  (the row-20 REAL-SDK ground; NOT `/opt/data/snort3-src`, whose `daqs/` tree carries only
+  daq_file/daq_hext and NO AF_PACKET face). SDK faces re-cited: `api/daq.h:139` the
+  `daq_msg_get_pkthdr` inline (the row-20 `cd_vlan` get_pkthdr seam's REAL source),
+  `api/daq_common.h:69-78` the `DAQ_RecvStatus` enum.
+- Capture-core faces walked: `create_instance` :354, `bind_instance_interface` :235,
+  `set_up_ring` :263, `find_packet` :1259, `wait_for_packet` :1280, `afpacket_daq_msg_receive` :1349,
+  the capability trio `get_snaplen` :1233 / `get_capabilities` :1244 / `get_datalink_type` :1254.
+- Landed: `src/packet_io/afpacket.rs` 588 L / md5 `c748e9a603546b8ab4992bbdf1850bc8` +
+  `src/packet_io/mod.rs` 61 -> 72 lines (`pub mod afpacket;`) + `tests/afpacket_parity_test.rs` 11/11.
+- Measured ABI constants: `AF_PACKET=17`, `SOL_PACKET=263`, `SOCK_RAW=3`, `TPACKET_V2=1`,
+  `sizeof tpacket2_hdr=32`, `sizeof sockaddr_ll=20`, `IFNAMSIZ=16`, `ETH_ALEN=6`.
+- Zero-warning face: ZERO `unsafe_op_in_unsafe_fn` (Rust 2024), ZERO non-camel-case type aliases
+  (`CULongT`), ZERO clashing-extern names (the raw `bind` rides `bind_sock`).
+- **Honest limit (D1):** live AF_PACKET capture NOT proven in THIS container — uid 10000 /
+  `CapEff: 0` / no sudo; `socket(AF_PACKET, SOCK_RAW, 0)` returns EPERM (measured). The twin pins
+  the EPERM-degradation face, not a live capture; the real-capture proof stays queued for a
+  `CAP_NET_RAW` host. D2 — the inline (GWLB) + fanout config legs stay a later row's body.
+  D3 — the `get_mpls_layer_per_dir` + bypass-provider seams ride `flow.cc:447` / the SFDAQ provider.
+- Cascade: KD appended `## packet_io/afpacket (row 20-fpacket)`; the KD LAST-section face flipped
+  `row 21-spine` -> `row 20-fpacket` across the 7 twins (acmd/hlp/nwmod/fpcs/fprd/otree/snconf) +
+  their cross-twin walker needles IN-COMMIT; the `n_sd` = 12 census held (the afpacket twin carries
+  ZERO verbatim s-f-d-a-q token — the house hyphen/concat idiom); `PORTING_PLAN.md` row 20 ledger
+  TODO -> DONE. Full suite **3825/0/0** (3814 baseline + the 11 afpacket twin faces).
 
 ## Row 21-spine — the packet-processing spine: `SpineWorld`, the crate's first concrete `SnortWorld` (landed `7bd3df6`, 2026-12-11)
 
@@ -1199,7 +1230,7 @@ port_object (row 975, ad2e029)
 
 | Area | Status | Summary |
 |---|---|---|
-| plan row 20 — `packet_io` / DAQ (AF_PACKET) | ⬜ | AF_PACKET via the libc crate; re-cite the real SDK. SYNTHETIC graft faces stay until then. |
+| plan row 20 — `packet_io` / DAQ (AF_PACKET) | ✅ | `packet_io/afpacket` 588 L / md5 `c748e9a6...` landed at `28dbf01` — hand-rolled `unsafe extern "C"` FFI capture core, ZERO new deps (the `libc` crate DECLINED; ABI measured from a host C-probe). Ground = the REAL libdaq `daq_afpacket.c` 1,557 L / md5 `996c817b...`. Twin `tests/afpacket_parity_test.rs` 11/11. Live capture NOT proven in-container (EPERM, `CapEff: 0`); the real-capture proof stays queued for a `CAP_NET_RAW` host. See KD `## packet_io/afpacket (row 20-fpacket)`. |
 | plan row 21 — `main/` CLI end-to-end parity | ✅ | `parse_cmd_line` driver + `tests/cmd_line_parity_test.rs` 8/8 landed at `461a1d4`. The full-app PCAP-vs-reference-alert diff remains the layer-14+ CI item (row 20 / `packet_io` DAQ). |
 | `detection/pcrm.cc` (packet classification / rule manager) | 🔵 | the one ground detection `.cc` with no Rust seat yet; needs the rule-matching core. |
 | `src/protocols/` · `src/host_tracker/` · `src/profiler/` | ⬜ | chapters not yet opened on disk. |

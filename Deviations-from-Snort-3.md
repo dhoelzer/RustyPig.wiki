@@ -5165,3 +5165,27 @@ Ground `src/main/snort.cc` 642 L / md5 `35c362ece4845f9449c57144bbc35190` + `sno
 - **D6 — `LogEngine` parse-error face.** Uses the landed `LogEngine`, not a re-derived `get_parse_errors()` counter.
 
 Wiring cascade (the 62d6fac complete-flip law, by walk, IN-COMMIT): `pub mod spine_world;` moves `src/main/mod.rs` 30 -> 31 lines and the `pub mod` count 25 -> 26 (all live pins flipped in-commit; 9 harness `build.sh` wc arms 17 -> 18). The `snconf` sfdaq-family holder census flips 11 -> 12 (the honest +1: the spine twin re-uses the LAN-D `sfdaq` DAQ module home's token). KD append-end law: the new `## main/spine_world (row 21-spine)` section flipped the 7 live `heads.last` pins plus the `fpcs` cross-twin needles `row 21` -> `row 21-spine` in-commit (14 faces across 7 twins). `PacketManager` gains the ground layer-max face (`DEFAULT_LAYERMAX=40` ground `packet.h:122`, `global_init(uint8_t)` ground `packet_manager.cc:77-78`, seed `:50`, `get_max_layers` `packet_manager.h:149-150`). Full suite 3812/0/0 across 475 result lines.
+
+## Row 20-fpacket — the AF_PACKET live-capture leg (`packet_io/afpacket`, landed `28dbf01`, 2026-12-11)
+
+Step 2 of the 4-step campaign. The REAL libdaq AF_PACKET DAQ (`/opt/data/libdaq/modules/afpacket/daq_afpacket.c`
+1,557 L / md5 `996c817b25341c299d57b244e73f8e53`) ported as a hand-rolled `unsafe extern "C"` capture core.
+
+**Deviations (the D-ledger, full cites in-repo `KNOWN DEVIATIONS.md` `## packet_io/afpacket (row 20-fpacket)`):**
+- **D1 — live capture NOT proven in-container.** Host posture uid 10000 / `CapEff: 0` / no sudo;
+  `socket(AF_PACKET, SOCK_RAW, 0)` returns EPERM (measured). The twin pins the EPERM-degradation face,
+  NOT a live capture; the real-capture proof stays queued for a `CAP_NET_RAW` host.
+- **D2 — the inline (GWLB / colon-separated pair) device-string parser + the fanout config legs are NOT
+  ported** (the row-20 inline legs stay a later row's body). Only the TPACKET_V2 mmap ring + the
+  `msg_receive` VLAN-reconstruction capture core land here.
+- **D3 — the `get_mpls_layer_per_dir` + bypass-provider seams are NOT closed by this row** (they ride
+  `flow.cc:447` / the SFDAQ provider, a separate face); only the AF_PACKET capture core + the
+  `get_pkthdr` SDK cite (`api/daq.h:139`) land here.
+- **ZERO new dependencies** — the `libc` crate DECLINED; the ABI is hand-rolled from a host C-probe
+  (AF_PACKET=17, SOL_PACKET=263, SOCK_RAW=3, TPACKET_V2=1, sizeof tpacket2_hdr=32, sizeof sockaddr_ll=20,
+  IFNAMSIZ=16, ETH_ALEN=6). The crate stays dep-free.
+
+**Wiring cascade (the complete-flip law, by walk):** KD appended `## packet_io/afpacket (row 20-fpacket)`;
+the KD LAST-section face flipped `row 21-spine` -> `row 20-fpacket` across the 7 twins + their cross-twin
+walker needles IN-COMMIT; the `n_sd` = 12 census held (the afpacket twin carries ZERO verbatim s-f-d-a-q
+token — the house hyphen/concat idiom); `PORTING_PLAN.md` row 20 ledger TODO -> DONE. Full suite 3825/0/0.
