@@ -1707,3 +1707,12 @@ LwSession. `p->pkth` install, `Active::kill_session`, `StreamBase::eval`, `Defra
   (needs unported is_inspection_disabled).
 
 Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `10c998b`.
+
+### Flow mem + ignore-direction batch (2026-12-12, commit `b8acb3b`)
+
+- `b8acb3b` — **Flow::add_mem/sub_mem + get/set_ignore_direction** (ground
+  `flow.h:242-252`, `flow.h:277-283`). add_mem bumps mem_bytes and peak_mem_bytes;
+  sub_mem keeps the ground two-tier under-subtraction with the assert preserved via
+  debug_assert; the ignore_direction accessor pair completes the ssn_state face.
+
+Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `b8acb3b`.
