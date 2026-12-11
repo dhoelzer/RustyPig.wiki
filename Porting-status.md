@@ -1511,3 +1511,42 @@ port_object (row 975, ad2e029)
 - Continue with remaining unported headers (17 identified, most already ported at different paths)
 - Complete wiki update for all Phase 3 rows
 - Address any remaining rider pin inconsistencies
+
+
+---
+
+## Stream Subsystem Integration Batch (2026-12-11)
+
+**Commits:** `b51b177` → `6308954` → `430c3dd` → `34dbce9` → `46edaa8` → `bfa53d9` → `055146f` → `591965a`
+
+**Scope:** Wiring the 56 `pub fn stream_*` dispatch functions in `src/stream/stream_impl.rs` to their ground C++ implementations.
+
+### Progress: 45/56 wired (80.4%)
+
+**Wired this batch (8 commits):**
+- `b51b177`: TcpAlerts full port (`AlertInfo`, `seq_eq`, 4 alert/extra-data stubs)
+- `6308954`: HPQ lifecycle trio (`thread_local! HPQ_PTR`, `HeldPacketQueue::new/set_timeout/get_timeout`)
+- `430c3dd`: `get_hold_time` via `StreamModule::get_hold_time` (ground `stream_module.h:156`)
+- `34dbce9`: `flush_client` (PKT_REBUILT_STREAM guard + direction dispatch)
+- `46edaa8`: `get_flow_ttl` + Flow TTL fields (4 `u8` fields + `FROM_CLIENT`/`FROM_SERVER` consts)
+- `bfa53d9`: flow-disposition trio (`blocked_flow`, `ignored_flow`, `expired_flow` predicate-only) + `SSNFLAG_TIMEDOUT`, `STREAM_STATE_TIMEDOUT` consts
+- `055146f`: `drop_traffic`, `block_flow`, `drop_flow` + `FlowState` enum + `PKT_STATELESS` + `SSN_DIR_BOTH`
+- `591965a`: xtra-data callback registry (4 fns: `reg_xtra_data_cb`, `get_xtra_data_map`, `reg_xtra_data_log`, `log_extra_data`) + `LogFunction`/`LogExtraData` typedefs + `MAX_LOG_FN`
+
+**Remaining 11 stubs (all blocked):**
+- **FlowControl** (blocker #3): `delete_flow`, `delete_flow_with_reason`, `purge_flows`, `handle_timeouts`
+- **Splitter** (blocker #8): `set_splitter`, `set_splitter_with_rescan`, `disable_reassembly`
+- **PacketTracer global** (blocker #5b): `daq_log_start`, `daq_log_end`
+- **DataBus** (blocker #9): `set_pub_id`
+- **context->conf + set_expire**: `init_active_response`
+
+**Build/test status:** Clean build (28 warnings), full suite green (88 s) at each commit.
+
+**Known deviations:**
+- HPQ `set_held_packet` needs `p->daq_msg` + `p->ptrs.tcph->seq()` (blocker #1)
+- `ok_to_flush` TCP-type check omitted (no `Packet::type()`)
+- `blocked_flow`/`ignored_flow` action side-effects deferred (DetectionEngine not ported)
+- `expired_flow` `StreamExpire` leg deferred (codec/parser layer)
+- `drop_flow` `session->clear()` + `active->set_drop_reason` + `stream_log` deferred
+- `set_state` `inspected_packet_count` leg deferred (flowstats not ported)
+- xtra-data `get_xtra_data_map` raw `LogFunction*` layout not handable from `Option<fn>` array
