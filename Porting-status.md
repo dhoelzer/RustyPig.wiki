@@ -1747,3 +1747,12 @@ Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `7e27437`.
   PROTO_BIT__ETH, PROTO_BIT__UDP_TUNNELED, DECODE_FRAG.
 
 Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `5cc0e3f`.
+
+### Packet PDU/rebuilt predicate cluster (2026-12-12, commit `4a42168`)
+
+- `4a42168` — **Packet PDU/rebuilt predicates** (ground `packet.h:310-335`).
+  is_from_client/server_originally() (route via flow->flags.client_initiated),
+  is_full_pdu(), is_pdu_start(), has_paf_payload(), is_rebuilt(), is_defrag().
+  New constants PKT_REBUILT_FRAG, PKT_PDU_HEAD, PKT_PDU_TAIL, PKT_PDU_FULL.
+
+Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `4a42168`.
