@@ -1855,3 +1855,11 @@ Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `607666b`.
   + PKT_HTTP_INJECT_ALLOWED/BLOCKED constants (packet.h:98-99).
 
 Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `460c5d2`.
+
+### Packet inter-group cluster (2026-12-12, commit `94d25b2`)
+
+- `94d25b2` — **Packet is_inter_group_flow / get_ingress_group /
+  get_egress_group** (packet.h:369-370, 399-413). Reuses DAQ flag + pkth
+  fields + DAQ_PKTHDR_UNKNOWN; no new constants. Null-pkth guard deviation.
+
+Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `94d25b2`.
