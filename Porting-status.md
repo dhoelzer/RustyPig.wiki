@@ -1696,3 +1696,14 @@ Still blocked / deferred (updated): `Flow::set_ttl` needs the unported
 `layer::set_outer_ip_api` tunnel seam (skipped this batch); `is_pdu_inorder` needs
 LwSession. `p->pkth` install, `Active::kill_session`, `StreamBase::eval`, `Defrag::new_tracker`,
 `TcpReassembler::get_packet`, `TcpEventLogger::log_*` bodies unchanged.
+
+### Flow inline flag cluster (2026-12-12, commit `10c998b`)
+
+- `10c998b` — **Flow inline flag cluster** (ground `flow.h:287-304`). Ported
+  two_way_traffic(), set_proxied()/is_proxied(), is_stream() (pkt_type TCP/USER),
+  and block() (set_block_flags(SSNFLAG_BLOCK)). New constants SSNFLAG_PROXIED
+  (flow.h:84) and SSNFLAG_SEEN_BOTH (flow.h:96). clear_session_state and
+  was_blocked already existed (E0592 caught the dupes); full_inspection() skipped
+  (needs unported is_inspection_disabled).
+
+Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `10c998b`.
