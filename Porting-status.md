@@ -1550,3 +1550,42 @@ port_object (row 975, ad2e029)
 - `drop_flow` `session->clear()` + `active->set_drop_reason` + `stream_log` deferred
 - `set_state` `inspected_packet_count` leg deferred (flowstats not ported)
 - xtra-data `get_xtra_data_map` raw `LogFunction*` layout not handable from `Option<fn>` array
+
+### Census correction + stream-blocking subsystem levers (2026-12-11, commits `bd4820b` → `c424365`)
+
+**Census:** the "45/56 wired (80.4%)" figure above is SUPERSEDED. The stream census is now
+**56/56 wired (100%)** as of `4a201ea` (context→conf DEVIATION closed). The remaining work is
+no longer dispatch-wiring but the **protocol/context subsystems the stream bodies read from**.
+
+**Commits landed this batch (19):**
+`bd4820b` (FlowControl/FlowCache/FlowUniList) → `bf9b5f6` (StreamSplitter) → `307dcd4` (DataBus
+pub_id) → `0b50880` (PacketTracer DAQ stubs) → `4a201ea` (context→conf, census 56/56) → `3db04db`
+(IpsContext::conf) → `e662958` (Packet::context) → `3192cf6` (Flow::response_count/expired/
+clear_session_state) → `9cecff8` (Packet::active) → `19c5929` (active_response + rewires) →
+`5cf0fff` (DAQ_PktHdr_t + IpsContext::pkth) → `97203f9` (Packet::ptrs + DecodeData derives) →
+`fadbf2d` (PacketManager::init_packet_context) → `039fe5e` (TCPHdr/UDPHdr/ICMPHdr structs) →
+`7cf1a1a` (DecodeData tcph/udph/icmph retyped) → `cac8a0f` (Packet::pkth/dsize + TcpSegmentDescriptor
+ctor) → `ae6260d` (IpApi port) → `d2378a7` (DecodeData::ip_api by value) → `c424365` (Packet boolean
+type family).
+
+**This window's three levers (IpApi chain):**
+- `ae6260d` — **IpApi port** (`src/protocols/ip_api.rs`, 443 L). Ground `protocols/ip.h:36-126` +
+  `protocols/ip.cc:32-269`. Typed `IpApiHeader` enum (DEVIATION from ground's `const void* iph`),
+  `IpApiType` (IAT_NONE/4/6/DATA), all accessors (tos/ttl/proto/raw_len/hlen/ver/id/off/off_w_flags/
+  ip_data/actual_ip_len/dgram_len/pay_len) + predicates + PartialEq. All 48 ground cites verified by
+  symbol name. IPv6 id()/off()/off_w_flags() return 0 (layer::get_inner_ip6_frag not ported).
+- `d2378a7` — **DecodeData::ip_api retyped** `*mut c_void` → `IpApi` by value (ground
+  `decode_data.h:176`), reset() wired (`decode_data.h:188`). mpls_hdr stays `*mut c_void`.
+- `c424365` — **Packet boolean type family**: has_ip/is_ip4/is_ip6/is_ip/is_tcp/is_udp/is_icmp/type()
+  (ground `packet.h:193-216`, `:255`), reading the real `ptrs.ip_api` + `ptrs.get_pkt_type()`.
+
+**Build/test:** clean build (~16.8 s), full suite green **3,829 passed / 0 failed / 0 ignored** across
+476 test binaries at each commit (the +4 over 3,825 is the new ip_api unit tests).
+
+**Still blocked / deferred (unchanged):**
+- `MplsHdr` not ported → `DecodeData::mpls_hdr` still `*mut c_void`.
+- `init_packet_context` has no caller → `p->context` still null at runtime.
+- `p->pkth` never installed (no `DAQ_PktHdr_t` allocator); TcpSegmentDescriptor guards with is_null().
+- `StreamBase::eval` / `Defrag::new_tracker` / `TcpReassemblerBase::get_packet` still stubs — the
+  IpApi/has_ip/type faces they need now exist, but they also need `p->daq_msg`, `p->type()`,
+  `flow_con->process`, `FragTracker`, and the `layer` seam.
