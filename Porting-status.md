@@ -4,8 +4,8 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **2387 tracked files**, **222231 lines of Rust** across **1351** `src/*.rs`,
-**447** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **961 commits**,
+Current repository: **2402 tracked files**, **222231 lines of Rust** across **1351** `src/*.rs`,
+**447** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **966 commits**,
 **3,825 cargo tests green**, **0 build warnings**, **2 binaries** (`snort`, `snort3_daemon`).
 
 ## The 4-step campaign — CLOSED (2026-12-11, commits `d16a200` / `28dbf01` / `b1d5f5d` / `6b155de`)
@@ -48,15 +48,43 @@ The two banked prerequisites for steps 2 + 3 now have scaffolding, landed under
   scapy clock + MACs → byte-identical re-runs). `diff_alerts.py` re-checks md5
   integrity, validates the oracle, and parses ground fast-alert lines `[gid:sid:rev] msg`.
 
-Still blocked (honestly): the **ground snort oracle build** needs DAQ/DNET/FlexLexer/
-HWLOC/OpenSSL/PCAP/flex, none present and no root to install — the corpus + diff
-harness are ready to consume a ground oracle the moment one exists. The **live
-capture** stays walled on CAP_NET_RAW. The **Rust pcap-read leg** (`spine_world.rs`)
-remains a separate port work-unit (row 30 territory).
+Still blocked (honestly): the **live capture** stays walled on CAP_NET_RAW (a host-policy wall, not
+a code wall). The **Rust pcap-read leg** (`spine_world.rs`) remains a separate port work-unit (row 30
+territory). The **ground snort oracle build** is no longer blocked — see the next section.
 
 Note: the corpus's binary `.pcap` files required one test-side correctness fix —
 `tests/nwmod_parity_test.rs`'s whole-index token scan now skips non-UTF-8 files
 (a binary file can never carry a text token; the EXACTLY-0 assertion is kept exact).
+
+## Ground snort oracle — OPERATIONAL (2026-12-11, commits `4569bd8` / `a9a5746`)
+
+The host deps were installed (`libdumbnet-dev` `libhwloc-dev` `libssl-dev` `libpcap-dev` `flex`
+`bison`), which **unblocked the step-3 reference-alert oracle leg** — *not* the step-2 live-capture
+leg, which stays hard-walled by the same CAP_NET_RAW policy. Built **out-of-tree** from the read-only
+ground at `/opt/data/snort3-src` (trees unmodified): libdaq 3.0.29.0 (from a copied source tree, since
+the ground libdaq is read-only), LuaJIT 2.1 staged under `luajit-5.1` names, LZMA headers + runtime
+symlink staged, prebuilt pcre2 at `/opt/data/tools/pcre2-10.46`; snort 3.13.2.0 configured via
+`configure_cmake.sh` + out-of-tree hints and built to a working `snort` binary (Snort++ 3.13.2.0,
+DAQ 3.0.29.0, libpcap 1.10.5, OpenSSL 3.5.10 — the `find_package(OpenSSL 1.1.1)` line is a minimum,
+satisfied).
+
+Landed under `tools/capture_host/` (no `src/` face touched, suite re-run green **3825/0/0**):
+`oracle_snort.lua` (minimal snort3 config: HOME_NET 10.0.0.0/8, stream/tcp, wizard+binder, ips with
+3 corpus rules, `alert_fast.file=true`), `oracle_rules.txt`, self-contained `oracle_run.py` (resolves
+config relative to its own dir; `--build-root`/`--snort` overrides), and the ground `snort_defaults.lua`
+include. The 3 corpus rules were corrected to the **actual** by-construction triggers measured from the
+corpus pcaps: tcp_syn_scan → dst ports 20-49 (not 80:110), http_traversal → content `..%2f` URL-encoded
+(not `../`), udp_netbios → dst port 137 netbios-ns (not 139). `diff_alerts.py` GROUND-mode
+positive-count fixed (the negative-control predicate now matches `case_matches()` exactly — it had been
+miscounting the icmp "NO detection alert" control as positive, 4 instead of 3).
+
+**Measured oracle output** over the 5-case corpus: tcp_syn_scan 30 alerts, http_traversal_uri 1,
+udp_netbios 1, icmp_echo_control 0 (negative control), benign_http_session 0 (negative control) =
+**32 alerts / 3 positive cases / integrity OK**; `diff_alerts.py` GROUND mode confirms, SELF-ORACLE
+still 5/5. Step-3 leg (1) — the reference-alert oracle — is now a working, reproducible ground
+measurement; the remaining step-3 gap is only the Rust port's own pcap-read/packet-loop leg (row 30),
+which can now be diffed against real ground alerts. The ground build tree lives at
+`/opt/data/cache/scratch/ground_build` (scratch; rebuild steps are in the commit body).
 
 ## Row 20-fpacket — the AF_PACKET live-capture leg: `packet_io/afpacket` (landed `28dbf01`, 2026-12-11)
 
