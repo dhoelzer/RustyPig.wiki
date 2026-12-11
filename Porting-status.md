@@ -1764,3 +1764,13 @@ Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `4a42168`.
   wired into Flow as `filtering_state` (flow.h:539).
 
 Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `b378d8a`.
+
+### Flow inspection-duration batch (2026-12-12, commit `35e5e3c`)
+
+- `35e5e3c` — **Flow inspection_duration + count accessors** (ground
+  `flow.h:456-475`). inspection_duration AtomicU64 + inspected_packet_count
+  u16 fields; get_inspected_packet_count(), add_inspection_duration(),
+  get_inspection_duration(). Deviations: flowstats leg omitted in the count
+  getter; raw atomic load with no clock_usecs TSC conversion.
+
+Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `35e5e3c`.
