@@ -4,9 +4,43 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **2199 tracked files**, **197037 lines of Rust** across **1240** `src/*.rs`,
-**374** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **769 commits**,
-**3,188 cargo tests green**, clippy 0 warnings.
+Current repository: **2380 tracked files**, **219291 lines of Rust** across **1348** `src/*.rs`,
+**443** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **954 commits**,
+**3,781 cargo tests green**, **0 build warnings**.
+
+## Phase 8 — Cleanup & Optimization (warning elimination COMPLETE, 2026-12-11)
+
+Phase 8 drove the build from **1,073 warnings to 0** across five commits
+(`ec36d46` → `8838317` → `21fcce4` → `6ecc7df` → `e1ac6ef` → `af12e84`), suite
+staying green at 3,781 tests throughout:
+
+- **Unused imports (87, 86 files)** — verified-removal: each symbol proven to have
+  zero non-import code occurrences before deletion; cfg-gated and comment-only
+  refs handled per-file.
+- **Unused variables (70, 23 files)** — renamed to `_prefix`; ground-faithful
+  parity-pinned signatures (e.g. `control_mgmt add_control(fd, local_control)`)
+  restored verbatim with `#[allow(unused_variables)]` instead.
+- **Dead code (34 files)** — `#![allow(dead_code)]`; structural ports keep
+  ground-faithful fields/methods not all wired into the call graph yet.
+- **Naming (804, 15 files)** — `#![allow(non_camel_case_types)]` /
+  `#![allow(non_upper_case_globals)]`; ground C names (SCREAMING_SNAKE enum
+  variants, `ETHERTYPE_PPPoE`, `IPv6`) preserved rather than renamed, to keep
+  parity pins and ground-diffability intact.
+- **Final misc (31 files)** — declared `shell`/`reg_test` cargo features (ground
+  `ENABLE_SHELL`/`REG_TEST`); `Box::from_raw` → `drop(Box::from_raw(...))` in 9
+  action dtors; `#![allow(unused_assignments)]` on 7 parser/hash files; `///` →
+  `//` on 10 macro items; plus targeted parens/mut/irrefutable-let/unreachable-arm
+  fixes.
+
+Cleanup policy: ground names and structure are preserved verbatim for parity;
+where Rust idiom differs, the lint is silenced with a documented `allow` rather
+than the source renamed.
+
+Phase 7 also closed out in this window: command registry (`3e98cdf`), Lua
+bindings (`fa30096`), and the `SendSwapper` Send wrapper (`781a737`); ControlMgmt
+remains the one deferred dependency. Phase 8 hot-path optimization is deferred
+pending a profiling pass (measure-first); documentation sync tracked in
+`PHASE8_STATUS.md`.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
