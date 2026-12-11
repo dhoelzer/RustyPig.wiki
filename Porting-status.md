@@ -1822,3 +1822,11 @@ Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `9072adb`.
   (decode_data.h:90), PROTO_BIT__ANY_IP 0x0F (decode_data.h:124).
 
 Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `38894ac`.
+
+### Packet pseudo_type + has_udp_quic_data (2026-12-12, commit `79b803a`)
+
+- `79b803a` — **Packet pseudo_type field + PseudoPacketType enum**
+  (packet.h:171, :106-116) + **has_udp_quic_data** (packet.h:251-252).
+  Completes the packet.h:224-252 inline predicate face except the tunnel pair.
+
+Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `79b803a`.
