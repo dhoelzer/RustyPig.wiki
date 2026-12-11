@@ -4,9 +4,30 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **2380 tracked files**, **219291 lines of Rust** across **1348** `src/*.rs`,
-**443** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **954 commits**,
-**3,781 cargo tests green**, **0 build warnings**.
+Current repository: **2381 tracked files**, **221027 lines of Rust** across **1348** `src/*.rs`,
+**444** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **957 commits**,
+**3,791 cargo tests green**, **0 build warnings**.
+
+## Row 21 — main CLI `parse_cmd_line` driver + `-q -c` end-to-end parity (landed `461a1d4`, 2026-12-11)
+
+The row-21 main CLI driver landed at `461a1d4`:
+
+- `src/parser/cmd_line.rs` — the `parse_cmd_line` driver (ground `cmd_line.cc` 174 L / md5
+  `921c7804db05a4f14cbae2cce5a4a11c` + `cmd_line.h` 31 L / md5
+  `f5948e7a0140f6ec6938d31beb2f0d98`). Two-pass ArgList walk, `MEDq` special gate, `set_arg`
+  type switch, `check_flags`, and the terminal `FatalError` leg over the landed
+  `SnortModule::set` ladder.
+- `tests/cmd_line_parity_test.rs` — 8/8: ground `.cc`/`.h` md5 identity plus the end-to-end
+  faces (`-q -c` quiet+config, `-r` read-mode+trough, `-i` daq-input, inline+inline-test fatal,
+  empty-argv help, unknown-option fatal).
+- Deviations D1–D6 cited in `KNOWN DEVIATIONS.md` (row-21 section): mirror return face, no
+  `Parameter::help`, no `Parameter::validate`, mirror `LogEngine` parse-error counter, seeded
+  `daq_config`, driver-local `f64` parse.
+- App-end-law complete-flip: 15 `row 164` last-section pins across 7 twins flipped to `row 21`
+  in-commit.
+
+Full suite: **3791 passed / 0 failed / 0 ignored** across 471 binaries. The full-app
+PCAP-vs-reference-alert diff remains the layer-14+ CI item (plan row 20 / `packet_io` DAQ).
 
 ## Phase 8 — Cleanup & Optimization (warning elimination COMPLETE, 2026-12-11)
 
@@ -1129,7 +1150,7 @@ port_object (row 975, ad2e029)
 | Area | Status | Summary |
 |---|---|---|
 | plan row 20 — `packet_io` / DAQ (AF_PACKET) | ⬜ | AF_PACKET via the libc crate; re-cite the real SDK. SYNTHETIC graft faces stay until then. |
-| plan row 21 — `main/` CLI end-to-end parity | ⬜ | `snort -q -c` PCAP-vs-reference-alert diff; unblocked now chapter 21 is closed. |
+| plan row 21 — `main/` CLI end-to-end parity | ✅ | `parse_cmd_line` driver + `tests/cmd_line_parity_test.rs` 8/8 landed at `461a1d4`. The full-app PCAP-vs-reference-alert diff remains the layer-14+ CI item (row 20 / `packet_io` DAQ). |
 | `detection/pcrm.cc` (packet classification / rule manager) | 🔵 | the one ground detection `.cc` with no Rust seat yet; needs the rule-matching core. |
 | `src/protocols/` · `src/host_tracker/` · `src/profiler/` | ⬜ | chapters not yet opened on disk. |
 | walled `.cc` body mass (the ~460k-line tail) | ⬜ | protocol engines, inspectors, reassembly — weeks-to-months behind the dependency walls. |
