@@ -1716,3 +1716,15 @@ Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `10c998b`.
   debug_assert; the ignore_direction accessor pair completes the ssn_state face.
 
 Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `b8acb3b`.
+
+### Inspection + timeout batch (2026-12-12, commits `364ef29` → `d0b0a45`)
+
+- `364ef29` — **Flow::disable_inspection / is_inspection_disabled + set_default_session_timeout**
+  (ground `flow.h:407-421`). disable_inspection was a stub; now sets
+  flags.disable_inspect (the FlowFlags bitfield was already ported). Adds
+  is_inspection_disabled and set_default_session_timeout(dst, force).
+- `d0b0a45` — **Flow::full_inspection** (ground `flow.h:311-312`):
+  (flow_state <= INSPECT) and !is_inspection_disabled(). Unblocked by the prior
+  commit; no remaining deps.
+
+Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `d0b0a45`.
