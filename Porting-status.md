@@ -1728,3 +1728,12 @@ Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `b8acb3b`.
   commit; no remaining deps.
 
 Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `d0b0a45`.
+
+### set_client_initiate batch (2026-12-12, commit `7e27437`)
+
+- `7e27437` — **Flow::set_client_initiate** (ground `flow.cc:305-319`). REV_FLOW
+  -> is_from_server(); track_on_syn -> is_from_client(); SYN-ACK ->
+  is_from_server(); else is_from_client(). Adds FlowFlags.client_initiated
+  (flow.h:555) and DAQ_PKT_FLAG_REV_FLOW 0x2000 (daq_common.h:127).
+
+Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `7e27437`.
