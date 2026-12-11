@@ -8,6 +8,26 @@ Current repository: **2387 tracked files**, **222231 lines of Rust** across **13
 **447** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **961 commits**,
 **3,825 cargo tests green**, **0 build warnings**, **2 binaries** (`snort`, `snort3_daemon`).
 
+## The 4-step campaign — CLOSED (2026-12-11, commits `d16a200` / `28dbf01` / `b1d5f5d` / `6b155de`)
+
+The four recommended steps are all closed:
+
+- **Step 1** (`d16a200`) — cross the SECOND wall: `SnortConfigWorld` landed. `SpineWorld` now
+  implements `SnortConfigWorld` and drives the real `SnortConfig::setup` / `post_setup` / `verify`
+  lifecycle (overrides only the landed legs: `sf_daq_get_tunnel_bypass` + `setup_network_policies`).
+- **Step 2** (`28dbf01`) — row 20 AF_PACKET live-capture leg, `packet_io/afpacket` (hand-rolled FFI,
+  zero new deps). See the Row 20-fpacket section below.
+- **Step 3** (`b1d5f5d`) — the full-app PCAP-vs-reference-alert diff is **HONESTLY WALLED** on three
+  measured grounds: (1) the packet spine carries no pcap-read / packet-loop leg; (2) no capture corpus
+  on host; (3) no reference snort oracle. Banked until a `CAP_NET_RAW` capture host AND a reference
+  -alert corpus exist. NOT fabricated, NOT stubbed.
+- **Step 4** (`6b155de`) — the chapter-19 P4-tracer + `thread_config` item is **ALREADY LANDED** from
+  earlier rows; no new work unit needed. `thread_config` = row 22a (THE GATE ROW, `src/main/thread_config.rs`
+  1,581 L, twin 17/17); the tracer family = rows 22b/23f/23g (`framework/tracer`, `packet_io/packet_tracer`
+  746 L, `packet_io/packet_tracer_module` 451 L; twins ptracer 9/9 + ptrmod 12/12). There is NO distinct
+  "P4" tracer in the ground — every `p4`/`P4` token under `src/` is unrelated (MP4/MP4A appid banners,
+  `util_jsnorm.cc` `#define P4`, an x86-P4 perf comment); the shorthand resolves to the tracer family.
+
 ## Row 20-fpacket — the AF_PACKET live-capture leg: `packet_io/afpacket` (landed `28dbf01`, 2026-12-11)
 
 Step 2 of the 4-step campaign. The REAL libdaq AF_PACKET DAQ ported as a hand-rolled
