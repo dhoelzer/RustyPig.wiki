@@ -1795,3 +1795,12 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `546d9f6`.
   Default=false matches ground `flags = {}`. FlowFlags now complete vs ground.
 
 Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `9a7ff8c`.
+
+### Flow::trust (2026-12-12, commit `6797991`)
+
+- `6797991` — **Flow::trust()** (ground `flow.cc:249-255`). Pure composition
+  of three already-landed methods: set_ignore_direction(SSN_DIR_BOTH) +
+  set_state(ALLOW) + disable_inspection(). SSN_DIR_BOTH (0x03, stream.h:59)
+  passed as i8.
+
+Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `6797991`.
