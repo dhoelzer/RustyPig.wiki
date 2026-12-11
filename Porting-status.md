@@ -1910,3 +1910,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added 6 missing `STREAM_STATE_*` constants to `src/flow/flow.rs` (all u16), each citing its ground `flow.h` line: `NONE`, `ESTABLISHED`, `MIDSTREAM`, `UNREACH`, `CLOSED`, `RELEASING`.
 - Completes the ground `STREAM_STATE_*` surface (`flow.h:99-108`).
 - Build green (~17.3s); tests 3,829 passed / 0 failed / 0 ignored at `a305dec`.
+
+### Flow scalar field completion (2026-12-12, commit `cb6c075`)
+- Added 6 missing scalar fields to the `Flow` struct in `src/flow/flow.rs`, each citing its ground `flow.h` line: `connection_id` u64 (:617), `client_intf` i32 (:582), `server_intf` i32 (:583), `client_group` i16 (:585), `server_group` i16 (:586), `prev_packet_time` TimeVal (:545).
+- `prev_packet_time` uses the landed `crate::file_api::file_lib::TimeVal` face (file_lib.rs:181, repr(C)). Wired in `Flow::new()` with zero defaults matching ground.
+- Build green (~17.3s); tests 3,829 passed / 0 failed / 0 ignored at `cb6c075`.
