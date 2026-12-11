@@ -1941,3 +1941,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added 18 missing fields to `src/stream/tcp/tcp_stream_tracker.rs`, each citing its ground `tcp_stream_tracker.h` line: `bytes_skipped`, `bytes_missing`, `holes_detected`, `r_win_base`, `small_seg_count`, `ts_last_packet`, `ts_last`, `fin_final_seq`, `fin_i_seq`, `fin_seq_adjust`, `hole_left_edge`, `hole_right_edge`, `snd_wnd`, `snd_wl1`, `snd_wl2`, `snd_up`, `rcv_up`, `service_search_byte_limit`. All zero-defaulted in `new()`.
 - These are the sequence-tracking / hole-tracking / timestamp fields the tracker getters read.
 - Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `c966047`.
+
+### TcpStreamTracker getter/setter face (2026-12-12, commit `50c69b1`)
+- Added 29 missing simple accessor methods to `src/stream/tcp/tcp_stream_tracker.rs`, each citing its ground `tcp_stream_tracker.h` line: `get/set_rcv_nxt`, `get_rcv_wnd`, `set_rcv_wnd` (sets `TF_RCV_WND_SEEN`), `has_rcv_wnd`, `get/set_rcv_up`, `get_irs`, `set_irs` (sets `snd_wl1=irs`, `snd_wl2=0`), `get_snd_una`, `get_snd_nxt`, `get/set_snd_up`, `get/set_snd_wl1`, `get/set_snd_wl2`, `get/set_snd_wnd`, `get/set_iss`, `get_fin_final_seq` (`fin_final_seq + fin_seq_adjust`, wrapping), `get_fin_i_seq`, `get/set_ts_last_packet`, `get/set_ts_last`, `set_order`, `get_service_search_byte_limit`.
+- Completes the sequence-number accessor face the tracker exposes.
+- Build green (~16.7s); tests 3,829 passed / 0 failed / 0 ignored at `50c69b1`.
