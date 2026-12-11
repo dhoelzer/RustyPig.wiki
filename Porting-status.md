@@ -28,6 +28,36 @@ The four recommended steps are all closed:
   "P4" tracer in the ground — every `p4`/`P4` token under `src/` is unrelated (MP4/MP4A appid banners,
   `util_jsnorm.cc` `#define P4`, an x86-P4 perf comment); the shorthand resolves to the tracer family.
 
+## Unblock scaffolding — capture host + reference-alert corpus (2026-12-11, commit `8ea4da0`)
+
+The two banked prerequisites for steps 2 + 3 now have scaffolding, landed under
+`tools/capture_host/` (no `src/` face touched, no pin flipped; suite re-run green
+**3825/0/0**):
+
+- **CAP_NET_RAW capture host** — `provision_capture_host.sh` provisions a
+  `--cap-add=NET_RAW` container and runs a live-capture proof (AF_PACKET SOCK_RAW
+  recv N pkts — the exact face row-20 `afpacket.rs` implements), degrading to an
+  explicit BLOCKED verdict where CAP_NET_RAW is unavailable. Measured on the dev
+  host: raw socket → `EPERM`, CapBnd `a80425fb` (bit 13 unset), Seccomp 2 blocks
+  userns → the live leg is hard-walled **here** by host policy, not by code.
+- **Reference-alert corpus** — `gen_corpus.py` + `corpus/` + `diff_alerts.py`: a
+  deterministic corpus of 5 cases / 37 packets, each a pcap whose expected alert is
+  known by construction (3 positive triggers — tcp_syn_scan, http_traversal_uri,
+  udp_netbios — and 2 negative controls — icmp_echo_control, benign_http_session).
+  `manifest.json` records per-pcap md5 + expected alert; determinism verified (pinned
+  scapy clock + MACs → byte-identical re-runs). `diff_alerts.py` re-checks md5
+  integrity, validates the oracle, and parses ground fast-alert lines `[gid:sid:rev] msg`.
+
+Still blocked (honestly): the **ground snort oracle build** needs DAQ/DNET/FlexLexer/
+HWLOC/OpenSSL/PCAP/flex, none present and no root to install — the corpus + diff
+harness are ready to consume a ground oracle the moment one exists. The **live
+capture** stays walled on CAP_NET_RAW. The **Rust pcap-read leg** (`spine_world.rs`)
+remains a separate port work-unit (row 30 territory).
+
+Note: the corpus's binary `.pcap` files required one test-side correctness fix —
+`tests/nwmod_parity_test.rs`'s whole-index token scan now skips non-UTF-8 files
+(a binary file can never carry a text token; the EXACTLY-0 assertion is kept exact).
+
 ## Row 20-fpacket — the AF_PACKET live-capture leg: `packet_io/afpacket` (landed `28dbf01`, 2026-12-11)
 
 Step 2 of the 4-step campaign. The REAL libdaq AF_PACKET DAQ ported as a hand-rolled
