@@ -1915,3 +1915,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added 6 missing scalar fields to the `Flow` struct in `src/flow/flow.rs`, each citing its ground `flow.h` line: `connection_id` u64 (:617), `client_intf` i32 (:582), `server_intf` i32 (:583), `client_group` i16 (:585), `server_group` i16 (:586), `prev_packet_time` TimeVal (:545).
 - `prev_packet_time` uses the landed `crate::file_api::file_lib::TimeVal` face (file_lib.rs:181, repr(C)). Wired in `Flow::new()` with zero defaults matching ground.
 - Build green (~17.3s); tests 3,829 passed / 0 failed / 0 ignored at `cb6c075`.
+
+### Flow private-field completion (2026-12-12, commit `b800ee7`)
+- Added 5 missing fields to the `Flow` struct in `src/flow/flow.rs`, each citing its ground `flow.h` line: `bitop` *mut BitOp (:504), `ha_state` *mut FlowHAState (:505), `previous_ssn_state` LwState (:527), `last_verdict` u32 (:540), `data_log_filtering_state` u64 (:538).
+- `bitop`/`ha_state` are null-pointer seats (BitOp landed at `helpers/bitop.rs`, FlowHAState at `flow/ha.rs`). `last_verdict` defaults to `MAX_DAQ_VERDICT` (`sfdaq.rs:98`). `data_log_filtering_state` uses u64 to mirror `std::bitset<64>`.
+- Build green (~17.5s); tests 3,829 passed / 0 failed / 0 ignored at `b800ee7`.
