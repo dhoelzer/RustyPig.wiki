@@ -1930,3 +1930,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added `GID_STREAM_TCP` (129) and the 22 `STREAM_TCP_*` event-id constants to `src/stream/tcp/tcp_module.rs`, each citing its ground `tcp_module.h` line (SYN_ON_EST 1 … MAX_EVENTS 32). `STREAM_TCP_BAD_SEGMENT` (5) is deleted in ground and omitted.
 - These constants are referenced (in comments) by `tcp_event_logger.rs` but were previously undefined. Typed `u32`.
 - Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `fced574`.
+
+### tcp_defs constants + TF_NONE + policy enums (2026-12-12, commit `ffdbf82`)
+- Populated `src/stream/tcp/tcp_defs.rs` (was a placeholder stub) with the ground `tcp_defs.h` constants: `PAWS_WINDOW`, `PAWS_24DAYS`, `SLAM_MAX`, `MAX_TCP_WINDOW_SCALED`, `MAX_TCP_SEQ_DISTANCE`, `TCP_SEQ_MIDPOINT`, `TCP_MAX_WSCALE`, `MAX_ZERO_WIN_PROBE_LEN`, `MAX_KEEP_ALIVE_PROBE_LEN`, each citing its line.
+- Added `NormalizerPolicy` and `OverlapPolicy` enums (ground `Normalizer::Policy` / `Overlap::Policy`).
+- Added `TF_NONE` 0x0000 (`tcp_defs.h:39`) to the `tf_flags` module in `tcp_stream_tracker.rs` (was missing from the TF_ face).
+- Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `ffdbf82`.
