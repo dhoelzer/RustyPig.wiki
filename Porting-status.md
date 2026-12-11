@@ -1164,3 +1164,69 @@ port_object (row 975, ad2e029)
 - Shallow stubs remaining: 0
 - Full suite: 3252 passed / 0 failed
 - Wiki: updated to reflect codec_manager + Option A deepenings + Option A new-landing batch
+
+
+## Phase 3 — Header mass landing (rows 1026-1062, IN PROGRESS)
+
+**Status:** 🔄 37 rows landed (1026-1062), continuing with remaining headers.
+
+**Rows 1026-1062** (37 modules landed):
+- 1026: `framework/data_bus` (140 L) — DataBus pub_sub base class
+- 1027: `log/log` (49 L) — Log configuration
+- 1028: `log/batched_logger` (110 L) — BatchedLogger implementation
+- 1029: `memory/memory_config` (38 L) — Memory configuration
+- 1030: `packet_io/active_action` (63 L) — ActiveAction packet I/O
+- 1031: `memory/memory_cap` (103 L) — MemoryCap management
+- 1032: `log/log_errors` (30 L) — Log error handling
+- 1033: `detection/rule_option_types` (32 L) — Rule option type definitions
+- 1034: `detection/detection_buf` (70 L) — DetectionBuf packet buffer
+- 1035: `catch/snort_catch` (72 L) — SnortCatch exception handling
+- 1036: `framework/policy_selector` (99 L) — PolicySelector framework
+- 1037: `helpers/ring_logic` (105 L) — RingLogic helper utilities
+- 1038: `dump_config/config_data` (122 L) — ConfigData dump configuration
+- 1039: `detection/pattern_match_data` (166 L) — PatternMatchData detection patterns
+- 1040: `events/sfeventq` (75 L) — SfeventQ event queue
+- 1041: `file_api/file_service` (112 L) — FileService file API
+- 1042: `flow/flow_key` (127 L) — FlowKey flow identification
+- 1043: `framework/mpse_batch` (168 L) — MpseBatch multi-pattern matching
+- 1044: `latency/packet_latency_config` (45 L) — Packet latency configuration
+- 1045: `hash/primetable` (26 L) — PrimeTable hash utilities
+- 1046: `latency/rule_latency_config` (48 L) — Rule latency configuration
+- 1047: `time/timersub` (36 L) — TimerSub time subtraction
+- 1048: `connectors/connectors` (25 L) — Connector base
+- 1049: `utils/safec` (42 L) — SafeC safe C utilities
+- 1050: `utils/dnet_header` (52 L) — DNet header utilities
+- 1051: `network_inspectors/normalize/norm_module` (65 L) — NormModule normalization
+- 1052: `main.h` (67 L) — Main header (landed as src/main/main_header.rs)
+- 1053: `connectors/file_connector/file_connector` (68 L) — FileConnector implementation
+- 1054: `service_inspectors/sip/sip` (71 L) — SIP protocol inspector
+- 1055: `framework/decode_data` (199 L) — DecodeData framework
+- 1056: `managers/module_manager` (106 L) — ModuleManager
+- 1057: `network_inspectors/normalize/norm` (93 L) — Norm normalization
+- 1058: `service_inspectors/cip/cip` (137 L) — CIP protocol inspector
+- 1059: `service_inspectors/imap/imap` (206 L) — IMAP protocol inspector
+- 1060: `service_inspectors/http2_inspect/http2_enum` (207 L) — HTTP2 enum definitions
+- 1061: `service_inspectors/http2_inspect/http2_flow_data` (233 L) — HTTP2 flow data
+- 1062: `network_inspectors/appid/application_ids` (1052 L) — ApplicationIds (991 variants)
+
+**Key achievements:**
+- Row 1052: `main.h` landed as `src/main/main_header.rs` (not `src/main.rs` which would conflict with `src/main/mod.rs`)
+- Row 1060: `http2_enum.h` required `pub const` treatment due to duplicate discriminants (E0081 law)
+- Row 1062: `application_ids.h` (1052 L) contains 991 application identifiers with one collision resolved by numeric suffix
+
+**Test status:** Full suite green at each landing. Current HEAD `d222793` (pushed).
+
+**Rider pin updates:** Multiple rider pin flips required across rows 1026-1062 due to mod.rs changes:
+- `src/main/mod.rs`: 21→23 lines, 21→22 pub mod
+- `src/time/mod.rs`: 5→6 lines (row 1047 timersub)
+- `src/catch/mod.rs`: 1→2 pub mod (row 1035 snort_catch)
+- `src/network_inspectors/appid/mod.rs`: 50→51 pub mod (row 1062 application_ids)
+
+**Known issues:**
+- 802 warnings emitted overall (mostly non_upper_case_globals for protocol constants)
+- Some twin assertion messages still reference historical row numbers (e.g., "row 96" in 62d6fac law)
+
+**Next steps:**
+- Continue with remaining unported headers (17 identified, most already ported at different paths)
+- Complete wiki update for all Phase 3 rows
+- Address any remaining rider pin inconsistencies
