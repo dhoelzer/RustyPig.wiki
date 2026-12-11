@@ -52,6 +52,14 @@ Still blocked (honestly): the **live capture** stays walled on CAP_NET_RAW (a ho
 a code wall). The **Rust pcap-read leg** (`spine_world.rs`) remains a separate port work-unit (row 30
 territory). The **ground snort oracle build** is no longer blocked — see the next section.
 
+**Live capture: FINAL confirmation (2026-12-11, commit `20566f9`):** exhaustive re-probe after the
+oracle build. Capability state unchanged (CapEff 0, Seccomp 2). Raw AF_PACKET → EPERM (kernel seccomp
+filter blocks `socket(AF_PACKET, ...)` regardless of interface or invocation path — tested via python,
+libc, and ground snort's afpacket DAQ on `lo`); `unshare --user` → EPERM (new wall, user namespaces
+blocked); docker CLI installed but no daemon reachable; no setuid capture helper; no `/dev/net/tun`;
+no sudo. The live-capture leg (step 2) remains hard-walled by host policy; `provision_capture_host.sh`
+is ready for a host that can grant CAP_NET_RAW.
+
 Note: the corpus's binary `.pcap` files required one test-side correctness fix —
 `tests/nwmod_parity_test.rs`'s whole-index token scan now skips non-UTF-8 files
 (a binary file can never carry a text token; the EXACTLY-0 assertion is kept exact).
