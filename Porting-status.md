@@ -1879,3 +1879,11 @@ Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `bc75124`.
   IpsContext::get_snort_protocol_id, PktType::Pdu; no new constants.
 
 Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `4689b0c`.
+
+### Flow::is_pdu_inorder (2026-12-12, commit `c873feb`)
+
+- `c873feb` — **Flow is_pdu_inorder** (flow.cc:455-460), previously deferred,
+  now landed + SSNFLAG_MIDSTREAM (flow.h:59). Reuses Flow.session,
+  TcpSession::is_sequenced/missing_in_reassembled.
+
+Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `c873feb`.
