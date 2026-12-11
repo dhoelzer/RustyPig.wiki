@@ -1839,3 +1839,12 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `79b803a`.
   is_http_inject_permission_unset + inter-group getters.
 
 Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `c11a11d`.
+
+### Packet::reset + reset-scalar fields (2026-12-12, commit `607666b`)
+
+- `607666b` — **Packet::reset()** (packet.cc:77-101) + 11 reset-scalar fields
+  (xtradata_mask, num_layers, ip_proto_next, disable_inspect, filtering_state,
+  vlan_idx/vlan_idx_outer, 3 user policy ids, inspection_started_timestamp)
+  + PROTO_NOT_SET=255. release_helpers/ExpectFlow legs deferred.
+
+Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `607666b`.
