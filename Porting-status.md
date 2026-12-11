@@ -1887,3 +1887,11 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `4689b0c`.
   TcpSession::is_sequenced/missing_in_reassembled.
 
 Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `c873feb`.
+
+### TcpSegmentDescriptor::set_retransmit_flag (2026-12-12, commit `88f9b15`)
+
+- `88f9b15` — **TcpSegmentDescriptor set_retransmit_flag**
+  (tcp_segment_descriptor.cc:184-192) + Packet PKT_RETRANSMIT (packet.h:82).
+  stream_log leg no-op; reuses Packet::is_retry.
+
+Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
