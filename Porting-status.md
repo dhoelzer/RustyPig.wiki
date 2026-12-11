@@ -1814,3 +1814,11 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `6797991`.
   (PKT_RETRY, PKT_HAS_PARENT, PKT_WAS_SET, TS_PKT_OFFLOADED, TS_PKT_INJECT).
 
 Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `9072adb`.
+
+### Packet has_ip_hdr/has_tcp_data/has_udp_data (2026-12-12, commit `38894ac`)
+
+- `38894ac` — **Packet has_ip_hdr / has_tcp_data / has_udp_data** (packet.h:242-249)
+  + constants PROTO_BIT__IP 0x01 (decode_data.h:87), PROTO_BIT__ICMP 0x08
+  (decode_data.h:90), PROTO_BIT__ANY_IP 0x0F (decode_data.h:124).
+
+Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `38894ac`.
