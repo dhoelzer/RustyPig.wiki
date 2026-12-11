@@ -1848,3 +1848,10 @@ Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `c11a11d`.
   + PROTO_NOT_SET=255. release_helpers/ExpectFlow legs deferred.
 
 Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `607666b`.
+
+### Packet::is_http_inject_permission_unset (2026-12-12, commit `460c5d2`)
+
+- `460c5d2` — **Packet is_http_inject_permission_unset** (packet.h:361-365)
+  + PKT_HTTP_INJECT_ALLOWED/BLOCKED constants (packet.h:98-99).
+
+Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `460c5d2`.
