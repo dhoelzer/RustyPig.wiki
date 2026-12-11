@@ -1589,3 +1589,55 @@ type family).
 - `StreamBase::eval` / `Defrag::new_tracker` / `TcpReassemblerBase::get_packet` still stubs — the
   IpApi/has_ip/type faces they need now exist, but they also need `p->daq_msg`, `p->type()`,
   `flow_con->process`, `FragTracker`, and the `layer` seam.
+
+---
+
+### Meta-ack ctor + Flow expiry + TcpEventLogger batch (2026-12-11, commits `282bcbe` → `4bcf497`)
+
+Continuation of the stream-blocking subsystem chain. Four more functional-deviation
+levers landed, each with per-leg ground cites:
+
+- `282bcbe` — **MplsHdr ported** (`src/protocols/mpls.rs`) + `DecodeData::mpls_hdr` retyped
+  `*mut c_void` → `MplsHdr` by value (ground `mpls.h:29-35`, `decode_data.h:177`/`:189`).
+  This discharges the last `*mut c_void` placeholder in `DecodeData`.
+- `78829ee` — **TCPHdr raw (on-wire) accessors** `raw_src_port/raw_dst_port/raw_seq/raw_ack/
+  raw_hlen/raw_win/raw_cksum` (ground `tcp.h:150-175`). Added alongside the existing
+  byte-swapped faces; each has its own `tcp.h` line cite.
+- `85f055f` — **Packet DAQ/active fields** `active_inst`/`action`/`action_inst`/`daq_msg`/
+  `daq_instance` (ground `packet.h:152`/`:153`/`:154`/`:156`/`:157`), null-initialized in
+  `Packet::new()`. `DAQ_Msg_h` confirmed at `/opt/data/libdaq/api/daq_common.h:54`. Four
+  off-by-one cites caught by symbol-name verification before commit.
+- `efe1a76` — **TcpSegmentDescriptor meta-ack ctor** (`tcp_segment_descriptor.cc:65-114`) with the
+  real ground signature `(Flow* f, Packet* p, uint32_t meta_ack, uint16_t window)`. Lands the
+  `MA_PSEUDO_PACKET`/`MA_PSEUDO_TCPH` statics (`cc:39-40`) + `setup()` (`cc:116-119`), the
+  `ma_pseudo_tcph` init legs (`cc:70-79`), the pseudo-packet Packet legs (`cc:83-102`), and the
+  member init with SWAPPED src/dst ports (`cc:104-114`). Also adds `Flow::client_ip`/`server_ip`
+  (`flow.h:523-524`). An earlier draft had a wrong signature (f, p, &EventLogger) — corrected
+  pre-commit after reading the ground body. Rust 2024 static-mut reads use `addr_of!`.
+- `4828c41` — **Flow::set_expire/expired re-ported to take Packet** (ground `flow.cc:378-393`).
+  The prior Rust versions had dropped the packet param and `expired()` returned `false`
+  unconditionally. Both now read `p->pkth->ts.tv_sec` faithfully (null-pkth guards documented as
+  DEVIATION). Discharges blocker #3 (Flow::expired could not fire) at the Flow layer. Call sites
+  `stream_init_active_response` and `active_response` updated to pass the packet.
+- `4bcf497` — **TcpEventLogger bitmask face** (`tcp_event_logger.h:33-71`): 20 `EVENT_*` constants
+  + `tcp_events` field + `clear_tcp_events()`/`set_tcp_event()` verbatim. `log_tcp_events()`/
+  `log_internal_event()` are documented no-ops (need DetectionEngine/rate_filter faces not yet
+  ported). Wired the SYN-on-est leg in `TcpSegmentDescriptor::new` (`cc:61`).
+
+**Build/test:** clean build (~16.8 s), full suite green **3,829 passed / 0 failed / 0 ignored**
+across 476 test binaries at each commit.
+
+**Still blocked / deferred (updated):**
+- `init_packet_context` has no caller → `p->context` still null at runtime. Ground's real seam is
+  `DetectionEngine::get_context()` + `set_next_packet` (`detection_engine.cc:150-179`); the Rust
+  context-switcher owns `IpsContextView`, not raw `IpsContext`, so there is no live context to
+  source yet.
+- `p->pkth` never installed (no `DAQ_PktHdr_t` allocator). `Flow::expired`/`set_expire` now guard
+  with is_null() but can't fire until pkth is real.
+- `Active::kill_session` still stubbed — `active_response` reaches the leg but logs only.
+- `StreamBase::eval` / `Defrag::new_tracker` / `TcpReassembler::get_packet` still stubs. The
+  IpApi/has_ip/type/meta-ack/Flow-expiry faces they need now exist; the remaining gaps are
+  `flow_con->process`, `FragTracker`, `DAQ_PktTcpAckData_t`, `set_inspection_policy`, and the
+  `layer` seam.
+- `TcpEventLogger::log_tcp_events`/`log_internal_event` bodies deferred (DetectionEngine +
+  rate_filter faces not ported).
