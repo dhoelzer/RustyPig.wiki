@@ -1925,3 +1925,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added the missing `PktType::Max = 8` variant to the `flow.rs` `PktType` enum, matching the canonical `decode_data.rs` `PktType` and ground `decode_data.h:48` (`PktType::MAX`).
 - The sentinel is the protocol-array bound used by `FlowCache` `max_protocols` (`flow_cache.rs:39`) and `LRUPruneStats` indexing (`prune_stats.rs`).
 - Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `6b71677`.
+
+### TcpModule GID_STREAM_TCP + STREAM_TCP_* constants (2026-12-12, commit `fced574`)
+- Added `GID_STREAM_TCP` (129) and the 22 `STREAM_TCP_*` event-id constants to `src/stream/tcp/tcp_module.rs`, each citing its ground `tcp_module.h` line (SYN_ON_EST 1 … MAX_EVENTS 32). `STREAM_TCP_BAD_SEGMENT` (5) is deleted in ground and omitted.
+- These constants are referenced (in comments) by `tcp_event_logger.rs` but were previously undefined. Typed `u32`.
+- Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `fced574`.
