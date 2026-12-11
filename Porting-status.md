@@ -4,29 +4,37 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **2381 tracked files**, **221027 lines of Rust** across **1348** `src/*.rs`,
-**444** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **957 commits**,
-**3,791 cargo tests green**, **0 build warnings**.
+Current repository: **2383 tracked files**, **221150 lines of Rust** across **1349** `src/*.rs`,
+**445** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **958 commits**,
+**3,799 cargo tests green**, **0 build warnings**, **2 binaries** (`snort`, `snort3_daemon`).
 
-## Row 21 — main CLI `parse_cmd_line` driver + `-q -c` end-to-end parity (landed `461a1d4`, 2026-12-11)
+## Row 21 — main CLI `parse_cmd_line` driver + `-q -c` end-to-end parity (landed `461a1d4` + binary `9009463`, 2026-12-11)
 
-The row-21 main CLI driver landed at `461a1d4`:
+The row-21 main CLI driver landed at `461a1d4`, with the real `snort` binary added at `9009463`:
 
 - `src/parser/cmd_line.rs` — the `parse_cmd_line` driver (ground `cmd_line.cc` 174 L / md5
   `921c7804db05a4f14cbae2cce5a4a11c` + `cmd_line.h` 31 L / md5
   `f5948e7a0140f6ec6938d31beb2f0d98`). Two-pass ArgList walk, `MEDq` special gate, `set_arg`
   type switch, `check_flags`, and the terminal `FatalError` leg over the landed
   `SnortModule::set` ladder.
+- `src/bin/snort.rs` — the real `snort` binary (Cargo auto-discovered; `Cargo.toml` untouched).
+  Drives the driver over `std::env::args()` and mirrors the ground `main.cc:1295` exit
+  discipline: clean argv → report the parsed record, exit 0; terminal `FatalError` leg → exit 1.
+  WALLED legs (`Snort::setup`/`snort_main`/`cleanup`, SafeC constraint handlers,
+  `set_thread_type`, `VERSION`/`BUILD`) are declared, not fabricated.
 - `tests/cmd_line_parity_test.rs` — 8/8: ground `.cc`/`.h` md5 identity plus the end-to-end
   faces (`-q -c` quiet+config, `-r` read-mode+trough, `-i` daq-input, inline+inline-test fatal,
   empty-argv help, unknown-option fatal).
+- `tests/snort_bin_parity_test.rs` — 8/8: ground `main.cc` 1315 L / md5
+  `48b9e248938bb9ab9510c05a57d5464a` identity + the live exit-code discipline via
+  `env!("CARGO_BIN_EXE_snort")`.
 - Deviations D1–D6 cited in `KNOWN DEVIATIONS.md` (row-21 section): mirror return face, no
   `Parameter::help`, no `Parameter::validate`, mirror `LogEngine` parse-error counter, seeded
-  `daq_config`, driver-local `f64` parse.
+  `daq_config`, driver-local `f64` parse. Plus the binary addendum.
 - App-end-law complete-flip: 15 `row 164` last-section pins across 7 twins flipped to `row 21`
   in-commit.
 
-Full suite: **3791 passed / 0 failed / 0 ignored** across 471 binaries. The full-app
+Full suite: **3799 passed / 0 failed / 0 ignored** across 474 result lines. The full-app
 PCAP-vs-reference-alert diff remains the layer-14+ CI item (plan row 20 / `packet_io` DAQ).
 
 ## Phase 8 — Cleanup & Optimization (warning elimination COMPLETE, 2026-12-11)
