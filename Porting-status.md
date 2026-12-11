@@ -1804,3 +1804,13 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `9a7ff8c`.
   passed as i8.
 
 Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `6797991`.
+
+### Packet ts_packet_flags/sect face (2026-12-12, commit `9072adb`)
+
+- `9072adb` — **Packet ts_packet_flags + sect fields** (packet.h:181, :147) +
+  **PduSection enum** (pdu_section.h:39) + 9 predicate methods (is_retry,
+  is_offloaded, set_offloaded, clear_offloaded, is_pkt_injected,
+  set_pkt_injected, has_parent, was_set, set_pdu_section) + 5 constants
+  (PKT_RETRY, PKT_HAS_PARENT, PKT_WAS_SET, TS_PKT_OFFLOADED, TS_PKT_INJECT).
+
+Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `9072adb`.
