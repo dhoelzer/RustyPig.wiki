@@ -1774,3 +1774,12 @@ Build green (~16.9s); tests 3,829 passed / 0 failed / 0 ignored at `b378d8a`.
   getter; raw atomic load with no clock_usecs TSC conversion.
 
 Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `35e5e3c`.
+
+### Flow scalar-field completion (2026-12-12, commit `546d9f6`)
+
+- `546d9f6` — **Flow dump_code/ssn_policy/ip_proto** (ground `flow.h:589-601`).
+  Three missing simple scalar fields added (all init 0). Completes the
+  simple-scalar field face of Flow; remaining unported fields are
+  pointer/bitfield faces blocked on Inspector/flowstats/MPLS layers.
+
+Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `546d9f6`.
