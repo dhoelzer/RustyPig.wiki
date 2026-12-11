@@ -12,13 +12,15 @@
   the **detection-option campaign** (the 61-file `ips_options/` rule-option fleet), the
   **packet_io / DAQ** graft faces, and the full **`main/` CLI** chapter. See
   [Porting status](Porting-status).
-- Current repository: **1,153 tracked files · 146,196 lines of Rust across 364 `src/*.rs`
-  · 207 parity suites · 340 commits · 2,455 cargo tests green · clippy 0 warnings**.
+- Current repository: **2,385 tracked files · 221,538 lines of Rust across 1,350 `src/*.rs`
+  · 446 parity suites · 959 commits · 3,812 cargo tests green · clippy 0 warnings**.
 - The engine is **not yet runnable end-to-end**: the live AF_PACKET/DAQ capture leg
-  (plan row 20) and the `snort -q -c` end-to-end PCAP-parity test (plan row 21) are the
-  remaining open items, alongside the walled protocol-engine body mass. This is a
-  deliberate, honest bottom-up port — the [Porting status](Porting-status) board is the
-  source of truth for what exists.
+  (plan row 20) and the full-app `snort -q -c` PCAP-parity diff remain open items. The
+  packet-processing spine (`SpineWorld`, plan row 21-spine) now wires the real `snort`
+  binary into the ground `Snort::setup` world seam, and the `snort -q -c` CLI parity is
+  landed — but the spine proves lifecycle/no-panic, not real capture. Alongside the walled
+  protocol-engine body mass, this is a deliberate, honest bottom-up port — the
+  [Porting status](Porting-status) board is the source of truth for what exists.
 
 ## What makes this a *port*, not a rewrite
 

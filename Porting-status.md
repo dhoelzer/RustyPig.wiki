@@ -4,9 +4,51 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **2383 tracked files**, **221150 lines of Rust** across **1349** `src/*.rs`,
-**445** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **958 commits**,
-**3,799 cargo tests green**, **0 build warnings**, **2 binaries** (`snort`, `snort3_daemon`).
+Current repository: **2385 tracked files**, **221538 lines of Rust** across **1350** `src/*.rs`,
+**446** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **959 commits**,
+**3,812 cargo tests green**, **0 build warnings**, **2 binaries** (`snort`, `snort3_daemon`).
+
+## Row 21-spine — the packet-processing spine: `SpineWorld`, the crate's first concrete `SnortWorld` (landed `7bd3df6`, 2026-12-11)
+
+The packet-processing spine (Option A) landed at `7bd3df6`, wiring the real `snort` binary
+into the ground `Snort::setup` world seam:
+
+- `src/main/spine_world.rs` (348 L / md5 `016aef83861ccc3292a696aee862e87f`) — `SpineWorld`,
+  the crate's FIRST concrete `SnortWorld` (ground `snort.cc` 642 L / md5
+  `35c362ece4845f9449c57144bbc35190` + `snort.h` 77 L / md5
+  `9121b5224f4f14e1659166a7a5e76e7b` @ fe29cbe). REUSE posture over the landed homes —
+  `PacketManager::global_init` (`snort.cc:220`), the `SFDAQ` bus legs init/term/
+  can_run_unprivileged (`snort.cc:249`/`:465`/`:279`), `Trough` setup/cleanup
+  (`snort.cc:236`/`:330`), the `SNORT_PROMPT` env face (`main.cc:1300`), and the landed
+  `LogEngine`. Never-landed legs are SEATS recording the ground `snort.cc` line (the
+  `main/process.h` family + `Time::start`/`stop`); `sc_setup_leg` is an empty seat
+  (`:305`), so the `SnortConfig::setup` / `SnortConfigWorld` wall is not triggered.
+- `src/protocols/packet_manager.rs` — the ground layer-max face: `DEFAULT_LAYERMAX=40`
+  (ground `packet.h:122`), `max_layers` seeded in `new()` (`packet_manager.cc:50`),
+  `global_init(&mut self, max: u8)` (`packet_manager.cc:77-78`), `get_max_layers()`
+  (`packet_manager.h:149-150`).
+- `src/bin/snort.rs` (142 L) — now hands off to the spine after a clean CLI parse:
+  `SpineWorld::default()` -> `Snort::setup(&mut spine, argc, &argv_refs)` -> cleanup/
+  teardown. Clean argv -> exit 0; terminal fatal parse leg -> exit 1 (the ground
+  `main.cc:1295` exit discipline, preserved from row 21).
+- `tests/spine_world_parity_test.rs` — 9/9: ground `.cc`/`.h` md5 identity plus the
+  `SpineWorld` drives the real ladders without panic and the `PacketManager` lifecycle
+  faces (the seed, the `global_init` leg, `get_max_layers`, the `DAEq` unprivileged gate).
+- Deviations D1–D6 cited in `KNOWN DEVIATIONS.md` (`## main/spine_world (row 21-spine)`):
+  `parse_cmd_line` stays concrete over `NullWorld` (the CLI gate is split from the spine
+  handoff), `SnortConfig::setup` not driven, `time_start`/`time_stop` seats, the spine proves
+  lifecycle/no-panic (NOT real capture), explicit `SFDaq` construction, and the landed
+  `LogEngine` parse-error face.
+- Complete-flip cascade (the 62d6fac law, by walk, IN-COMMIT): `src/main/mod.rs` 30->31 lines
+  and `pub mod` 25->26 pins across the affected twins; 9 harness `build.sh` wc arms 17->18;
+  the `snconf` sfdaq-family holder census 11->12 (the honest +1: the spine twin re-uses the
+  LAN-D `sfdaq` DAQ module home's token); and the KD append-end law — the new
+  `## main/spine_world (row 21-spine)` section flipped the 7 live `heads.last` pins plus the
+  `fpcs` cross-twin needles `row 21` -> `row 21-spine` in-commit (14 faces across 7 twins).
+  The `cmd_line`/`ips_service` line-1 twin comments stay (honest row-21 history).
+
+Full suite: **3812 passed / 0 failed / 0 ignored** across 475 result lines. The full-app
+PCAP-vs-reference-alert diff remains the layer-14+ CI item (plan row 20 / `packet_io` DAQ).
 
 ## Row 21 — main CLI `parse_cmd_line` driver + `-q -c` end-to-end parity (landed `461a1d4` + binary `9009463`, 2026-12-11)
 
