@@ -37,10 +37,35 @@ where Rust idiom differs, the lint is silenced with a documented `allow` rather
 than the source renamed.
 
 Phase 7 also closed out in this window: command registry (`3e98cdf`), Lua
-bindings (`fa30096`), and the `SendSwapper` Send wrapper (`781a737`); ControlMgmt
-remains the one deferred dependency. Phase 8 hot-path optimization is deferred
-pending a profiling pass (measure-first); documentation sync tracked in
-`PHASE8_STATUS.md`.
+bindings (`fa30096`), and the `SendSwapper` Send wrapper (`781a737`).
+
+## Phase 7 — End-to-End Validation (7/7 dependencies LANDED, 2026-12-11)
+
+Phase 7 is now **complete: all 7 of 7 dependencies landed**. The final
+dependency, **ControlMgmt**, landed at `812c718`:
+
+- `src/control/control_mgmt.rs` (~1090 L) — full port of ground
+  `control/control_mgmt.cc` (1074 L, md5 `7c4156339ecab4aead96dfa711f227f8`) +
+  `control_mgmt.h` (53 L). epoll (Linux) / poll (POSIX) fd-set lifecycle,
+  socket init/term (bind/listen/accept/connect), the control-connection map,
+  peer-credential validation, and the full public API (`add_control`,
+  `reconfigure_controls`, `socket_init`, `socket_term`, `find_control`,
+  `send_command_to_socket`, `service_users`, `get_control_port`).
+- `src/control/control.rs` (444 L) — ground `control/control.cc` (303 L, md5
+  `400a78ad06999fe4177172518a365367`) ControlConn behavior methods.
+
+Raw FFI (no libc crate) per the `tsc_clock.rs` pattern; a `SendPtr` newtype
+carries the raw `ControlConn*` in the static control map. Shell-dependent
+leaves (`execute_commands`/`read_commands`/`configure`, `ChallengeResponseAuth`)
+remain documented stubs pending the Shell/ModuleManager/lua subsystems — the
+port mirrors ground's behavior when Shell is absent. App-end-law cross-twin pin
+cascade flipped IN-COMMIT (row 1121 → row 164).
+
+The other six Phase 7 dependencies: Periodic/PluginManager/InspectorManager/
+ThreadConfig (`078aa6d`), Command Registry (`3e98cdf`), Lua bindings (`fa30096`),
+`SendSwapper` (`781a737`), and the main.cc structural port (row 1121). Phase 8
+hot-path optimization is deferred pending a profiling pass (measure-first);
+documentation sync tracked in `PHASE8_STATUS.md`.
 
 Legend: ✅ completed · 🔵 in progress now · ⬜ not yet started.
 
@@ -248,7 +273,7 @@ Descriptions are condensed; the landing-commit body carries the full forensics.
 | 161 | `connectors/unixdomain_connector/unixdomain_connector.h` | ✅ | Unix domain connector (UnixDomainConnector) |
 | 162 | `connectors/unixdomain_connector/unixdomain_connector_config.h` | ✅ | Unix domain connector config (UnixDomainConnectorConfig) |
 | 163 | `connectors/unixdomain_connector/unixdomain_connector_module.h` | ✅ | Unix domain connector module (UnixDomainConnectorModule) |
-| 164 | `control/control.h` + `control/control_mgmt.h` | ✅ | Control connection (ControlConn) + Control management (ControlMgmt) |
+| 164 | `control/control.h` + `control/control_mgmt.h` | ✅ | Control connection (ControlConn) + Control management (ControlMgmt) — bodies landed `812c718` (control.cc 303 L + control_mgmt.cc 1074 L full ports) |
 | 165 | `decompress/file_decomp.h` | ✅ | File decompression session (FileDecompSession) |
 | 166 | `decompress/file_decomp_pdf.h` | ✅ | PDF file decompression (FileDecompPdf) |
 | 167 | `decompress/file_decomp_swf.h` | ✅ | SWF file decompression (FileDecompSwf) |
