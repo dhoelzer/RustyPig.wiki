@@ -1783,3 +1783,15 @@ Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `35e5e3c`.
   pointer/bitfield faces blocked on Inspector/flowstats/MPLS layers.
 
 Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `546d9f6`.
+
+### FlowFlags bitfield completion (2026-12-12, commit `9a7ff8c`)
+
+- `9a7ff8c` — **FlowFlags bitfield complete** (ground `flow.h:553-580`). The
+  remaining 16 self-contained bool bits landed (key_is_reversed,
+  app_direction_swapped, trigger_detained_packet_event, trigger_finalize_event,
+  use_direct_inject, data_decrypted, snort_proto_id_set_by_ha, efd_flow,
+  svc_event_generated, retry_queued, ha_flow, disable_reassembly_by_ips, the
+  three ips_*_event_suppressed, binder_action_allow/block, do_not_decrypt).
+  Default=false matches ground `flags = {}`. FlowFlags now complete vs ground.
+
+Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `9a7ff8c`.
