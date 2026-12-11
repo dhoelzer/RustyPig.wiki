@@ -1641,3 +1641,34 @@ across 476 test binaries at each commit.
   `layer` seam.
 - `TcpEventLogger::log_tcp_events`/`log_internal_event` bodies deferred (DetectionEngine +
   rate_filter faces not ported).
+
+### Direction + teardown + splitter-max batch (2026-12-12, commits `635b12d` → `3d65594`)
+
+- `635b12d` — **TcpSegmentDescriptor::clear teardown** (ground `tcp_segment_descriptor.cc:122-125`).
+  Rust `clear()` frees the `Box::into_raw`'d meta-ack pseudo-packet via `Box::from_raw` + `drop`,
+  then nulls `MA_PSEUDO_PACKET`. Idempotent (second clear on a nulled static is a no-op), matching
+  ground's `delete; = nullptr` semantics. Discharges the meta-ack ctor teardown gap.
+- `6cb8c5c` — **Flow::set_direction + stream_get_packet_direction** (ground `flow.cc:321-375`,
+  `stream.cc:305-313`). Flow gains `client_port`/`server_port` (ground `flow.h:586-587`) and the
+  `set_direction(Packet*)` face: compares the packet src/dst against `client_ip` (`fast_eq4` v4 /
+  `fast_eq6` v6) and sets `PKT_FROM_CLIENT`/`PKT_FROM_SERVER`; for TCP/UDP it also consults
+  `client_port` vs the packet's `sp`/`dp`. `stream_get_packet_direction` was a "packet not
+  available" stub returning 0; it now mirrors ground. DEVIATION: `get_src()`/`get_dst()` return
+  `Option<&SfIp>`; the None arms fall through.
+- `3d65594` — **StreamSplitter::max() wired to SnortConfig::max_pdu** (ground
+  `stream_splitter.cc:108-110`). The base splitter `max()` hard-coded 16384 with a stale
+  "SnortConfig not ported" comment; `max_pdu` IS ported (`snort_configp.rs:538`, default 16384 =
+  ground `snort_config.h:400`), so `max()` now reads it live via `SnortConfig::get_conf()`,
+  falling back to 16384 when the thread-local conf is unset.
+
+Build green (~16.8-17.1s); tests 3,829 passed / 0 failed / 0 ignored across 476 binaries at
+`3d65594`.
+
+Still blocked / deferred (updated):
+- `p->pkth` never installed: `de_set_next_packet` folds over `DeContextFace` (no pkth/data field)
+  and has **zero callers** — the packet loop that would call it never landed. Not landable without
+  a live `IpsContext` + allocator.
+- `Active::kill_session`, `StreamBase::eval`, `Defrag::new_tracker`, `TcpReassembler::get_packet`
+  still stubs (deps: `flow_con->process`, `FragTracker`, `DAQ_PktTcpAckData_t`, `layer` seam).
+- `TcpEventLogger::log_tcp_events`/`log_internal_event` bodies deferred (DetectionEngine +
+  rate_filter faces not ported).
