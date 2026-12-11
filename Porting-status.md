@@ -1946,3 +1946,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added 29 missing simple accessor methods to `src/stream/tcp/tcp_stream_tracker.rs`, each citing its ground `tcp_stream_tracker.h` line: `get/set_rcv_nxt`, `get_rcv_wnd`, `set_rcv_wnd` (sets `TF_RCV_WND_SEEN`), `has_rcv_wnd`, `get/set_rcv_up`, `get_irs`, `set_irs` (sets `snd_wl1=irs`, `snd_wl2=0`), `get_snd_una`, `get_snd_nxt`, `get/set_snd_up`, `get/set_snd_wl1`, `get/set_snd_wl2`, `get/set_snd_wnd`, `get/set_iss`, `get_fin_final_seq` (`fin_final_seq + fin_seq_adjust`, wrapping), `get_fin_i_seq`, `get/set_ts_last_packet`, `get/set_ts_last`, `set_order`, `get_service_search_byte_limit`.
 - Completes the sequence-number accessor face the tracker exposes.
 - Build green (~16.7s); tests 3,829 passed / 0 failed / 0 ignored at `50c69b1`.
+
+### Packet::get_ip_proto_next getter (2026-12-12, commit `ed9288b`)
+- Added the `get_ip_proto_next()` getter to `src/protocols/packet.rs`, citing ground `packet.h:278-279`. Returns the `ip_proto_next` field (the protocol ID after IP and all IPv6 extension layers). The `ip_proto_next` field already existed (`packet.rs:72`, ground `packet.h:144`); only the accessor was missing.
+- Completes the `Packet` accessor face vs ground `packet.h` (all 37 inline methods now present or documented as blocked).
+- Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `ed9288b`.
