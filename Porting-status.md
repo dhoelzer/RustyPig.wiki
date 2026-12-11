@@ -1672,3 +1672,27 @@ Still blocked / deferred (updated):
   still stubs (deps: `flow_con->process`, `FragTracker`, `DAQ_PktTcpAckData_t`, `layer` seam).
 - `TcpEventLogger::log_tcp_events`/`log_internal_event` bodies deferred (DetectionEngine +
   rate_filter faces not ported).
+
+### Flow flag/markup batch (2026-12-12, commits `7b893cc` → `bc1cb34`)
+
+- `7b893cc` — **Flow::markup_packet_flags + flag constants** (ground `flow.cc:282-303`).
+  Stamps packet_flags from session_flags: not-ESTABLISHED sets PKT_STREAM_UNEST_UNI (unless
+  both SEEN_SERVER+SEEN_CLIENT) and PKT_TCP_PSEUDO_EST; ESTABLISHED sets PKT_STREAM_EST and
+  clears PKT_STREAM_UNEST_UNI. New constants: SSNFLAG_SEEN_CLIENT/SERVER/ESTABLISHED/
+  TCP_PSEUDO_EST (flow.h:53/55/58/75); PKT_STREAM_UNEST_UNI/EST/PKT_TCP_PSEUDO_EST
+  (packet.h:49/51/92).
+- `c5ad801` — **Flow::is_direction_aborted + get_session_flags + abort constants** (ground
+  `flow.cc:462-470`, `flow.h:263-264`). is_direction_aborted(from_client) tests ABORT_SERVER
+  (from client) / ABORT_CLIENT (from server). New constants SSNFLAG_ABORT_CLIENT/SERVER
+  (flow.h:88/89). Ground `is_pdu_inorder` NOT ported — needs unported LwSession faces.
+- `bc1cb34` — **Flow::set_session_flags + clear_session_flags** (ground `flow.h:260-267`).
+  The two trivial inline accessors complete the session-flag accessor trio with
+  get_session_flags.
+
+Build green (~16.8-17.2s); tests 3,829 passed / 0 failed / 0 ignored across 476 binaries at
+`bc1cb34`.
+
+Still blocked / deferred (updated): `Flow::set_ttl` needs the unported
+`layer::set_outer_ip_api` tunnel seam (skipped this batch); `is_pdu_inorder` needs
+LwSession. `p->pkth` install, `Active::kill_session`, `StreamBase::eval`, `Defrag::new_tracker`,
+`TcpReassembler::get_packet`, `TcpEventLogger::log_*` bodies unchanged.
