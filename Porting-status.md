@@ -2049,3 +2049,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Lands `set_attr_sfip()` (`flow.h:237-238`) — delegates to `FlowStash`'s placeholder `store_sfip`.
 - `handle_allowlist` surveyed: BLOCKED — needs `flow_con` (extern THREAD_LOCAL `FlowControl*`, no Rust counterpart); `FlowCache::move_to_allowlist` exists but is unreachable from `Flow`.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `4beae04`.
+
+### Packet::layers field (2026-12-12, commit `f5d109d`)
+- Adds `pub layers: *mut Layer` to `Packet` (ground `packet.h:169`).
+- Unblocks `Flow::set_ttl`, `Flow::set_mpls_layer_per_dir`, `Flow::get_mpls_layer_per_dir`, `Flow::restart(Packet&)`.
+- The decoder (not yet ported) will populate this field.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `f5d109d`.
