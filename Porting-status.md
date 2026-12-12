@@ -1955,3 +1955,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 ### Stream::is_midstream one-liner (2026-12-12, commit `4647479`)
 - Added `stream_is_midstream()` to `src/stream/stream_impl.rs`, citing ground `stream.h:237-238` (inline). Returns whether the flow has `SSNFLAG_MIDSTREAM` set in `ssn_state.session_flags`. This is the inline predicate the midstream detection paths read.
 - Build green (~16.7s); tests 3,829 passed / 0 failed / 0 ignored at `4647479`.
+
+### FlowStats struct + Flow::swap_roles (2026-12-12, commit `9c99151`)
+- Added the `FlowStats` struct (`flow.h:145-155`) with `client_pkts`, `server_pkts`, `client_bytes`, `server_bytes`, `start_time` (`TimeVal`), `total_flow_latency`, `total_rule_latency`.
+- Added `mpls_client`/`mpls_server` `Layer*` fields (`flow.h:516-517`, null seats) and the `flowstats` field (`flow.h:520`) to `Flow`.
+- Added `Flow::swap_roles()` (`flow.cc:478-491`) which swaps the client/server halves of the flow and flips `client_initiated`. This unblocks the `swap_roles` path previously blocked on `FlowStats`.
+- Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `9c99151`.
