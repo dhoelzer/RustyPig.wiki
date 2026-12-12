@@ -1961,3 +1961,7 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added `mpls_client`/`mpls_server` `Layer*` fields (`flow.h:516-517`, null seats) and the `flowstats` field (`flow.h:520`) to `Flow`.
 - Added `Flow::swap_roles()` (`flow.cc:478-491`) which swaps the client/server halves of the flow and flips `client_initiated`. This unblocks the `swap_roles` path previously blocked on `FlowStats`.
 - Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `9c99151`.
+
+### Flow::init (2026-12-12, commit `7e5e711`)
+- Added `Flow::init(PktType)` to `src/flow/flow.rs`, citing ground `flow.cc:106-117`. Sets `pkt_type`, clears `bitop`, and when `HighAvailabilityManager::active()` is true, records `previous_ssn_state = ssn_state` (`ha_state` stays a null seat since `FlowHAState` is a unit-struct placeholder).
+- Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `7e5e711`.
