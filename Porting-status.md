@@ -2204,3 +2204,13 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - README test count refreshed (320 -> 3,829 across 476 binaries); snort_trace.log gitignored (test-regenerated runtime artifact).
 - Added COMPLETION_PLAN.md: measured status (1,103 commits; 1,352 files / 231,582 LOC Rust vs 443,601 LOC ground .cc; 343 placeholder sites), blocker list with prerequisites, Phase A-D completion plan.
 - Tests 3,829 / 0 / 0 after deletions; tree CLEAN at `bc84cfb`.
+
+### FlowCache::delete_flows / delete_active_flows ported (2026-12-12, commit `569f6ef`)
+- Phase A lever. Ports the reload-driven flow-deletion path (ground flow_cache.cc:609-698) that FlowControl::delete_flows delegates to.
+- Added delete-mode consts ALLOWED_FLOWS_ONLY=1 / OFFLOADED_FLOWS_TOO=2 / ALL_FLOWS=3 (cc:61-63).
+- Private `delete_active_flows(mode, num_to_delete, &mut deleted)`: walks per-proto LRU rings (FIRST_PROTO..MAX_PROTOCOLS), mode gate, FlowDeleteState stats, samples peak/mem into released-memory pegs before reset, unlink_uni + hash remove (no free, per remove() house convention).
+- Replaced the delete_flows stub with the real mode loop; FlowControl::delete_flows now delegates (cc:171-172).
+- Documented deviations: ground's ActiveSuspendContext(ASP_RELOAD), PacketTracerSuspend and ThreadConfig::preemptive_kick are not reachable from FlowCache (no ActiveWorld/PacketTrace seat; WDT_MASK not added).
+- Supporting faces: ZHash::full() pass-through (xhash.h:71); PacketTracerSuspend RAII guard (packet_tracer.h:135-142, mirroring ActiveSuspendContext; no consumer yet).
+- tests/flow_cache_parity_test.rs: +4 delete-path parity tests. Noted divergence: Rust allocate() lands flows on LRU ring 0 (initialize_node typ=0) which the proto-ring walk does not scan; FlowKey::init returns the REVERSED flag (flow_key.cc:281), not success.
+- Tests 3,833 passed / 0 failed / 0 ignored (--no-fail-fast, 476 binaries) at `569f6ef`.
