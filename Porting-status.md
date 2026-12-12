@@ -2938,3 +2938,29 @@ static), `stale_flow_cleanup` (needs `DAQ_PKT_FLAG_NEW_FLOW` + `cache->release`
 + `ActiveSuspendContext`), `want_flow` (blocked on `Stream::require_3whs`/
 `midstream_allowed` + `DetectionEngine::queue_event`), HA `import`, and the
 `process` body — are next.
+
+## FlowControl::stale_flow_cleanup — process-decomposition sub-lever #5 (`323b58e`, 2026-12-12)
+
+Ported `FlowControl::stale_flow_cleanup` (ground `flow_control.cc:185-205`) plus the missing
+`DAQ_PKT_FLAG_NEW_FLOW` constant. If the packet carries `DAQ_PKT_FLAG_NEW_FLOW` the half-built
+session is released (`PruneReason::Stale`) and both `flow` and `p->flow` are nulled; the (possibly
+cleared) flow pointer is returned.
+
+**Seats.** `DAQ_PKT_FLAG_NEW_FLOW` = 0x1000 added to `src/packet_io/sfdaq.rs` (the DAQ-flag
+ONE-HOME) at :143, citing libdaq `api/daq_common.h:126`. `FlowCache::release` (`flow_cache.rs:427`)
+with `PruneReason::Stale` (`prune_stats.rs:30`) and the ground default `do_cleanup = true`
+(`flow_cache.h:77`). `Packet::flow` (`packet.rs:13`) for the null-out.
+
+**Deviations.** (1) ground wraps the release in `ActiveSuspendContext(Active::ASP_TIMEOUT)` +
+`PacketTracerSuspend` — the Rust port is a no-op (house RAII pattern, `flow_cache.rs:494`
+precedent). (2) ground calls `cache->release(flow, PruneReason::STALE)` (2-arg); the Rust seat
+takes an explicit `do_cleanup`, defaulted to the ground header's `= true`. (3) `pkth` is a
+`*const` pointer; the flag read derefs through it.
+
+**Tests.** `tests/flow_set_key_parity_test.rs` +3 (the `DAQ_PKT_FLAG_NEW_FLOW` constant,
+`stale_flow_cleanup` no-flag passthrough, `stale_flow_cleanup` with-flag nulls `p->flow` and
+returns null). Twin 21/21; full suite **3,920 / 0**. The `sfdaq` doc-token census
+(`snconf_parity_test.rs` `t15`) walked **12 -> 13** (the twin's `DAQ_PKT_FLAG_NEW_FLOW` ref); the
+pin was EXTENDED, not weakened. Suite artifact `test_out39.txt`, `SUITE_EXIT=0`.
+
+**Suite baseline moves 3,917 -> 3,920.** Repo `b3b4334..323b58e`.
