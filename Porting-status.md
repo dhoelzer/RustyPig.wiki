@@ -2062,3 +2062,11 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Returns `None` until the decoder populates `p->layers`.
 - Unblocks `Flow::set_mpls_layer_per_dir` and `Flow::get_mpls_layer_per_dir`.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `7a8e7c9`.
+
+### Flow::set_mpls_layer_per_dir + get_mpls_layer_per_dir (2026-12-12, commit `1966879`)
+- Lands both MPLS-per-direction faces (ground `flow.cc:429-453`).
+- `set_mpls_layer_per_dir(p)` copies the MPLS layer from the packet into `mpls_client` or `mpls_server` based on `PKT_FROM_CLIENT`.
+- `get_mpls_layer_per_dir(client)` returns the per-direction MPLS layer.
+- DEVIATION: ground allocates with `new Layer` + `new uint8_t[]`; Rust uses `Box::into_raw` + `Vec::leak` (`std::mem::forget` to prevent drop).
+- Unblocked by `Packet::layers` field (`f5d109d`) and `Packet::get_mpls_layer` (`7a8e7c9`).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `1966879`.
