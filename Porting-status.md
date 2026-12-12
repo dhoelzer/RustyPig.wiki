@@ -2401,3 +2401,37 @@ got the push). Tripwire census clean (pin 12 intact).
 
 Suite: **478 binaries, 3853 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s,
 `test_out24.txt`). Ground tree untouched.
+
+### FlowControl expected-flow cluster ported (2026-12-12, commit `7e82167`)
+
+`FlowControl` now delegates the expected-flow surface onto the real
+`ExpectCache` (sub-lever 4). Ground `flow_control.cc:770-806`.
+
+**New field:** `exp_cache: Option<ExpectCache>` — ground `flow_control.h:129`
+`ExpectCache* exp_cache = nullptr`. `None` stands for the ground null
+pointer; the cache is allocated by `init_exp(max)` and dropped with the
+FlowControl (ground dtor `delete exp_cache`, cc:54-58).
+
+- **`init_exp(max)`** (cc:770-778): `max >>= 9; if (!max) max = 2;` then
+  allocate `ExpectCache::new(max)`. DEVIATION: Rust replaces the value
+  (dropping the prior cache) where ground `new`s a fresh cache each call and
+  leaks the prior — a safety improvement over the ground leak.
+- **`get_exp_cache()`** (h:96-97): pointer to the inline value, or null.
+- **`add_expected_ignore(...)`** (cc:791-797): delegates to the same 14-arg
+  `ExpectCache::add_flow` with the C++ default tail args
+  (`UNKNOWN_PROTOCOL_ID` + `false`×4). DEVIATION: returns -1 when
+  `exp_cache` is None (ground derefs a null `exp_cache` = UB) — a safety
+  guard.
+- **`add_expected(...)`** (cc:799-806): delegates with `SSN_DIR_BOTH` + the
+  supplied tail args. Same null-guard deviation.
+
+This unblocks the DAQ expected-flow plumbing: `Stream::expected_flow` and
+the `FlowControl::add_expected` call sites can now reach a live cache.
+
+Twin updated same-lever: new `flow_control_exp_cache_cluster` (exp_cache
+null before `init_exp`; `add_expected_ignore` returns -1 while unset;
+`init_exp(1)` allocates since `1>>9 == 0` bumps to 2; `get_exp_cache`
+stable + non-null after init). Tripwire census clean (pin 12 intact).
+
+Suite: **478 binaries, 3854 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s,
+`test_out25.txt`). Ground tree untouched.
