@@ -3401,3 +3401,29 @@ Landed legs: state snapshots (cc:639-640), `p->flow`/`disable_inspect` wiring (c
 Deferred (#18b, documented no-op seams): `TcpSession::precheck`/`setup` faces, `DataBus::publish` (no Rust home), `StreamLog::add_tunnel_info`, policy-record derefs (seed 0 per `policy.h:157/225` NSDMI).
 
 Suite: 4,026/0 (test_out53, EXIT=0). New twin `tests/process_flow_parity_test.rs`: 9 new (9 tests). Ground md5s intact (`flow_control.cc a914651ae31252a23f483181e3dabb12`, 806 L).
+## Sub-lever #18b — TcpSession::setup + precheck (CLOSED)
+
+Ported `TcpSession::setup(Packet*, bool)` (ground tcp_session.cc:115-141) and
+`precheck` (:1087-1092), and wired the real `TcpSession::precheck` into the
+`process_flow` precheck gate (flow_control.cc:658-670).
+
+- **`tcp_setup_stats(is_restart)`** — the cc:136-140 stats legs over the
+  ONE-HOME `TCP_STATS` seat (no new seat, no census flip). `is_restart` →
+  `created++`; else `SESSION_STATS_ADD` (`sessions++`, `created++`, `max`
+  clamp per session.h:121-123); `setups++` always.
+- **7 new `TcpSession` fields** (ground-cited, `pub`): `ingress_index`,
+  `egress_index`, `ingress_group`, `egress_group`, `daq_flags`,
+  `address_space_id`, `tcp_config: Option<Box<TcpStreamConfig>>` (Unpin — no
+  `Pin` wrapper). Plus `new()` initializers and the `setup` face with the
+  `init_tcp_state` scalar-reset subset.
+- **`precheck`** — `!cleanup_session_if_expired`; the Rust port wires ONLY the
+  `Stream::expired_flow` predicate (`stream_expired_flow`).
+- **`process_flow` gate** — now calls the real `TcpSession::precheck` with the
+  cc:660-668 recheck leg; safe `u8`→`PktType` conversion; `unsafe` block
+  around the `pub unsafe fn want_flow` call.
+
+Deferred seams (faces absent in Rust, documented in-line): `get_tcp_cfg`
+(cc:130), `set_os_policy` (cc:135), full `init_tcp_state` (cc:117-118),
+`clear_session` + `TcpHAManager::process_deletion`, `StreamExpire`.
+
+Twin `tests/tcp_setup_parity_test.rs` 13/13 green; suite 4,039/0 (out54).

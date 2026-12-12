@@ -5747,3 +5747,29 @@ Four ground legs inside `FlowControl::process(Flow*, Packet*, bool)` (flow_contr
 4. **Policy-record derefs** (`get_network_policy()->policy_id` etc., cc:686-688 / cc:711) — the Rust slot faces (`policy.rs:1020-1034`) carry slot indices, not records; the cold posture seeds 0, matching the ground `policy_id` NSDMI (`policy.h:157/225`).
 
 All four are recorded as #18b follow-ups. The deterministic core (snapshots, direction, reload-id selection, `update_stats`, SETUP-leg role init + expected-flow + client-initiate, MPLS, `apply_flow_state`, `++news`) is fully landed and twin-pinned.
+## Deviations — sub-lever #18b (TcpSession::setup / precheck)
+
+- **`get_tcp_cfg` deferred** (ground cc:130): no TCPConfig seat on the stream
+  side in Rust. The `setup` config derefs (`proxy_mode_ooo_drop`,
+  `session_timeout`, `embryonic_timeout`) read the session's own `tcp_config`
+  seat, which starts `None` (ground `tcp_config = nullptr`, tcp_session.h:137),
+  so the timeout legs cannot fire without a config seat.
+- **`set_os_policy` deferred** (ground cc:135): the normalizer cluster
+  (`Normalizer::Policy`, `client/server.normalizer.init`) is not ported; the
+  Rust `TcpStreamTracker` has no `normalizer` member.
+- **`init_tcp_state` full body deferred** (ground cc:117-118): the Rust
+  tracker has no `session` back-pointer, no `held_packet` seat, no
+  `seglist`/`reassembler` members. Only the scalar-reset subset is landed
+  (tcp_state, tf_flags, mss, wscale, flush_policy, order, rst_pkt_sent,
+  seq/wnd counters, `tcp_alerts.clear`).
+- **`clear_session` + `TcpHAManager::process_deletion` deferred** (the
+  `cleanup_session_if_expired` body, cc:1072-1079): both faces absent. The
+  wired `precheck` gate can therefore only set `SSNFLAG_TIMEDOUT` and take
+  the `STREAM_STATE_CLOSED` early return — it never clears/deletes a session.
+- **`StreamExpire` deferred** (stream_impl.rs:778): needs the codec/parser
+  layer; only the `STREAM_STATE_TIMEDOUT` predicate of `expired_flow` is wired.
+- **`u8`→`PktType` conversion**: no `From<u8>`/`TryFrom<u8>`/`from_u8` exists
+  for `PktType`, and `transmute` is UB on an out-of-range `u8`. The port uses
+  an explicit `if pkt_type == PktType::Tcp as u8 { Tcp } else { None }` match;
+  non-TCP values behave identically inside `want_flow` (cc:404-405 early
+  `return true`).
