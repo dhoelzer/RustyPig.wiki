@@ -2861,3 +2861,39 @@ Rust seats:
 chain (`is_packet_stale`/`log_stale_packet`/`drop_stale_packet`),
 `stale_flow_cleanup`, `want_flow`, HA `import`, and the `process` body — are
 next; the stats seat now backs their counter increments.
+
+## FlowControl::is_packet_stale — process-decomposition sub-lever #3 (`c2fa247`, 2026-12-12)
+
+Ground `flow_control.cc:481-484` `static inline bool is_packet_stale(const
+Flow* flow, const Packet* p)` — `return timercmp(&flow->prev_packet_time,
+&p->pkth->ts, >);`. A packet is stale when its timestamp is EARLIER than the
+flow's last-seen packet timestamp (out-of-order / retransmit-behind).
+
+Rust seat: `timercmp_gt` (`main/analyzer_command.rs:309`, the sys/time
+`timercmp(a,b,>)` macro face, `Timeval = (i64, i64)` per `analyzer.rs:127`).
+The two operands convert to the `(sec, usec)` tuple:
+- `flow->prev_packet_time` — `file_api::file_lib::TimeVal` (`flow.rs:363`).
+- `p->pkth->ts` — `DAQ_PktHdr_t { ts_sec, ts_usec }` (`ips_context.rs:107-108`).
+
+**DEVIATION:** ground passes two `struct timeval*` to the `timercmp` macro; the
+Rust port destructures each into its `(sec, usec)` tuple and calls `timercmp_gt`.
+Same comparison, no pointer dance.
+
+**New twin tests (+4, `flow_set_key_parity_test.rs` now 16/16):**
+`is_packet_stale_pkt_earlier_than_prev`, `_later_than_prev`, `_equal_to_prev`,
+`_sec_only_difference`.
+
+**ONE-HOME walk:** `is_packet_stale` re-uses the `analyzer_command` home's
+`timercmp_gt` (no second fork), so `acmd_parity_test p10_one_home_walk` gains
+`flow_control.rs` as a time-cmp borrower — the expected-list pin updated
+accordingly (the walk is the census guard working as designed, not weakened).
+
+**Verification:** builds green (63 pre-existing E0133 unchanged). Full suite
+SUITE_EXIT=0, 3,915 passed / 0 failed (baseline 3,911 + 4). Ground tree untouched.
+
+**Process-decomposition ledger:** set_key (#1, `5b01f09`), is_bidirectional
+(#2, `7ab0fe9`), stats seat (infra, `8755180`), is_packet_stale (#3, `c2fa247`)
+landed. Remaining legs — `log_stale_packet`/`drop_stale_packet`/
+`count_stale_packet`, `stale_flow_cleanup`, `want_flow` (blocked on
+`Stream::require_3whs`/`midstream_allowed` + `DetectionEngine::queue_event`),
+HA `import`, and the `process` body — are next.
