@@ -2079,3 +2079,13 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Returns `false` / leaves TTLs at 0 until the decoder populates `p->layers`.
 - Unblocks the TTL leg of the Flow port.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `c1d9df1`.
+
+### owner_flow retyping + add_mem/sub_mem accounting (2026-12-12, commit `c04f017`)
+- Retypes `FlowData.owner_flow`, `FlowDataStore.owner_flow`, `FlowStash.owner_flow` from `*mut c_void` to `*mut Flow` (ground `flow_data.h:75`/`:117`, `flow_stash.h:173`).
+- Wires the previously-deferred memory-accounting legs: `FlowDataStore::set` runs `sub_mem(old)` + `add_mem(fd)` (ground `flow_data.cc:54`/`:64`); `erase`/`clear` run `sub_mem(fd->size_of())` (cc `:73`/`:87`).
+- `FlowStash::reset` runs the per-item `sub_mem(item_mem_usage())` loop before clear (ground `flow_stash.cc:50-52`).
+- New `FlowStash::insert_accounted()` mirrors ground `internal_store` (cc `:140`/`:148`): `sub_mem(replaced)` + `add_mem(new)`; all 5 `store_*` overloads route through it.
+- DEVIATION: accounting legs are null-guarded (tests construct `new(null)`; ground would crash dereferencing a null owner).
+- `Flow::new` `set_owner` calls drop the `c_void` casts.
+- Unblocks the add_mem/sub_mem accounting gap in `FlowStash`/`FlowDataStore` (DEP 5 discharged).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `c04f017`.
