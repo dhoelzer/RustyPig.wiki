@@ -2089,3 +2089,12 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `Flow::new` `set_owner` calls drop the `c_void` casts.
 - Unblocks the add_mem/sub_mem accounting gap in `FlowStash`/`FlowDataStore` (DEP 5 discharged).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `c04f017`.
+
+### flow_con seat + Flow::handle_allowlist + faithful update_uni_candidacy (2026-12-12, commit `b59ba53`)
+- Lands the `flow_con` seat (ground `stream_base.cc:56` THREAD_LOCAL definition, `flow.cc:48` extern decl) as a thread-local `Cell<*mut FlowControl>` in `flow_control.rs`; `FlowControl::set_flow_con` / `with_flow_con` install/borrow it.
+- `FlowControl::unlink_uni` / `relink_uni` placeholders replaced with real delegates to `FlowCache` (ground `flow_control.cc:138-142`).
+- `FlowControl::move_to_allowlist` (h `:78`, cc `:150-156`): preserves only TCP/UDP flows, delegates to `FlowCache::move_to_allowlist`.
+- `Flow::update_uni_candidacy` now runs both legs via `with_flow_con` (ground `flow.cc:500-512`): `unlink_uni` when `was_blocked()`, else `relink_uni` when `(prev & BLOCK)` and `(prev & SEEN_BOTH) != SEEN_BOTH` and `!two_way_traffic()`.
+- `Flow::handle_allowlist` landed (ground `flow.cc:514-540`): allowlist_cache enabled + `!in_allowlist` → `move_to_allowlist`; `flow_log` leg a no-op.
+- Discharges DEPENDENCY 4 (`flow_con` reach).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `b59ba53`.
