@@ -2116,3 +2116,12 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - New `Ip6Extension { ip6e_nxt, ip6e_len }` (ipv6.h:191-197) + `from_raw()`.
 - `Packet::set_outer_ip_api_next` (layer.h:209-210, layer.cc:356-390): walks past trailing IP6 extension layers, reads the next-header byte.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `1af0190`.
+
+### FlowKey::init + init4/init6 + ICMP key normalizers (2026-12-12, commit `7fff924`)
+- Landed the flow-hash key builders (ground flow_key.cc:234-283 init, :97-185 init4/init6). These were stubs (init returned false).
+- `init`: picks v4/v6 path, stores pkt_type/ip_protocol/tenant_id, calls init_vlan/init_address_space/init_mpls, zeroes padding/tunnel flags, sets group_used, calls init_groups.
+- `init4`/`init6`: normalize the key so the lower address sits in ip_l/port_l; return `reversed`.
+- `update_icmp4`/`update_icmp6` (cc:46-92): ICMP pseudo-port normalization — echo reply matches request, router advertisement matches solicitation, other types get distinct keys.
+- `EMPTY_IP4`/`EMPTY_IP6` statics (cc:43-44) for the router-solicitation key.
+- `SfIp::get_ip6_ptr`: returns the 16-byte address as 4 LE-host u32 words (the C union's ip32 view).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `7fff924`.
