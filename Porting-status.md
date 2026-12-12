@@ -2098,3 +2098,12 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `Flow::handle_allowlist` landed (ground `flow.cc:514-540`): allowlist_cache enabled + `!in_allowlist` → `move_to_allowlist`; `flow_log` leg a no-op.
 - Discharges DEPENDENCY 4 (`flow_con` reach).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `b59ba53`.
+
+### FlowStash::store(SfIp) + get_aux_ip_list (2026-12-12, commit `607f831`)
+- Landed the aux-IP FIFO (ground flow_stash.cc:178-214).
+- New `STASH_AUX_IP` const ("aux_ip", cc :151).
+- New `AuxIPStashItem` (cc :153-:176): `Vec<SfIp>` FIFO bounded by `max_aux_ip`; `update()` skips duplicates (SfIp::operator== == fast_equals_raw), pops oldest when full, pushes newest at front.
+- `store_sfip`: `max_aux_ip < 0` -> false; get-or-create item; `item->update()`; AUXILIARY_IP publish leg a no-op (DataBus placeholder).
+- `get_aux_ip_list`: leaked `Vec<SfIp>` snapshot, or null.
+- `Flow::set_attr_sfip` retyped to `&SfIp` and delegates.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `607f831`.
