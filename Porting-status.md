@@ -3164,4 +3164,29 @@ four-face reset (seed dirty → assert reset) and the verdict-sentinel value pin
 suite **3,952 / 0**. Tripwire `t15`/`t10` pass. Ground read-only verified
 (`flow_control.cc` MD5 `a914651ae31252a23f483181e3dabb12` / 806 L).
 
-**Suite baseline moves 3,950 -> 3,952.** Repo `65b7ae9..d7172e4`.
+**Suite baseline moves 3,950 -> 3,952.** Repo `65b7ae9..d7172e4`.---
+
+## `UdpSession::count_stale_packet` (sub-lever #11)
+
+**Landed.** The UDP `Session::count_stale_packet` override
+(`udp_session.cc:236-239` / `udp_session.h:39`) is ported as an inherent
+`pub fn UdpSession::count_stale_packet` (`src/stream/udp/udp_session.rs`),
+delegating to new ONE-HOME increment faces in `udp_module.rs`
+(`UdpStats::count_stale_packet`, `udp_count_stale_packet()`, `udp_stale_packets()`),
+mirroring the TCP `count_stale_packet` lever. Called from `FlowControl::process`'s
+stale branch (`flow_control.cc:515`).
+
+**Ported faces (line-cited against the ground).**
+- cc:236-239 — the override body is exactly `udpStats.stale_packets++`.
+- The UDP `UdpStats` seat (`udp_module.h:35-:40`, `extern THREAD_LOCAL udpStats`
+  at h:43) already existed with its `stale_packets` field; this lever adds the
+  increment face (9-field fold: SESSION_STATS head of 7 + `total_bytes` + `ignored`).
+
+**Tests.** New `tests/udp_count_stale_packet_parity_test.rs` (7 twins): ground pair
+identity, nine-field fold, cold seat, ORDER-INDEPENDENT +1/+2 increments, the
+`UdpSession` method riding the seat, `get_counts` 9-wide, ground source anchors.
+Twin 7/7; tripwire `t15`/`t10` pass; `udp_module_parity` 7/7;
+`tcp_count_stale_packet` 8/8. Full suite **3,959 / 0**. Ground read-only
+verified (`udp_session.cc` MD5 `14df12e530750df934d375f9f5dfef4d` / 239 L).
+
+**Suite baseline moves 3,952 -> 3,959.** Repo `d7172e4..6ccda6d`.

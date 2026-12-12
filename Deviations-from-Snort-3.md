@@ -5574,4 +5574,16 @@ compares against `Flow::default().last_verdict` (which seeds the same MAX_DAQ_VE
 of `tests/`. The ported face itself references the verdict constant through the crate's normal path.
 
 **Tests.** `tests/flow_control_process_parity_test.rs` grows by 2 twins (now 9 total). Twin 9/9;
-full suite **3,952 / 0**. Repo `65b7ae9..d7172e4`.
+full suite **3,952 / 0**. Repo `65b7ae9..d7172e4`.---
+
+**NO DEV — `UdpSession::count_stale_packet` is a faithful port** (same shape as the TCP
+lever). The override body (`udp_session.cc:236-239`) is exactly `udpStats.stale_packets++`,
+mapped 1:1 onto the Rust ONE-HOME seat. The only structural note: the UDP `UdpStats` seat
+(`udp_module.h:35-:40`) and its `stale_packets` field ALREADY existed in Rust; this lever adds
+only the increment face (`UdpStats::count_stale_packet` + `udp_count_stale_packet()`), mirroring
+`tcp_count_stale_packet`. Like the TCP lever, the polymorphic `Session` trait is still absent —
+`UdpSession` carries an inherent `count_stale_packet`, and full `Session`-trait dispatch from
+`FlowControl::process`'s stale branch remains deferred (carried blocker).
+
+**Tests.** New `tests/udp_count_stale_packet_parity_test.rs` (7 twins). Twin 7/7; full suite
+**3,959 / 0**. Repo `d7172e4..6ccda6d`.
