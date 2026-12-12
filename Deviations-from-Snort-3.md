@@ -5818,3 +5818,8 @@ No deviations from Snort. The 26 `NormFlags` constants and the `NormMode` enum m
 ### Normalizer cluster unit 2 (0576067) — deviations
 
 - `TcpNormalizerPolicy::norm` is typed `*mut Normalizer` (the existing Rust stub type, `tcp_normalizer.rs:10`), not the ground virtual `TcpNormalizer` base class. The ground base (`tcp_normalizer.h:63-124`, ~25 virtual faces) is not yet ported; the stub type stands in as the factory's return type until the full class + factory land. No behavioural deviation yet — `norm` is only read through the deferred forwarding faces.
+
+### Normalizer cluster unit 3 (0f47b99) — deviations
+
+- The `TcpNormalizer` trait carries the 21 PUBLIC dispatch faces only. The 9 PROTECTED ground faces (`trim_payload`, `strip_tcp_timestamp`, `validate_rst_seq_os_hpux11`, `is_rst_seq_valid_rfc793`, `is_rst_seq_valid_rfc5961`, `validate_paws_timestamp`, `is_paws_ts_checked_required`, `validate_paws`, `handle_paws_no_timestamps`) are omitted — in Rust they are inherent methods on the concrete policy types, not trait surface. No behavioural deviation; they land with the bodies.
+- `norm` flag params typed `u32` (ground `NormFlags` bitmask), `int` return params/returns typed `i32`, `const TCPHdr*` typed `*const TCPHdr` — Rust-native equivalents of the ground C++ types.
