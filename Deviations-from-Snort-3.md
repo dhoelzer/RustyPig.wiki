@@ -5773,3 +5773,22 @@ All four are recorded as #18b follow-ups. The deterministic core (snapshots, dir
   an explicit `if pkt_type == PktType::Tcp as u8 { Tcp } else { None }` match;
   non-TCP values behave identically inside `want_flow` (cc:404-405 early
   `return true`).
+## Deviations — Phase D #14 warning burn-down (ab561d5)
+
+No semantic deviations. The lever is a pure lint burn-down; every change is
+behavior-preserving (suite out55 == out54 baseline, 4,039/0). Two house-lint
+patterns worth recording:
+
+- **Exhaustive-enum totality**: `apply_flow_state`'s ground fall-through
+  (`return false;` at cc:632) maps to a Rust `match` over the exhaustive
+  5-variant `FlowState` enum with NO trailing arm. The previous `_ => false`
+  wildcard was unreachable (rustc `unreachable pattern`); removing it preserves
+  ground's total-function posture by exhaustiveness. Do not re-add a wildcard.
+- **RUST 2024 static-mut**: `tcp_segment_descriptor.rs`'s `static mut
+  MA_PSEUDO_PACKET` / `MA_PSEUDO_TCPH` direct reads/writes are now routed
+  through `addr_of!`/`addr_of_mut!` + explicit `unsafe` blocks (setup / clear /
+  new_meta_ack). This is the house 2024 idiom; direct `static mut` access is
+  the lint source.
+
+Known remaining lint scope: 165 warnings in the **test targets** (not the lib).
+Deferred to a separate burn-down unit.

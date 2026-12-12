@@ -3427,3 +3427,34 @@ Deferred seams (faces absent in Rust, documented in-line): `get_tcp_cfg`
 `clear_session` + `TcpHAManager::process_deletion`, `StreamExpire`.
 
 Twin `tests/tcp_setup_parity_test.rs` 13/13 green; suite 4,039/0 (out54).
+## Phase D #14 (partial) — warning burn-down: lib 71 → 0 (CLOSED at ab561d5)
+
+`cargo build --release` now reports **zero warnings** for the first time this
+campaign (was 71). Behavior-preserving: suite `test_out55.txt` is identical to
+the out54 baseline (497 result lines / 4,039 passed / 0 failed / EXIT=0).
+
+Per-file burn-down (all `unsafe_op_in_unsafe_fn` / `unnecessary unsafe` /
+`unreachable pattern` / static-mut lints):
+
+- `src/flow/flow_control.rs` — dead `_ => false` arm in `apply_flow_state`
+  replaced by a totality comment (exhaustive 5-variant enum; ground cc:632
+  fall-through preserved); 4 unnecessary `unsafe` wrappers around raw-pointer
+  FIELD reads removed; 2 pre-existing unsafe-op sites in `pub fn process`
+  (`p.context.as_ref()`, `Self::want_flow`) wrapped with SAFETY cites.
+- `src/protocols/ip_api.rs` (51 → 0) — every raw deref / pointer-arith /
+  unsafe-sibling-call inside the 18 `pub unsafe fn` bodies wrapped in explicit
+  `unsafe { … }` with SAFETY cites.
+- `src/stream/tcp/tcp_segment_descriptor.rs` (16 → 0) — RUST 2024 static-mut
+  conversion: `MA_PSEUDO_PACKET` / `MA_PSEUDO_TCPH` direct access replaced with
+  `addr_of!`/`addr_of_mut!` + explicit `unsafe` blocks; `Box::from_raw` and the
+  `(*p_orig).pkth` deref wrapped.
+- `src/stream/tcp/tcp_session.rs` — the #18b-introduced `:615` unsafe-op (flow_ref
+  deref in the setup timeout leg) wrapped with a SAFETY cite to ground cc:132-133.
+- `src/protocols/layer.rs` (14 → 0) — all raw derefs / `from_raw_parts` /
+  unsafe-sibling-calls inside `set_outer_ip_api` / `set_outer_ip_api_next`
+  wrapped with SAFETY cites.
+
+Remaining scope (NOT in this lever): 165 warnings live in the **test targets**
+(`cargo test --no-run`), a separate burn-down unit. Commit `ab561d5`, 5 files,
++88/−65. Tripwire pins re-verified 15/15 (all edits src/-scoped). Ground md5s
+unchanged.
