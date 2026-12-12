@@ -1965,3 +1965,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 ### Flow::init (2026-12-12, commit `7e5e711`)
 - Added `Flow::init(PktType)` to `src/flow/flow.rs`, citing ground `flow.cc:106-117`. Sets `pkt_type`, clears `bitop`, and when `HighAvailabilityManager::active()` is true, records `previous_ssn_state = ssn_state` (`ha_state` stays a null seat since `FlowHAState` is a unit-struct placeholder).
 - Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `7e5e711`.
+
+### Flow::clean + delete_mpls_layer helper (2026-12-12, commit `8eec29b`)
+- Added `Flow::clean()` to `src/flow/flow.rs`, citing ground `flow.cc:120-132`. Clears the MPLS layers (via a `delete_mpls_layer` helper, `flow.h:484-492`), clears `filtering_state`, and zeroes `inspected_packet_count` + `inspection_duration`.
+- The `delete_mpls_layer` helper is a null-guard no-op in Rust (`Layer` is a null seat; the allocation face is not wired). `inspection_duration` is `AtomicU64`, so it uses `.store(0, Relaxed)`.
+- Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `8eec29b`.
