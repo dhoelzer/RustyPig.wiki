@@ -1976,3 +1976,10 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `StashItemVal` becomes a tagged enum (Int32/Uint32/String/GenericObject). `StashItem` gains 5 constructors, instance accessors, and `item_mem_usage`. `FlowStash` gains a `HashMap<String, StashItem>` container (ground uses `vector<unique_ptr<StashItem>>`; Rust uses HashMap for O(1) lookup) and instance methods for get/store/reset.
 - `sub_mem`/`add_mem` calls deferred (owner_flow is a null placeholder). SfIp and DataBus dependencies remain unlanded.
 - Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `6dc6eaf`.
+
+### FlowDataStore rewrite (2026-12-12, commit `1a6c9c7`)
+- Rewrote `src/flow/flow_data.rs` from placeholder to a full instance-method implementation. Ground `FlowDataStore` (`flow_data.h:90-119`, `flow_data.cc:33-121`) has a sorted `vector<FlowData*>` container with `lower_bound` lookup, set/erase/get/clear/call_handlers methods, and memory accounting via owner_flow.
+- `FlowData` gains `create_flow_data_id` (delegates to the canonical `survivor_flow_data::create_flow_data_id` per one-home law), `new_with_module`, `set_flow`, `init`, and public `new(id)` constructor.
+- `FlowDataStore` gains `Vec<*mut FlowData>` container (sorted by id), `set()` with `binary_search` insert/replace, `erase()`, `get()`, `clear()`, `empty()`, `call_handlers()`, `len()`, and a `Drop` impl calling `clear()`.
+- `sub_mem`/`add_mem` calls deferred (owner_flow is a null placeholder). Rust cannot safely delete raw pointers; leaked entries documented as deviation.
+- Build green (~17.4s); tests 3,829 passed / 0 failed / 0 ignored at `1a6c9c7`.
