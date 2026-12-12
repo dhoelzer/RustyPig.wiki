@@ -2030,3 +2030,10 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 ### Flow::set_to_client_detection + set_to_server_detection (2026-12-12, commit `63fd650`)
 - Lands the two inline detection-direction accessors (ground `flow.h:621-633`): `set_to_client_detection` (clears/sets `SSNFLAG_NO_DETECT_TO_CLIENT`), `set_to_server_detection` (clears/sets `SSNFLAG_NO_DETECT_TO_SERVER`).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `63fd650`.
+
+### Flow::set_service/get_service + finalize_trust (2026-12-12, commit `3acecc4`)
+- Lands `set_service(Packet*, *const c_char)` (`flow.cc:472-477`) — stores the service pointer and publishes `FLOW_SERVICE_CHANGE` via the DataBus placeholder.
+- Lands `get_service() -> *const c_char` (`flow.h:533` accessor).
+- Lands `finalize_trust(&mut Active)` (`flow.h:442-445`) — delegates to `DeferredTrust::finalize`.
+- Deviations: `DataBus::publish` is a placeholder (no-op). `DeferredTrust::finalize` takes `*mut c_void` in Rust (ground takes `Active&`); the pointer cast is safe because `Active` is a plain struct.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `3acecc4`.
