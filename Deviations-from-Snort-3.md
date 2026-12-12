@@ -5814,3 +5814,7 @@ No deviations from Snort. `TcpNormalizerState`, `NormStatus`, and `RstStatus` ma
 ### NormFlags + NormMode seat (c3994f5) — no deviations
 
 No deviations from Snort. The 26 `NormFlags` constants and the `NormMode` enum match ground `normalize.h:24-64` verbatim. The `NORM_MODE_MAX` sentinel is not re-declared in the Rust `NormMode` enum — it rides the existing `NORM_MODE_MAX` const in `norm_stats.rs:27` per the ONE-HOME law (ground h:64).
+
+### Normalizer cluster unit 2 (0576067) — deviations
+
+- `TcpNormalizerPolicy::norm` is typed `*mut Normalizer` (the existing Rust stub type, `tcp_normalizer.rs:10`), not the ground virtual `TcpNormalizer` base class. The ground base (`tcp_normalizer.h:63-124`, ~25 virtual faces) is not yet ported; the stub type stands in as the factory's return type until the full class + factory land. No behavioural deviation yet — `norm` is only read through the deferred forwarding faces.
