@@ -1983,3 +1983,13 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `FlowDataStore` gains `Vec<*mut FlowData>` container (sorted by id), `set()` with `binary_search` insert/replace, `erase()`, `get()`, `clear()`, `empty()`, `call_handlers()`, `len()`, and a `Drop` impl calling `clear()`.
 - `sub_mem`/`add_mem` calls deferred (owner_flow is a null placeholder). Rust cannot safely delete raw pointers; leaked entries documented as deviation.
 - Build green (~17.4s); tests 3,829 passed / 0 failed / 0 ignored at `1a6c9c7`.
+
+### Flow::stash + Flow::flow_data fields + free_flow_data (2026-12-12, commit `1002fd8`)
+- Lands the two missing Flow fields (ground `flow.h:496-497`: `FlowStash stash{this};` / `FlowDataStore flow_data{this};`) and the `free_flow_data` face (ground `flow.cc:276-281`, `flow.h:200-208`).
+- `Flow::new()` post-inits both via `set_owner()` (Rust cannot form a self-pointer in a struct literal; ground uses `stash{this}` in-class). The owner seat is a raw `*mut Flow`, self-referential exactly like ground's `Flow* const owner_flow`; only dereferenced for `sub_mem` (deferred in both containers).
+- `Flow::free_flow_data()` clears `flow_data` and resets `stash`.
+- `Flow::free_flow_data_by_id(id)` erases by id (ground `flow.h:202-203`).
+- `Flow::free_flow_data_by_ptr(fd)` erases by pointer (ground `flow.h:204-208`).
+- `Flow::get_flow_data(id)` retrieves by id (ground `flow.h:200-201`).
+- `FlowStash::set_owner()` and `FlowDataStore::set_owner()` added for post-construction owner attach.
+- Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `1002fd8`.
