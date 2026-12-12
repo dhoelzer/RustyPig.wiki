@@ -5823,3 +5823,17 @@ No deviations from Snort. The 26 `NormFlags` constants and the `NormMode` enum m
 
 - The `TcpNormalizer` trait carries the 21 PUBLIC dispatch faces only. The 9 PROTECTED ground faces (`trim_payload`, `strip_tcp_timestamp`, `validate_rst_seq_os_hpux11`, `is_rst_seq_valid_rfc793`, `is_rst_seq_valid_rfc5961`, `validate_paws_timestamp`, `is_paws_ts_checked_required`, `validate_paws`, `handle_paws_no_timestamps`) are omitted — in Rust they are inherent methods on the concrete policy types, not trait surface. No behavioural deviation; they land with the bodies.
 - `norm` flag params typed `u32` (ground `NormFlags` bitmask), `int` return params/returns typed `i32`, `const TCPHdr*` typed `*const TCPHdr` — Rust-native equivalents of the ground C++ types.
+
+### Deviation — normalizer `norm` seat is `Option<Box<dyn>>`, not a raw pointer (`3148690`)
+
+Ground `TcpNormalizerPolicy::norm` is a non-owning `TcpNormalizer*`
+(`tcp_normalizers.h:152`) pointing at one of the 15 factory-owned static
+instances (`tcp_normalizers.cc:637-669`). The Rust seat is
+`Option<Box<dyn TcpNormalizer>>` because Rust cannot build a null fat
+pointer; `None` is the ground `nullptr` posture. The `Box` makes the policy
+the owner of the installed instance, which diverges from ground's factory
+ownership. When the factory lands, the 15 instances become process-lifetime
+singletons and this seat may need a retype (e.g. a `*mut` to a `'static`
+instance). Forwarding faces panic on `None` (ground null-derefs); they are
+otherwise SAFE (no raw deref). This supersedes the `0576067` note that kept
+the `Normalizer` stub pointer.
