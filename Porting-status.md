@@ -2147,3 +2147,12 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - stream_impl.rs: null-guard; skip if ssn_state.snort_protocol_id already set (!= UNKNOWN); derive ipprotocol via stream_set_ip_protocol when 0; store the id; flag flags.snort_proto_id_set_by_ha only for real ids (not UNKNOWN/INVALID).
 - Reuses existing stream_set_ip_protocol + SNORT_PROTO_* / UNKNOWN_PROTOCOL_ID / INVALID_PROTOCOL_ID constants.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `45e5817`.
+
+### FlowControl find_flow/new_flow/either-tunnel + Stream get_flow/new_flow/get_flow_data (2026-12-12, commit `5c4d6ec`)
+- The flow-cache lookup faces were placeholders returning nothing, so every flow lookup silently missed. FlowCache::find/allocate already existed; the FlowControl seats and Stream wrappers were the missing layer.
+- `find_flow` (cc:119-120): null-guard then cache.find(key).
+- `find_flow_either_tunnel_state` (cc:122-133): assert !tunnel_encapsulated; try bare key, fall back to tunneled variant on a miss.
+- `new_flow` (cc:135-136): null-guard then cache.allocate(key).
+- stream_get_flow / stream_new_flow route through the real FLOW_CON seat (FlowControl::with_flow_con) instead of returning null.
+- stream_get_flow_data (stream.cc:170-176): get_flow(key); null-guard; flow->get_flow_data(id).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `5c4d6ec`.
