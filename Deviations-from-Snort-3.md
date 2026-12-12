@@ -5411,3 +5411,51 @@ returns null). Twin 21/21; full suite **3,920 / 0**. The `sfdaq` doc-token censu
 pin was EXTENDED, not weakened. Suite artifact `test_out39.txt`, `SUITE_EXIT=0`.
 
 **Suite baseline moves 3,917 -> 3,920.** Repo `b3b4334..323b58e`.
+## FlowControl::drop_stale_packet — process-decomposition sub-lever #6 (`e14073a`, 2026-12-12)
+
+Ported `FlowControl::drop_stale_packet` (ground `flow_control.cc:486-495`) and stood up the
+production `ActiveCtx` assembly lever (`src/flow/active_ctx.rs`).
+
+**The verdict (ground cc:486-495).**
+```text
+p->active->set_drop_reason("snort");   // cc:490 (active.cc:1050-1054 first-wins)
+p->active->drop_packet(p);             // cc:491 (active.cc:766-772)
+p->disable_inspect = true;             // cc:493
+if ( PacketTracer::is_active() )       // cc:494
+    log_stale_packet(p, flow, true);   // cc:495
+```
+
+**Deviations.**
+1. **Explicit `active` argument.** Ground derefs the packet's OWN `p->active` back-pointer;
+   the Rust port threads `active: &mut Active` as an explicit argument to
+   `drop_stale_packet_active` / `__drop_stale_packet_for_test`. The caller-supplied `Active`
+   is the one driven; a different `Active` is untouched (twin-proven).
+2. **Tracer leg = `pt: None` (DEV-011).** The cc:494-495 `log_stale_packet` rides an explicit
+   `Option<&PacketTrace>` argument; `None` = the C no-tracer face, so the stale-packet log
+   never fires. `PacketTrace` has no `Default` and the `packet_tracer.rs:12-32` singleton law
+   forbids a thread seat in that file, so the `pt` leg stays `None` until a tracer is threaded.
+3. **Five cited no-op seam faces.** `ActiveCtx`'s five trait legs (encode / io / stream /
+   detection / dnet) are no-op faces (`CtxEncode` / `CtxIo` / `CtxStream` / `CtxDetection` /
+   `CtxDnet`): the underlying C legs (packet_manager encode, sfdaq ioctls, stream/dnet
+   statics) are UNPORTED. This is safe on this path because `drop_packet -> update_status ->
+   update_status_actionable` reads ONLY `ctx.conf` + `ctx.daq` + `ctx.world`
+   (`active.rs:1862-1889`, `:1988-1996`) — no seam leg is dereferenced.
+4. **cc:491 "only-escalate" law.** `active.cc:769 if ( active_action < ACT_DROP )`: a COLD
+   `Active` seeds `active_action = ACT_MAX` (`active.h:224`), and `ACT_MAX(8)` is NOT
+   `< ACT_DROP(5)`, so the action is LEFT UNCHANGED on a cold packet. The twin proves both
+   legs: cold-ACT_MAX-unchanged and an ACT_ALLOW seed escalating to ACT_DROP.
+5. **`CtxSeat` take()/restore().** `ActiveCtx`'s 11 fields (`active.rs:894-911`) cannot be
+   `&mut`-borrowed two-at-a-time off one `RefMut` (E0499, the `DerefMut` limit). The seat is
+   a `thread_local! RefCell` whose legs are `take()`n into owned locals, the ctx is built over
+   them, the closure runs, and the legs are restored — the `fp_create.rs:4273` house pattern.
+   Re-entrancy is twin-proven (two sequential calls on one thread).
+
+**Seats.** `impl ActiveConfigReadFace for SnortConfig` (`snort_configp.rs`, +34 L) is the
+cc:488 `p->context->conf` read face; the six h:286/:291/:539/:542/:547/:555 legs delegate to
+the inherent `SnortConfig` methods. `FlowFace::set_state` folds via a safe ordinal `match`
+(`flow.h:173-179`), NOT `transmute`. `kill_session` is a cited no-op (DEV-022).
+
+**Tests.** `tests/flow_set_key_parity_test.rs` +6. Twin 27/27; full suite **3,926 / 0**. The
+landing wc anchor (`snconf_parity_test.rs` `t10`) walked **2,953 -> 2,987** (the +34-L
+`ActiveConfigReadFace` block; the REPIN LAW walk-face rider); the `sfdaq` census pin (`t15`,
+13) is intact. Suite artifact `test_out40.txt`, `SUITE_EXIT=0`. Repo `323b58e..e14073a`.
