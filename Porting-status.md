@@ -2183,3 +2183,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - config_timers/sync_interval_elapsed remain documented no-ops (ground statics min_session_lifetime/min_sync_interval not yet modelled).
 - tests/ha_parity_test.rs updated to exercise the instance methods on a live instance.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `1c64a1b`.
+
+### FlowControl stats-getter delegate cluster (2026-12-12, commit `a41befe`)
+- Ten FlowControl getters were zero-arg placeholders returning 0; ground (flow_control.h:100-114; cc:69-90, 145-149, 154, 162-163) delegates them to FlowCache.
+- Added FlowCache faces: `excess_to_allowlist_count` field (h:225), `get_excess_to_allowlist_count` (h:140-141), `uni_flows_size` / `uni_ip_flows_size` (h:136-137; cc:928-936).
+- Wired FlowControl delegates as instance methods: get_flows / get_num_flows (DEVIATION: ground uses a separate num_flows counter, Rust returns cache.flows_size()), get_allowlist_flow_count (get_lru_flow_count(ALLOWLIST_LRU_INDEX)), get_excess_to_allowlist_count, get_total_prunes / get_prunes / get_proto_prune_count (PktType as u8), get_total_deletes / get_deletes / clear_counts (cache.reset_stats), get_uni_flows / get_uni_ip_flows.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `a41befe`.
