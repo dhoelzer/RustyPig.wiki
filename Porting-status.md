@@ -2237,3 +2237,25 @@ Parity tests: NEW `tests/vlan_layer_parity_test.rs` (5 tests) —
 vlan-layer start, outer-null leg, outer start, null-layers guard, and
 `Vlan::vid()` low-12-bit decode. Full suite 3838 passed / 0 failed / 0
 ignored, zero SIGSEGV.
+
+
+### FlowKey DAQ_PktHdr_t overloads ported (2026-12-12, commit `ee55223`)
+
+Phase A. Ports the two deferred `FlowKey::init` overloads that
+`Stream::populate_flow_key` (Phase B) needs — ground `flow_key.cc:284-327`
+(the `DAQ_PktHdr_t&` overload) and `cc:329-372` (the IP-fragment overload).
+
+- `init_from_pkthdr`: pulls `tenant_id` / `address_space_id` /
+  significant-groups flag / ingress+egress groups off the packet header
+  (cc:313/317/322). Returns `reversed`.
+- `init_fragment_from_pkthdr`: splits the fragment `id` into
+  `srcPort = id & 0xFFFF` / `dstPort = id >> 16` (cc:339-340), does NOT
+  order the addresses (cc:348), forces `ip_protocol = 0` on the IPv6 leg
+  (cc:355). Returns `reversed`.
+
+Parity: `tests/flow_key_parity_test.rs` +2 tests (header-derived fields +
+group ordering; fragment port-split + no-order + IPv4 proto retention). The
+test hardcodes `DAQ_PKT_FLAG_SIGNIFICANT_GROUPS = 0x8000` rather than
+importing the packet-io module path, to keep the new test file out of the
+`sfdaq` doc-token census pool (`snconf` t15 pin 12). Full suite 3840 passed /
+0 failed / 0 ignored, zero SIGSEGV.
