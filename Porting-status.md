@@ -2824,3 +2824,40 @@ is_bidirectional (#2, `7ab0fe9`) landed. The remaining legs — `is_packet_stale
 `import`, the `stream_base_stats` seat, and the `process` body — are queued; the stale
 chain and `want_flow` need the `stream_base_stats` thread-local seat (ground
 `stream_module.h:147`), which is confirmed ABSENT from Rust and is the next infra lever.
+
+## stream_base_stats seat — process-decomposition infra lever (`8755180`, 2026-12-12)
+
+Infra lever that unblocks the remaining `FlowControl::process` legs. Ground
+`stream/base/stream_module.h:71-147` `struct BaseStats` (62 `PegCount` counters) +
+`:147` `extern THREAD_LOCAL BaseStats stream_base_stats;`, and
+`stream/base/stream_base.cc:64-140` `const PegInfo base_pegs[]` (61 SUM/MAX/NOW
+entries + `CountType::END` terminator). The seat was confirmed ABSENT from Rust
+(tree-wide grep, 7443).
+
+Rust seats:
+- `BaseStats` struct (`stream/base/stream_module.rs`) — 62 `u64` fields, field
+  ORDER mirrors the ground exactly (the NOW stats are last, per the ground's
+  `sum_stats` note).
+- `STREAM_BASE_STATS` `thread_local!` `RefCell<BaseStats>` (house pattern,
+  `norm_stats.rs:103`). **DEVIATION:** Rust has no `THREAD_LOCAL` macro; the
+  per-thread seat is a `thread_local!` + `RefCell`. `PegCount` = u64
+  (`counts.rs:20`).
+- `with_stats` + three increment helpers (`no_flow_no_proto_handler`,
+  `no_flow_alloc_failure`, generic).
+- `BASE_PEGS: [PegInfo; 62]` (`stream/base/stream_base.rs`) — the peg-name table,
+  trailing `CountType::End` row (norm_stats precedent).
+
+**New twin `tests/stream_base_stats_parity_test.rs` (6 tests, all ok):**
+`ground_basestats_field_count`, `base_pegs_first_entry`,
+`base_pegs_max_and_now_entries`, `stream_base_stats_default_zero`,
+`stream_base_stats_increment_helpers`, `stream_base_stats_is_thread_local`.
+
+**Verification:** builds green (63 pre-existing E0133 unchanged). Tripwire
+`t15_holder_ledger_faces` passed. Full suite SUITE_EXIT=0, 3,911 passed / 0 failed
+(baseline 3,905 + 6). Ground tree untouched.
+
+**Process-decomposition ledger:** set_key (#1, `5b01f09`), is_bidirectional (#2,
+`7ab0fe9`), stats seat (infra, `8755180`) landed. Remaining legs — the stale
+chain (`is_packet_stale`/`log_stale_packet`/`drop_stale_packet`),
+`stale_flow_cleanup`, `want_flow`, HA `import`, and the `process` body — are
+next; the stats seat now backs their counter increments.
