@@ -1993,3 +1993,7 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `Flow::get_flow_data(id)` retrieves by id (ground `flow.h:200-201`).
 - `FlowStash::set_owner()` and `FlowDataStore::set_owner()` added for post-construction owner attach.
 - Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `1002fd8`.
+
+### Flow::set_flow_data (2026-12-12, commit `e9d78dd`)
+- Lands `Flow::set_flow_data(FlowData*)` (ground `flow.h:195-199`) — attaches a FlowData entry to this flow via `flow_data.set()`.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `e9d78dd`.
