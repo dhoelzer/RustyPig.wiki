@@ -1951,3 +1951,7 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added the `get_ip_proto_next()` getter to `src/protocols/packet.rs`, citing ground `packet.h:278-279`. Returns the `ip_proto_next` field (the protocol ID after IP and all IPv6 extension layers). The `ip_proto_next` field already existed (`packet.rs:72`, ground `packet.h:144`); only the accessor was missing.
 - Completes the `Packet` accessor face vs ground `packet.h` (all 37 inline methods now present or documented as blocked).
 - Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `ed9288b`.
+
+### Stream::is_midstream one-liner (2026-12-12, commit `4647479`)
+- Added `stream_is_midstream()` to `src/stream/stream_impl.rs`, citing ground `stream.h:237-238` (inline). Returns whether the flow has `SSNFLAG_MIDSTREAM` set in `ssn_state.session_flags`. This is the inline predicate the midstream detection paths read.
+- Build green (~16.7s); tests 3,829 passed / 0 failed / 0 ignored at `4647479`.
