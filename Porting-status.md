@@ -2585,4 +2585,41 @@ tunnel-prefers-flow-key, tunnel-falls-back.
 
 **Verification:** full suite **3869 passed / 0 failed / 0 segv**
 (`test_out29.txt`, 480 binaries; up from 3861). Tripwire `t15_holder_ledger_faces`
-pin 12 intact. Commit `73587e8` pushed (`9b661e2..73587e8`); repo clean.
+pin 12 intact. Commit `73587e8` pushed (`9b661e2..73587e8`); repo clean.## Warning burn-down batch 1 (commit c2f2476)
+
+Phase D #14 first batch: all **41 actionable rustc lint warnings** in the
+release lib burned down to **0**. Build exit 0; full suite green
+(**3869 passed / 0 failed / 0 segv**, `test_out30.txt`, 480 binaries —
+identical to the 73587e8 baseline, confirming no regressions).
+
+Remaining **63** warnings are pre-existing **E0133 unsafe-block** sites
+(structural raw-pointer seams in tcp_segment_descriptor, ip_api, layer,
+etc.), tracked separately under COMPLETION_PLAN #14 — not lint-category
+warnings and out of scope for this batch.
+
+Fix breakdown (all semantics-preserving; ground cites preserved):
+
+- **unused_import (6):** decode_data.rs (`c_void`), flow_cache.rs
+  (`FlowFlags`), flow_stash.rs (`c_void`), tcp_alerts.rs (`AlertInfo`),
+  paf_impl.rs / pafng.rs (import narrowed to the single used symbol).
+- **unused_doc_comment (13):** `///` → `//` on `thread_local!` /
+  `std::thread_local!` macro sites (macros can't carry doc comments;
+  line comments keep the ground cites verbatim): flow_control.rs,
+  stream_impl.rs ×2, stream_module.rs, and the 9 `src/actions/act_*.rs`.
+- **unused_variable / never_read (7):** underscore-prefixed unused params
+  (paf_check, stream_log, flow_log, TcpOptIterator::new); `flags` →
+  `_flags` at the deferred kill_session site in stream_impl.rs.
+- **never_used (4):** `#[allow(dead_code)]` on MAX_PAF_MAX in paf_impl.rs
+  / pafng.rs (reserved for the full paf/flusher port).
+- **copy_drop (3):** removed no-op `drop(raw_ptr)` in flow_data.rs
+  (raw pointers are Copy; DEVIATION leak notes kept).
+- **unnecessary_parens (2), unneeded_mut (2), unnecessary_unsafe (2),
+  fnptr_cmp (1):** stream_impl.rs drop/ignore conditionals +
+  reg_xtra_data_cb fn-pointer equality (via `as usize` cast; fn pointers
+  lack PartialEq, ground stream.cc:561 compares for equality);
+  flow_cache.rs / tcp_segment_descriptor.rs `mut`; flow_control.rs safe
+  fn call + safe `addr_of!`.
+
+No behavior changes; 22 files, +74/−63. Ground tree /opt/data/snort3-src
+untouched (read-only). Commit `c2f2476` pushed (`73587e8..c2f2476`);
+repo clean.
