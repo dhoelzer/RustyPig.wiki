@@ -1997,3 +1997,7 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 ### Flow::set_flow_data (2026-12-12, commit `e9d78dd`)
 - Lands `Flow::set_flow_data(FlowData*)` (ground `flow.h:195-199`) — attaches a FlowData entry to this flow via `flow_data.set()`.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `e9d78dd`.
+
+### Flow::call_handlers (2026-12-12, commit `213ac36`)
+- Lands `Flow::call_handlers(Packet*, FlowDataHandlerType)` (ground `flow.h:210-214`) — dispatches handle_retransmit/handle_eof to all FlowData entries via `flow_data.call_handlers()`.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `213ac36`.
