@@ -2156,3 +2156,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - stream_get_flow / stream_new_flow route through the real FLOW_CON seat (FlowControl::with_flow_con) instead of returning null.
 - stream_get_flow_data (stream.cc:170-176): get_flow(key); null-guard; flow->get_flow_data(id).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `5c4d6ec`.
+
+### Align stream_get_flow/new_flow onto the stream_impl FLOW_CON seat (2026-12-12, commit `3e0d7fa`)
+- 5c4d6ec routed stream_get_flow/new_flow through flow_control.rs's FlowControl::with_flow_con seat, but the rest of stream_impl.rs uses the module-local FLOW_CON seat installed by flow_con_init. Both seats currently have no production installer, but mixing them would diverge once either is wired.
+- stream_get_flow / stream_new_flow now go through flow_con_get() with a null-key guard, matching stream_delete_flow.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `3e0d7fa`.
