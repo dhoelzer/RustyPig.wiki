@@ -2042,3 +2042,10 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Lands `fetch_add_inspection_duration()` (`flow.cc:257-275`) — returns the current inspection duration; the `inspected_packet_count` guard is landed faithfully.
 - Deviation: ground's `DetectionEngine::get_context()` leg (which adds elapsed time since the last inspection start) is omitted because Flow cannot reach a `DetectionEngineRuntime` — same blocker as `restart`'s onload leg.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `4b48afd`.
+
+### Flow::update_session_flags + get_attr/set_attr (2026-12-12, commit `4beae04`)
+- Lands `update_session_flags()` (`flow.h:257-258`) — replaces session_flags with the given value and returns the new value.
+- Lands `get_attr_string()`/`set_attr_string()` (`flow.h:228-234`) — typed delegations to `FlowStash::get_string`/`store_string`.
+- Lands `set_attr_sfip()` (`flow.h:237-238`) — delegates to `FlowStash`'s placeholder `store_sfip`.
+- `handle_allowlist` surveyed: BLOCKED — needs `flow_con` (extern THREAD_LOCAL `FlowControl*`, no Rust counterpart); `FlowCache::move_to_allowlist` exists but is unreachable from `Flow`.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `4beae04`.
