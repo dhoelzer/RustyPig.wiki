@@ -5795,3 +5795,6 @@ Deferred to a separate burn-down unit.
 ### Phase D #14 (tail) — test-target warning burn-down
 
 No deviations from Snort. This lever is lint-only hygiene on the Rust test twins and `src/` `#[cfg(test)]` unit tests; it changes no ported behaviour and introduces no deviation. All fixes use existing house idioms (`_`-prefix for dead helpers/vars, `let _ = <path>;` for bare-path type mentions, removing redundant `unsafe` around already-safe helper fns). Behaviour verified neutral: suite 4,039/0 unchanged from the post-`ab561d5` baseline.
+### Phase D #18b deferred seam (`init_tcp_state`, 3e5394d) — no deviations
+
+No deviations from Snort. The four deferred legs of `init_tcp_state` (session back-pointer cc:282, held-packet iterator cc:304-307, `update_flush_policy` cc:310, `seglist.reset()` cc:312) are recorded in the status page as seats-not-ported, not as behavioral deviations; every ported leg matches ground `tcp_stream_tracker.cc:280-314` verbatim.

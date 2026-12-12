@@ -3467,3 +3467,15 @@ Completes the warning burn-down that began with the lib build (`ab561d5`, 71 →
 - **Fixes (lint-only, behaviour-neutral, house idioms only):** dead `read` helper → `_read`; bare-path type mentions → `let _ = <path>;`; unused `let mut` → `let` (never-mut bindings only); unnecessary `unsafe { … }` around SAFE helper fns unwrapped (`boxed_ctrl_with_context`, `boxed_ctrl_with_context_and_tcph`, `HighAvailabilityManager::import_seam`, flow_set_key assert-only block); unused vars → `_`-prefixed; unused imports removed; dead helper `free_flow_session` → `_free_flow_session`; never-used const `TCP_SESSION_H_REL` → `_TCP_SESSION_H_REL`; `src/` `#[cfg(test)]` unused vars → `_`-prefixed.
 - **Verification:** full suite `test_out56.txt` = 497 result lines / **4,039 passed / 0 failed** (identical to the post-`ab561d5` baseline); `snconf_parity_test` 15/15 (DOC-TOUR tripwire + landing-wc pins intact); ground md5s re-verified unchanged.
 - **No production code changed.** Phase D #14 warning burn-down is now fully closed: lib 71 → 0 (`ab561d5`) + test-target 106 → 0 (`ba2d062`).
+### Phase D #18b deferred seam — `init_tcp_state` scalar-reset subset CLOSED at `3e5394d`
+
+Lands `TcpStreamTracker::init_tcp_state` (ground `tcp_stream_tracker.cc:280-314`) as the ONE-HOME scalar-reset seat; `TcpSession::setup` (cc:117-118) now routes through it instead of 30 inline legs.
+
+- New tracker seats: `mac_addr_valid` (h:382), `fin_seq_status` (h:360, `FinSeqNumStatus` enum already existed), `fin_seq_set` (h:383).
+- Covers every deterministic scalar leg: tcp_state posture (client `StateNone` / server `Listen`), seq/wnd counters, `ts_last`/`ts_last_packet`, `small_seg_count`, wscale/mss, tf_flags, fin legs, `rst_pkt_sent`, `service_search_byte_limit`, `order`, `flush_policy`, `tcp_alerts.clear`.
+- Deferred legs documented on the face (seats absent): `session` back-pointer (cc:282), held-packet iterator reset (cc:304-307), `update_flush_policy` (cc:310, reassembler), `seglist.reset()` (cc:312, `TcpReassemblySegments` not ported).
+- `setup`'s reset now also covers 11 legs the old inline reset missed (`snd_wnd`, `r_win_base`, `ts_last`, `ts_last_packet`, `small_seg_count`, `fin_i_seq`, `fin_final_seq`, `service_search_byte_limit`, `mac_addr_valid`, `fin_seq_status`, `fin_seq_set`).
+
+Verification: twin `tcp_setup_parity_test` 16/16 (+3: posture legs, scalar legs, setup routing); `snconf_parity_test` 15/15; `cargo build --release` 0 warnings; full suite `test_out58.txt` 497 result lines / 4,042 passed / 0 failed (baseline 4,039 + 3); ground md5s unchanged (7 files incl. `tcp_stream_tracker.cc/.h`); diff tripwire scan clean (255 added lines).
+
+No deviations from Snort in this lever.
