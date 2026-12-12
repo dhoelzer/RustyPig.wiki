@@ -3371,3 +3371,25 @@ this face. Cluster #1 dissolved without a retype.
   rebuilt-packet keeps flag, cold no-op.
 
 Tripwires: `snconf_parity_test` 15/15, `polg_parity_test` 15/15.
+
+## Sub-lever #17 — `FlowControl::apply_flow_state` + `last_pkt_type` (commit e8a8ed6)
+
+**Ground:** `flow/flow_control.cc:587-633` (`apply_flow_state`), `flow_control.h:79` (decl) + `:130` (`last_pkt_type` NSDMI). Ground identity verified: `flow_control.cc` 806 L / 24,429 B md5 `a914651ae31252a23f483181e3dabb12`; `flow_control.h` 134 L / 4,939 B md5 `e7b7b7cd98c9da886518c86406410d22`.
+
+**The ActiveWorld blocker is RESOLVED.** The BLOCK/RESET `set_drop_reason("session")` legs ride the thread-local ctx seat through `active_ctx::with_ctx` (active_ctx.rs:432) — the same pattern as `drop_stale_packet_active` (active_ctx.rs:497). No `ActiveWorld` threading through the `FlowControl` struct was needed; the seat already holds the world. This closes the last hard blocker on `apply_flow_state` and unblocks the per-flow `process` overload's state-dispatch leg.
+
+**Faces landed** (`src/flow/flow_control.rs`, +210):
+- `FlowControl.last_pkt_type: PktType` member, cold seed `NONE` (h:130 NSDMI), seeded in `FlowControl::new`. Ground writes it at cc:649 (the deferred per-flow `process`); the member lands now so that overload is unblocked.
+- `apply_flow_state(&mut self, flow, p, new_flow) -> bool`:
+  - `SETUP` → `set_state(ALLOW)`, return false (cc:591-593)
+  - `INSPECT` → return true; the two `assert`s are debug-only, compiled out (cc:595-598)
+  - `ALLOW` → `new_flow ? stream_stop_inspection : disable_all_inlined`, false
+  - `BLOCK` → `new_flow ? stream_drop_traffic(BOTH) : block_again()`; then `set_drop_reason_session` + `disable_all_inlined` + `flow_log` stub
+  - `RESET` → `new_flow ? drop_traffic : reset_again()`; then `blocked_flow` predicate + `set_drop_reason_session` + `disable_all_inlined`
+  - Null `flow`/`p`: SAFETY-GUARD early return (ground derefs unconditionally).
+- `disable_all_inlined` helper: the single guarded write `active_rules = ActiveRules::None` (the `DetectionEngine::disable_all` body), per the `check_expected_flow` precedent.
+- `set_drop_reason_session` helper: `with_ctx` → `active.set_drop_reason(&ctx.world, "session")` — the first-wins law (active.cc:1050-1054), gated by the seat's `is_suspended()`.
+
+**Twin:** `tests/apply_flow_state_parity_test.rs` — 14 new, all green: the setup/inspect/allow/block/reset arms (new_flow + old_flow legs), the first-wins `drop_reason` law (cold + pre-armed), `drop_traffic` both-dirs flag delta, null guards, `last_pkt_type` cold seed, ground identity pins (cc + h), and ground source anchors (h:79 / h:130 / cc:587 / cc:632).
+
+**Suite:** 4,017/0 (test_out52, EXIT=0) (EXIT=0). Tripwires: `snconf` 15/15, `polg` 15/15; twin tripwire tokens all 0.

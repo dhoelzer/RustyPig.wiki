@@ -5718,3 +5718,23 @@ per-flow `process` overload (cc:711). The faces are inherent private (ground `st
 - The `apply_flow_state` BLOCK/RESET arms still need an `ActiveWorld`
   for `p->active->set_drop_reason("session")`; that remains the only
   hard blocker on the per-flow `process` overload.
+
+## Sub-lever #17 — `apply_flow_state` deviations (commit e8a8ed6)
+
+Ported `FlowControl::apply_flow_state` (ground `flow/flow_control.cc:587-633`) and the `FlowControl::last_pkt_type` member (ground `flow_control.h:130`). Deviations from ground, all documented in-tree:
+
+1. **The `ActiveWorld` blocker dissolved via the ctx seat, not struct threading.** Ground's `p->active->set_drop_reason("session")` reads the static `is_suspended()` (active.h:73) with no world argument. The Rust `Active::set_drop_reason` carries `&ActiveWorld` (active.rs:2453). Resolution: the BLOCK/RESET legs ride `active_ctx::with_ctx` (active_ctx.rs:432), which borrows the thread-local seat's `ActiveWorld` — the same pattern as `drop_stale_packet_active` (active_ctx.rs:497). No `ActiveWorld` field was added to `FlowControl`; the seat is the single home.
+
+2. **`stop_inspection` `bytes`/`response` params dropped.** Ground passes `-1, 0` (cc:602) and ignores both (FIXIT-M, stream.cc:299). The Rust face is `(flow, p, dir)` only.
+
+3. **Ground `assert`s compiled out.** The INSPECT arm's `assert(flow->ssn_client)` / `assert(flow->ssn_server)` (cc:596-597) are debug-only in ground; the port drops them (house precedent).
+
+4. **`DetectionEngine::disable_all(p)` inlined** as the single guarded write `active_rules = ActiveRules::None`, guarded on null context (ground derefs `p->context` unconditionally). Per the `check_expected_flow` precedent.
+
+5. **`flow_log` is a no-op stub** (`stream_log_impl.rs:88`) — house posture; the BLOCK/RESET log legs are compiled out.
+
+6. **Null `flow`/`p` SAFETY-GUARD.** Ground derefs both unconditionally (cc:589); the port returns false on null instead of UB.
+
+7. **Concrete `*mut TcpSession` dispatch** for the ALLOW arm's `stop_inspection` flush legs (ground virtual `Session*`, flow.h:510) — justified because the flush legs only run for `pkt_type == TCP`.
+
+**Pinned by the twin** (`tests/apply_flow_state_parity_test.rs`, 14 new): all five arms, the first-wins `drop_reason` law (cold + pre-armed), `drop_traffic` both-dirs flag delta, null guards, `last_pkt_type` cold seed, ground identity pins (cc + h), and ground source anchors.
