@@ -2197,3 +2197,10 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Updated the FlowControl struct docblock to list landed vs blocked faces.
 - Remaining FlowControl placeholders all blocked on un-landed deps: delete_flows (delete_active_flows / ActiveSuspendContext), add_expected_ignore / add_expected / get_exp_cache / init_exp / init_proto (ExpectCache).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `7cb7c78`.
+
+### Repo cleanup + COMPLETION_PLAN (2026-12-12, commits `cf5b609`, `bc84cfb`)
+- Removed stale conversion artifacts: CHAPTER30_ANALYSIS.md, CHAPTER30_STATUS.md, LOGGERS_ASSESSMENT.md, PHASE3_COMPLETION_REPORT.md, PHASE5..PHASE8_STATUS.md, ROW_30_EXECUTION_PLAN.md, snort_trace.log (all recoverable from git history).
+- Kept deliberately: NEXT.md / PORTING_PLAN.md / KNOWN DEVIATIONS.md (read by tests/nwmod_parity_test.rs at absolute paths), ORCHESTRATOR_PROMPT.md (cited by 5 src/ips_options files).
+- README test count refreshed (320 -> 3,829 across 476 binaries); snort_trace.log gitignored (test-regenerated runtime artifact).
+- Added COMPLETION_PLAN.md: measured status (1,103 commits; 1,352 files / 231,582 LOC Rust vs 443,601 LOC ground .cc; 343 placeholder sites), blocker list with prerequisites, Phase A-D completion plan.
+- Tests 3,829 / 0 / 0 after deletions; tree CLEAN at `bc84cfb`.
