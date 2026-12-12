@@ -3308,3 +3308,66 @@ and ground source anchors. Twin 11/11; tripwire `t15`/`t10` pass. Full suite **3
 read-only verified (`flow_control.cc` MD5 `a914651ae31252a23f483181e3dabb12` / 806 L / 24429 B).
 
 **Suite baseline moves 3,976 -> 3,987.** Repo `0e280ab..33bd054`.
+
+## Sub-lever #16 — Stream::stop_inspection + TcpSession flush legs (5ba9022)
+
+**Status: LANDED.** Commit 5ba9022, suite 4003/0 (`test_out51.txt`, 16 new tests).
+
+Ported `Stream::stop_inspection` (ground `stream/stream.cc:270-303`) as
+`stream_stop_inspection` in `src/stream/stream_impl.rs`, plus the two
+`TcpSession` flush faces it drives:
+
+- `TcpSession::flush_server` (ground `tcp_session.cc:930-946`)
+- `TcpSession::flush_client` (ground `tcp_session.cc:948-963`)
+
+This was the last unported face blocking the `apply_flow_state`
+ALLOW/new_flow arm (`flow_control.cc:604`), and it has real production
+callers in the ground: `ssl_inspector.cc:304/:332`, `pp_telnet.cc:120/:333`,
+`pp_ftp.cc:1538/:1603/:1625`, `smtp.cc:1331`.
+
+### Key decision — no `Flow::session` retype
+
+The earlier blocker map assumed `Stream::stop_inspection` required the
+`Session` trait adoption on `TcpSession` (cluster #1). The caller census
+showed that re-typing `Flow::session` from `*mut TcpSession` to
+`*mut dyn Session` would break **48 call sites** that deref the concrete
+type. But the flush legs only run for `pkt_type == TCP`, where the session
+is always a `TcpSession` — so the concrete dispatch is ground-faithful for
+this face. Cluster #1 dissolved without a retype.
+
+### Ported behavior
+
+- `ignore_direction` switch over the three `SSN_DIR` values (cc:280-288);
+  any other value leaves the field (no default arm).
+- TCP-only flush legs (cc:290-297): `flush_client` when
+  `ignore_direction & SSN_DIR_FROM_CLIENT`, `flush_server` when
+  `ignore_direction & SSN_DIR_FROM_SERVER`.
+- `DetectionEngine::disable_all(p)` inlined as the single guarded write
+  `active_rules = ActiveRules::None` (per the `check_expected_flow`
+  precedent, `flow_control.rs:1673-1680`).
+- `flow->set_state(FlowState::ALLOW)` (cc:302).
+- The `bytes`/`response` parameters are ground-ignored (FIXIT-M, cc:299)
+  and dropped from the Rust signature.
+- `flush_server` clears `TF_FORCE_FLUSH` on the normal path;
+  `flush_client` has **no** clear leg — ground asymmetry, preserved.
+- `PKT_REBUILT_STREAM` early return leaves `TF_FORCE_FLUSH` set (checked
+  & cleared next pass) — ground-faithful in both faces.
+
+### Tests
+
+`tests/stop_inspection_parity_test.rs` — **16 tests, all green**:
+
+- Ground identity pins: `stream.cc` 1,063 L / 29,971 B, md5
+  `eab3ca3c4af37f23c3c6bcc81dd4a294`; `tcp_session.cc` 1,735 L / 56,403 B,
+  md5 `771ba4de061ad2b197f81983cb647246`.
+- Source anchors for all three faces.
+- `ignore_direction` writes for BOTH / FROM_CLIENT / FROM_SERVER;
+  other-dir leaves the field.
+- `disable_all` + `set_state(ALLOW)` legs (order-independent snapshots).
+- Null guards: null flow, null packet, null context.
+- TCP flush legs: cold (tcp_init=false) no-op; FROM_CLIENT-only runs
+  flush_client but not flush_server.
+- Flush faces: warm set-no-clear (client) vs set-and-clear (server),
+  rebuilt-packet keeps flag, cold no-op.
+
+Tripwires: `snconf_parity_test` 15/15, `polg_parity_test` 15/15.

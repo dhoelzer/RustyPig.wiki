@@ -5669,3 +5669,52 @@ per-flow `process` overload (cc:711). The faces are inherent private (ground `st
 
 **Tests.** New `tests/init_roles_parity_test.rs` (11 twins). Twin 11/11; full suite
 **3,987 / 0**. Repo `0e280ab..33bd054`.
+
+## Sub-lever #16 — Stream::stop_inspection + flush legs (deviations)
+
+**Commit:** 5ba9022
+
+### 1. `Stream::stop_inspection` (stream.cc:270-303)
+
+- **`bytes`/`response` parameters dropped.** Ground ignores both
+  (`/*bytes*/`, `/*response*/`, FIXIT-M at cc:299). The Rust signature is
+  `(flow, p, dir)` only.
+- **`assert(flow && flow->session)` (cc:274) → SAFETY-GUARD null check.**
+  Ground aborts on null; the port returns early instead (house pattern,
+  e.g. `check_expected_flow`). Debug-only assert semantics vs a
+  production no-op.
+- **`debug_logf` leg compiled out** (cc:276-278): only fires under
+  DEBUG_MSGS; house precedent omits it.
+- **`DetectionEngine::disable_all(p)` inlined** as the single guarded
+  write `active_rules = ActiveRules::None`. Ground body
+  (`detection_engine.cc`): `p->context->active_rules = IpsContext::NONE;`
+  plus a debug log. The Rust port guards on null context; ground would
+  deref unconditionally.
+- **Concrete `*mut TcpSession` dispatch** instead of the virtual `Session*`
+  (flow.h:510). Justified because the flush legs only run for
+  `pkt_type == TCP`, where the session is always a TcpSession. A 48-site
+  caller census blocked the trait retype (see status page).
+
+### 2. `TcpSession::flush_server` (tcp_session.cc:930-946) / `flush_client` (:948-963)
+
+- **Reassembler legs are no-ops.** Ground calls
+  `reassembler->flush_stream(p, PKT_FROM_*)` and, on nonzero return,
+  `purge_flushed_ackd()`. The Rust `TcpStreamTracker` has no reassembler
+  member and `Reassembler`/`ReassemblerIps` are stubs, so the legs are
+  omitted. Cold-state posture matches ground `TcpReassemblerIgnore`
+  (`flush_stream` returns 0, `tcp_reassembler.h:112-113`); only
+  `TcpReassemblerIps::flush_stream` has a real body
+  (`tcp_reassembler_ips.cc`) and that cluster is deferred.
+- **`PKT_REBUILT_STREAM` early return** (cc:938/:956): flag stays SET for
+  the next pass — ground-faithful, tested both faces.
+- **Asymmetry preserved:** `flush_server` clears `TF_FORCE_FLUSH` on the
+  normal path (cc:945); `flush_client` has NO clear leg. Not "fixed".
+
+### 3. Not ported (unchanged)
+
+- `Flow::session` remains concrete `*mut TcpSession` (flow.rs:239); the
+  `Session` trait adoption (cluster #1) is dissolved for this face —
+  48 concrete-type call sites block a retype, and none of them need it.
+- The `apply_flow_state` BLOCK/RESET arms still need an `ActiveWorld`
+  for `p->active->set_drop_reason("session")`; that remains the only
+  hard blocker on the per-flow `process` overload.
