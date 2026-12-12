@@ -3505,3 +3505,11 @@ CALLER-CENSUS before retype: zero external readers/writers of `tsd.talker`/`tsd.
 This ungates the `tsd.get_talker()->update_on_rst_sent()` / `listener->set_tcp_state(next_state)` legs of `update_session_on_rst` (cc:547, cc:537). The full body still needs the normalizer legs (`trim_rst_payload`, `is_tcp_ips_enabled`), `update_perf_base_state`'s `FLOW_STATE_CHANGE` publisher seat, and a `TcpSession` flow back-pointer.
 
 Verification: twin `tcp_setup_parity_test` 21/21 (+1: `tsd_tracker_pointer_faces` — null defaults h:197-198, then set/get round trip h:171/:177); `cargo build --release` 0 warnings; full suite `test_out60.txt` 497 result lines / 4,047 passed / 0 failed (baseline 4,046 + 1); diff tripwire scan clean; diff 2 files +74/-2 (the -2 are the removed placeholder comments).
+
+### TcpNormalizerState seat landed — normalizer cluster unit 1 CLOSED at `2467fcf`
+
+Phase D #19, unit 1: `TcpNormalizerState` (ground `tcp_normalizer.h:38-61`) landed with every ground default member initializer mirrored — 4 null pointer legs (session/tracker/peer_tracker/prev_norm), `norm_policy` default `OS_BSD` (`tcp_defs.h:90`), paws_ts_fudge/tcp_ts_flags/zwp_seq, the 7 int8 trim/block legs, and the two bool legs. Plus `NormStatus` (h:67) and `RstStatus` (h:68-69) enums.
+
+This is the first unit of the TCP normalizer cluster (ground `tcp_normalizer.h` 124 L + `tcp_normalizers.h` 348 L + `tcp_normalizers.cc` 669 L, all previously 28/16-line stubs). Remaining units: `TcpNormalizer` class faces, the `TcpNormalizerPolicy` wrapper (`tcp_normalizers.h:152-153` norm+tns seats), the 15-instance factory table (`tcp_normalizers.cc:639-669`), and the concrete policy classes. These unblock `update_session_on_rst`'s normalizer legs.
+
+Verification: twin 22/22 (+1 `normalizer_state_defaults`); build 0 warnings; suite `test_out61.txt` 497 lines / 4,048 passed / 0 failed; diff 2 files +145/-0; tripwire clean; ground `tcp_normalizer.h` md5 `4d93f9da020f4309e5afc118479e5d9d` unchanged.
