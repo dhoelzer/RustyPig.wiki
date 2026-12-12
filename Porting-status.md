@@ -3548,3 +3548,30 @@ BODIES are NOT ported — `apply_normalizations` (cc:38-140) and the trim_*/vali
 This is the prerequisite the factory and the policy forwarding faces dispatch against.
 
 Verification: twin `tcp_normalizer_trait_contract` + `WitnessNormalizer` (`tcp_setup_parity_test.rs`) 24/24; build 0 warnings; suite `test_out64.txt` 498 lines / 4,053 passed / 0 failed; tripwire clean.
+
+### TcpNormalizerPolicy forwarding faces landed — normalizer cluster unit 4 CLOSED at `3148690`
+
+`src/stream/tcp/tcp_normalizers.rs` (266 lines added):
+- `norm` seat RETYPED from `*mut Normalizer` stub to
+  `Option<Box<dyn TcpNormalizer>>` (ground `TcpNormalizer* norm = nullptr`,
+  `tcp_normalizers.h:152`). Rust cannot build a null fat pointer, so `Option`
+  is the null seat (`None` == ground `nullptr`).
+- 20 forwarding faces, each a one-line delegate matching the ground
+  header-inline bodies `norm-><face>(tns, ...)` (`tcp_normalizers.h:51-110`,
+  cites :52,55,58,61,64,67,70,73,76,79,82,85,88,91,94,98,101,104,107,110):
+  `apply_normalizations`, `packet_dropper`, `trim_syn_payload`,
+  `trim_rst_payload`, `trim_win_payload`, `trim_mss_payload`, `ecn_tracker`,
+  `ecn_stripper`, `get_zwp_seq`, `get_stream_window`, `get_tcp_timestamp`,
+  `handle_paws`, `validate_rst`, `handle_repeated_syn`, `set_zwp_seq`,
+  `log_trim_reason`, `is_keep_alive_probe`, `validate_established_ack`,
+  `validate_rcvd_seq`, `set_urg_offset`.
+- `trim_rst_payload` is the direct leg `TcpSession::update_session_on_rst`
+  needs (`tcp_session.cc:523-556`).
+
+tests: `normalizer_policy_forwarding_dispatch` installs `WitnessNormalizer`
+and drives all 20 delegate faces → 25/25. Suite 4,054/0 (out65). Ground
+`tcp_normalizers.h` md5 re-verified unchanged.
+
+Next: trait BODIES (`tcp_normalizer.cc:38-290`), `TcpNormalizerFactory` +
+15 policy classes, `TcpNormalizerPolicy::init` (`tcp_normalizers.cc:590-637`),
+then `update_session_on_rst`.
