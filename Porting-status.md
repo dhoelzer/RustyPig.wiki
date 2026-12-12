@@ -2309,3 +2309,39 @@ Supporting changes:
 Twin updated in the same lever: `tests/expect_cache_parity_test.rs` replaces the old static-method placeholder pin with the instance-method face plus new tests (constants pin, empty-LRU prune no-op, `ExpectNode::clear` chain threading). Tripwire census unaffected (no joined dir-tokens in `tests/`).
 
 Suite: **478 binaries, 3849 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s). Ground tree untouched.
+
+
+### ExpectCache sub-lever 3 read path ported (2026-12-12, commit `4034ae4`)
+
+The ExpectCache read path is now REAL, mirroring ground `flow/expect_cache.cc`
+(md5 `648414b06b2ef558c36f5475e8b0e328`):
+
+- **`check(p, lws)`** (cc:474-483): builds a `FlowKey`, calls `find_node_by_packet`,
+  and on a hit delegates to `process_expected`. Returns the `ignoring` flag.
+- **`find_node_by_packet(p, key)`** (cc:159-237, private): `get_num_nodes()==0`
+  guard; VLAN/MPLS key legs; `init_from_pkthdr` -> `reversed`; `tunnel_encapsulated`
+  flag; the 3-step `get_user_data` lookup (full key -> zero port_l -> zero port_h,
+  with restore); the expiry leg (`clear` into free list + `release_node_key`);
+  the `SSN_DIR_*` direction leg. Returns a node INDEX (`Option<usize>`).
+- **`process_expected(node, key, p, lws)`** (cc:239-277, private): `count--`;
+  pops the head `ExpectFlow`; per-fd `set_flow_data` + `++realized` +
+  `handle_expected` (GROUND-ALIASING sequencing); threads the `ExpectFlow` back
+  onto the free list; the `ignoring` / `ssn_state.snort_protocol_id` /
+  `flags.app_direction_swapped` legs; releases the node when `count==0`.
+- `SSN_DIR_NONE/FROM_CLIENT/FROM_SERVER/BOTH` consts added (ground `stream.h:56-59`).
+- Test hooks `__find_node_by_packet_for_test`, `__process_expected_for_test`,
+  `__node_mut_for_test`, `__free_list_head_for_test` (ground keeps these private).
+
+**Deviations** (documented in docblocks): node INDEX returned instead of
+`ExpectNode*` (consistent with sub-lever 2); VLAN vid read inline from the raw
+`Packet::get_vlan_layer` bytes; src/dst Option-guarded (ground derefs
+possibly-null). `add_flow` (cc:335-472) remains a documented placeholder — the
+write path is the next sub-lever.
+
+Twin updated same-lever: `check(null, null)` pin (empty cache short-circuits at
+the num_nodes guard before any deref) + 3 new real-data tests (empty-table find
+None; process_expected applies FlowData + counts + realized + free-list return;
+process_expected protocol-id/swap legs). Tripwire census clean (pin 12 intact).
+
+Suite: **478 binaries, 3852 passed / 0 failed / 0 segv-panic** (EXIT=0, ~88 s,
+`test_out23.txt`). Ground tree untouched.
