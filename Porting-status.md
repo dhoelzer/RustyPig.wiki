@@ -2026,3 +2026,7 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Lands `set_data` (`flow.h:395-401`), `clear_data` (`flow.h:403-407`), and the trust faces: `set_deferred_trust`, `cannot_trust`, `try_trust`, `stop_deferring_trust`, `trust_is_deferred`.
 - Deviations: Rust `Inspector` is an empty placeholder with no refcount, so all `rem_ref`/`add_ref` legs are no-ops. `set_data` has a documented ground null-deref bug (unconditional `data->add_ref()` after assignment); Rust avoids it.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `9a38a0d`.
+
+### Flow::set_to_client_detection + set_to_server_detection (2026-12-12, commit `63fd650`)
+- Lands the two inline detection-direction accessors (ground `flow.h:621-633`): `set_to_client_detection` (clears/sets `SSNFLAG_NO_DETECT_TO_CLIENT`), `set_to_server_detection` (clears/sets `SSNFLAG_NO_DETECT_TO_SERVER`).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `63fd650`.
