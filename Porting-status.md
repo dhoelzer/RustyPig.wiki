@@ -2743,3 +2743,55 @@ Verification
 - Full suite SUITE_EXIT=0, 483 result lines, 3893 passed / 0 failed, 0 panics
   (baseline 3888 + 5 new).
 - Ground tree untouched; md5 identities re-verified.
+## FlowControl::set_key — the process-decomposition sub-lever #1 (`5b01f09`, 2026-12-12)
+## FlowControl::set_key — the process-decomposition sub-lever #1 (`5b01f09`, 2026-12-12)
+
+Sub-lever #1 of the `FlowControl::process` decomposition. Ground `flow_control.h:119-120`
+(private) + `flow_control.cc:211-251`. `set_key` populates a `FlowKey` from the packet's
+decoded state and returns the `reversed` flag (cc:250). It is the first leg of the
+`process(PktType, Packet*, bool*)` body to land; the remaining legs (`is_packet_stale`,
+`stale_flow_cleanup`, `want_flow`, HA import, the `stream_base_stats` seat, the `process`
+body itself) are queued.
+
+**Three init legs, faithful to ground:**
+- FRAG leg (cc:230-233) -> `init_fragment_from_pkthdr` with `ip_api.id()`.
+- ICMP leg (cc:235-238) -> `icmph->type` substituted for the client port, `0` for the server port.
+- default leg (cc:240-243) -> `ptrs.sp` / `ptrs.dp`.
+
+VLAN leg reads `get_vlan_layer()->vid()` (vlan.h:40-41, `ntohs & 0x0FFF`); MPLS leg reads
+`ptrs.mpls_hdr.label` (mpls.h:31).
+
+**Declared deviations (all pinned in the in-repo docblock):**
+- **D1 — NULL guards.** Ground cc:213/232-243 has none; the Rust port refuses NULL
+  `key`/`p`/`p.context`/`conf`/`pkth` and missing `get_src()`/`get_dst()` (the reference
+  port at stream_impl.rs guards the same way).
+- **D2 — conf source.** Ground cc:232/237/242 reads `p->context->conf` (ips_context.h:151);
+  the port dereferences `p.context->conf` and refuses a NULL context rather than falling back
+  to the global `SnortConfig::get_conf()` seat the reference port uses. The per-packet context
+  is authoritative per the ground.
+- **D3 — PktType.** Ground cc:216 `p->type()` (packet.h:255-257); the Rust `Packet` has no
+  `type()` accessor, so the port reads `p.ptrs.get_pkt_type()` directly.
+- **D4 — DECODE_FRAG width.** Ground tests `decode_flags & DECODE_FRAG` (both 64-bit); the Rust
+  `decode_flags` is `u32` (decode_data.rs:124) while `DECODE_FRAG` is `u64` (cd_frag.rs:80,
+  value 0x0040 = ground decode_data.h:141). The const is cast to `u32` — no semantic change.
+- **D5 — NULL icmph fallback.** Ground cc:237 dereferences `p->ptrs.icmph`; a NULL `icmph`
+  falls back to `ptrs.sp` instead of crashing.
+- **D6 — sp/dp already `u16`** (decode_data.rs:122-123) — no cast.
+- **D7 — `IpApi::id()` `u32`** (ip_api.rs:306) matches ground `uint32_t` (ip.cc:176-190).
+
+**Test seam:** `#[doc(hidden)] __set_key_for_test` (house precedent, expect_cache.rs:576).
+
+**New twin `tests/flow_set_key_parity_test.rs` (10 tests, all ok):**
+- ground_cc_identity / ground_header_identity (md5 + line-count pins, re-verified live).
+- set_key_null_guards / set_key_null_context_guard (D1/D2).
+- set_key_basic_ipv4_leg (default leg, sp/dp).
+- set_key_mpls_bit_sets_label (PROTO_BIT__MPLS -> label 4242).
+- set_key_vlan_bit_reads_vid (PROTO_BIT__VLAN -> vid 200).
+- set_key_icmp_leg_uses_icmph_type (type 8 pseudo-port via update_icmp4).
+- set_key_icmp_null_icmph_falls_back (D5).
+- set_key_frag_leg (DECODE_FRAG -> fragment overload, id split).
+
+**Verification:** lib + tests builds green (63 pre-existing E0133 warnings unchanged — the new
+`set_key` is consumed by the twin, so no new dead_code warning). Tripwire
+`t15_holder_ledger_faces` passed, pin intact. Full suite SUITE_EXIT=0, 3,903 passed / 0 failed
+(baseline 3,893 + 10 new). Ground tree untouched; md5 identities re-verified.
