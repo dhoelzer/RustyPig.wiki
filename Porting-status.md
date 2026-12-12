@@ -3008,4 +3008,37 @@ artifact `test_out40.txt`, `SUITE_EXIT=0`. Ground read-only verified (`flow_cont
 `a914651ae31252a23f483181e3dabb12` / 806 L; `flow_control.h` `e7b7b7cd98c9da886518c86406410d22`
 / 134 L).
 
-**Suite baseline moves 3,920 -> 3,926.** Repo `323b58e..e14073a`.
+**Suite baseline moves 3,920 -> 3,926.** Repo `323b58e..e14073a`.---
+
+## FlowControl stale branch — `count_stale_packet` + the `TcpStats` seat (process-decomposition sub-lever #7, `364ff0e`, 2026-12-12)
+
+**Lever.** The process decomposition's stale branch rides `flow->session->count_stale_packet()`
+(ground `flow_control.cc:515`). That is the `Session` virtual (`session.h:85` base no-op) whose
+TCP override increments the thread-local `tcpStats.stale_packets` peg
+(`tcp_session.h:129-130` `{ tcpStats.stale_packets++; }`). The Rust blocker was that no `TcpStats`
+seat existed and `TcpSession` did not carry the increment.
+
+**Ported.** `src/stream/tcp/tcp_stats.rs` (NEW) — the 84-PegCount `TcpStats` block
+(`tcp_module.h:59-139` = `SESSION_STATS` (`session.h:107-114`, the 7 leading fields) + 77 explicit
+`PegCount` fields). The `thread_local` `TCP_STATS` seat mirrors the `udp_module.rs:122` `UDP_STATS`
+precedent (const-init explicit-zeroes literal, the E0015 law). Faces: `flatten() -> [PegCount; 84]`
+(the `get_counts` fold, `tcp_module.cc:455`), `tcp_count_stale_packet()` (the ONE-HOME
+`stale_packets` increment face), `tcp_get_counts()`, `tcp_stale_packets()`, `Default`.
+`src/stream/tcp/tcp_session.rs` — the inherent `TcpSession::count_stale_packet` rides the seat.
+`src/stream/tcp/mod.rs` — `pub mod tcp_stats`.
+
+**Deviation.** The full `Session` trait is NOT implemented on `TcpSession`: it requires `clear()` /
+`flow()` / `flow_mut()` backed by a `flow` back-pointer the ground `Session` base ctor supplies but
+`TcpSession` lacks. The ground-faithful behavior for this lever is the peg increment alone, so the
+inherent method carries it. The `Flow::session` field remains hardcoded `*mut TcpSession`
+(`flow.rs:239`) — the polymorphic session pointer is a separate caller-census lever (deferred).
+
+**Tests.** `tests/tcp_count_stale_packet_parity_test.rs` (NEW, 7 twins): ground-identity pin
+(`tcp_module.h` `69f12ffa…`/6323 B, `tcp_session.h` `b6b6b8c7…`/7768 B), the 84-field `flatten`
+fold head+tail, the zeroed seat, the +1/+3 increment law, the session-driven seat ride, and the
+`get_counts` width. Twin 7/7; full suite **3,933 / 0** (3,926 baseline + 7 new). Tripwire `t15`
+passes; no tripwire tokens in the new test file. Suite artifact `test_out41.txt`. Ground read-only
+verified (`flow_control.cc` MD5 `a914651ae31252a23f483181e3dabb12` / 806 L; `tcp_module.h`
+`69f12ffa621ba8814d574f53d15fc80e`; `tcp_session.h` `b6b6b8c774e751cfe1969a46d5b14cee`).
+
+**Suite baseline moves 3,926 -> 3,933.** Repo `e14073a..364ff0e`.

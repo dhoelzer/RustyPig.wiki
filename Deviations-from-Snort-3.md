@@ -5458,4 +5458,33 @@ the inherent `SnortConfig` methods. `FlowFace::set_state` folds via a safe ordin
 **Tests.** `tests/flow_set_key_parity_test.rs` +6. Twin 27/27; full suite **3,926 / 0**. The
 landing wc anchor (`snconf_parity_test.rs` `t10`) walked **2,953 -> 2,987** (the +34-L
 `ActiveConfigReadFace` block; the REPIN LAW walk-face rider); the `sfdaq` census pin (`t15`,
-13) is intact. Suite artifact `test_out40.txt`, `SUITE_EXIT=0`. Repo `323b58e..e14073a`.
+13) is intact. Suite artifact `test_out40.txt`, `SUITE_EXIT=0`. Repo `323b58e..e14073a`.---
+
+## Sub-lever #7 (`364ff0e`) — `TcpStats` seat + `count_stale_packet`: deviations
+
+**DEV — inherent `count_stale_packet`, not the `Session` trait.** Ground `TcpSession::count_stale_packet`
+(`tcp_session.h:129-130`) is a `Session` virtual override (`session.h:85` base no-op) that increments
+`tcpStats.stale_packets`. The Rust `Session` trait (`session.rs:21`) declares `count_stale_packet` as a
+default no-op, but implementing the FULL trait on `TcpSession` requires `clear()` / `flow()` /
+`flow_mut()` backed by a `flow` back-pointer the ground `Session` base ctor supplies
+(`session.h:188` `SessionBase { Flow* flow; }`) but `TcpSession` lacks. So this lever carries the
+ground-faithful peg increment as an INHERENT `TcpSession::count_stale_packet` method that rides the
+`tcp_stats.rs` seat, rather than a trait impl. The trait default stays a no-op (matching the ground
+base). Full `Session` trait adoption is a separate lever.
+
+**DEV — `TcpStats` seat is `thread_local`, not `extern THREAD_LOCAL`.** Ground
+`tcp_module.h:141` `extern THREAD_LOCAL struct TcpStats tcpStats;` (defined `tcp_module.cc:147`) is a
+C global. The Rust seat is a `thread_local RefCell` (the `udp_module.rs:122` `UDP_STATS` precedent),
+const-initialized with the explicit-zeroes literal (the E0015 law — `Default::default()` is NOT const).
+The 84-field order is verbatim ground order (`SESSION_STATS` 7 + 77 explicit), so the `flatten()` fold
+matches the ground `reinterpret_cast<PegCount*>(&tcpStats)` (`tcp_module.cc:455`) layout.
+
+**DEV — `Flow::session` stays hardcoded `*mut TcpSession`.** The ground stores a polymorphic `Session*`
+(`flow.h`); the Rust `Flow::session` (`flow.rs:239`) is hardcoded `*mut TcpSession`. Retyping it is a
+caller-census change (CALLER-CENSUS-BEFORE-SIGNATURE-CHANGE LAW) and is deferred — the
+`count_stale_packet` lever does not need the polymorphic pointer, only the TCP increment face.
+
+**Tests.** `tests/tcp_count_stale_packet_parity_test.rs` (NEW, 7 twins). Twin 7/7; full suite
+**3,933 / 0** (3,926 baseline + 7 new). Ground-identity pin `tcp_module.h` `69f12ffa…`/6323 B +
+`tcp_session.h` `b6b6b8c7…`/7768 B. Tripwire `t15` passes; no tripwire tokens in the new test file.
+Repo `e14073a..364ff0e`.
