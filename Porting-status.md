@@ -2007,3 +2007,10 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Also lands `update_uni_candidacy` (ground `flow.cc:500-512`) as a documented no-op (the `flow_con` THREAD_LOCAL global is not reachable from `Flow`).
 - Deviations: `DetectionEngine::onload(this)` leg omitted (requires a `DetectionEngineRuntime` seam which `Flow` cannot reach); `update_uni_candidacy` body omitted (ground `key` is a `const FlowKey*` null guard, Rust `key` is by-value so the guard is always false).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `4a2a660`.
+
+### Flow Inspector fields + Flow::clear + clear_* (2026-12-12, commit `d9aa884`)
+- Lands the five Inspector pointer fields on Flow (ground `flow.h:511-531`): `ssn_client`, `ssn_server`, `clouseau`, `gadget`, `assistant_gadget`, all null-initialised in `Flow::new()`.
+- Lands `Flow::clear(bool dump_flow_data)` (ground `flow.cc:227-248`) — full teardown: restart, set_state(SETUP), null the session inspectors, clouseau, gadget.
+- Lands `clear_clouseau` (`flow.h:349-353`), `clear_gadget` (`flow.h:372-379`), and `clear_assistant_gadget` (`flow.h:388-392`).
+- Deviations: Rust `Inspector` is an empty placeholder with no refcount, so all `rem_ref`/`add_ref`/`pin_survivor_flow_data`/`release_gadget` legs are no-ops.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `d9aa884`.
