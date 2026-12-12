@@ -3042,3 +3042,56 @@ verified (`flow_control.cc` MD5 `a914651ae31252a23f483181e3dabb12` / 806 L; `tcp
 `69f12ffa621ba8814d574f53d15fc80e`; `tcp_session.h` `b6b6b8c774e751cfe1969a46d5b14cee`).
 
 **Suite baseline moves 3,926 -> 3,933.** Repo `e14073a..364ff0e`.
+---
+
+## FlowControl `want_flow` + the `Stream::require_3whs`/`midstream_allowed` static faces (process-decomposition sub-lever #8, 2026-12-12)
+
+**Lever.** The process decomposition's no-flow gate rides `want_flow` (ground
+`flow_control.cc:402-464`, `static bool want_flow(PktType type, Packet* p, bool count_stats =
+true)`), which decides whether a packet WITHOUT a flow should start a new one (TCP only). Its
+call sites are `cc:541` (`if ( !want_flow(type, p) )`) and `cc:661`
+(`if ( !want_flow(flow->pkt_type, p, false) )`). The Rust blocker was that `want_flow` did not
+exist and its two `Stream` static dependencies (`require_3whs`, `midstream_allowed`) were absent.
+
+**Ported.** `src/flow/flow_control.rs` — the inherent `FlowControl::want_flow` (ground `static`
+file-private, so the twin rides the `__<name>_for_test` seam, the `__drop_stale_packet_for_test`
+precedent). It gates, in ground order: `type != PktType::TCP -> true` (cc:404); the `is_retry`
+drop leg (cc:407-418, `p->active->drop_packet(p)` force=false with NO `set_drop_reason`, then
+`disable_inspect=true`, `flow_log` + `no_flow_retry_packet`); the `is_rst` leg (cc:419-429,
+`no_flow_tcp_rst`); the `is_syn_only` leg (cc:431-441: `require_3whs()` OR `track_on_syn()` OR the
+`DECODE_TCP_MSS|TS|WS` bitwise-OR escape hatch); the `is_syn_ack() or dsize` midstream gate
+(cc:444-455, `Stream::midstream_allowed(p, true)`, `no_flow_midstream_reject`); and the fall-through
+(cc:457-464, `packet_flags |= PKT_FROM_CLIENT`, `no_flow_unwanted`).
+`src/flow/active_ctx.rs` — `want_flow_retry_drop` (the ctx-seat twin of the bare cc:410 drop leg,
+distinct from `drop_stale_packet` which sets `drop_reason "snort"`).
+`src/stream/stream.rs` — `Stream::require_3whs()` (`stream.h:232-234`
+`{ return get_network_policy()->hs_timeout >= 0; }`) and `Stream::midstream_allowed(p, alert)`
+(`stream.h:235` decl, `stream.cc:183-205` body).
+`src/main/policy.rs` — the RECORD seat `S_ACTIVE_NETWORK_POLICY` (the twin of the ground
+`static THREAD_LOCAL NetworkPolicy* s_network_policy`, `policy.cc:325`) + `active_network_policy_hs_timeout()`
+(cold None resolves to the ground NSDMI `hs_timeout = -1`, `policy.h:237`) +
+`set_active_network_policy()`. The Rust slot-lease `get_network_policy()` returns a slot index with
+no global `PolicyMap` to resolve it, so the record face rides a parallel seat.
+`src/framework/decode_data.rs` — the bare `DECODE_TCP_MSS`/`DECODE_TCP_TS`/`DECODE_TCP_WS` `u32`
+consts (`framework/decode_data.h:151-153` = `0x00002000`/`0x00004000`/`0x00008000`), the
+`want_flow` cc:438 bitwise-OR depends on them; the `packet.rs:216` `DECODE_FRAG` bare-const
+precedent.
+
+**Deviation.** The `midstream_allowed` `if (alert)` leg (`stream.cc:189-200`:
+`DetectionEngine::queue_event(GID_STREAM_TCP, STREAM_TCP_NO_3WHS)` + `stream_log`) is a recorded
+no-op seam: `DetectionEngine::queue_event` is the deferred detection monolith
+(`detection/detection_engine.h:96`, no Rust `queue_event` yet) and `stream_log` is a no-op stub
+(`stream_log_impl.rs:65`, no printf/varargs face). Under a cold policy `midstream_allowed` returns
+true at `stream.cc:186` (`t < 0`), so the alert leg is not reached on the default posture. The
+`S_ACTIVE_NETWORK_POLICY` seat has no producer yet (cold), matching the ground cold `nullptr` NSDMI.
+
+**Tests.** `tests/want_flow_parity_test.rs` (NEW, 10 twins): ground-triple identity pin
+(`flow_control.cc` `a914651a…`/24429 B, `stream.cc` `eab3ca3c…`/29971 B, `stream.h`
+`c6bf6b8d…`/11580 B), the non-TCP/RST/SYN-only-cold/SYN-only+MSS/fall-through/PKT_FROM_CLIENT/
+SYN-ACK-cold decision branches, the cold `require_3whs` seat, the cold `midstream_allowed`, and the
+DECODE const values. Twin 10/10; full suite **3,943 / 0** (3,933 baseline + 10 new). Tripwire
+`t15`/`t10` pass; no tripwire tokens in the new test file. Ground read-only verified
+(`flow_control.cc` MD5 `a914651ae31252a23f483181e3dabb12` / 806 L; `stream.cc`
+`eab3ca3c4af37f23c3c6bcc81dd4a294` / 1063 L; `stream.h` `c6bf6b8deca24e2eea9273021b6338d3` / 288 L).
+
+**Suite baseline moves 3,933 -> 3,943.** Repo `364ff0e..315ae19`.

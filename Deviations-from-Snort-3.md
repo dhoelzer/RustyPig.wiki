@@ -5488,3 +5488,48 @@ caller-census change (CALLER-CENSUS-BEFORE-SIGNATURE-CHANGE LAW) and is deferred
 **3,933 / 0** (3,926 baseline + 7 new). Ground-identity pin `tcp_module.h` `69f12ffa…`/6323 B +
 `tcp_session.h` `b6b6b8c7…`/7768 B. Tripwire `t15` passes; no tripwire tokens in the new test file.
 Repo `e14073a..364ff0e`.
+---
+
+## `want_flow` lever deviations (process-decomposition sub-lever #8, 2026-12-12)
+
+**DEV — `want_flow` is an inherent `FlowControl` method, not a file-static.** The ground
+`want_flow` (`flow_control.cc:402`) is a `static` file-private function. The Rust twin is an
+inherent `FlowControl::want_flow` (the `__drop_stale_packet_for_test` seam precedent). It is
+`pub unsafe fn` (raw-pointer `Packet*` semantics); the caller guarantees non-null `p`,
+`p.ptrs.tcph`, `p.context` and `p.context->conf`.
+
+**DEV — the retry-leg drop rides the ctx seat.** The ground cc:410 `p->active->drop_packet(p)`
+derefs `p->active` directly. The Rust twin routes through `active_ctx::want_flow_retry_drop`
+(the DEVIATION 1 explicit-active pattern), capturing the `active` pointer BEFORE
+`PacketFace::new(p)` borrows `*p` (the E0503 borrow-checker law). The retry leg sets NO
+`drop_reason` — distinct from `drop_stale_packet` (cc:490) which sets `"snort"`.
+
+**DEV — `require_3whs`/`midstream_allowed` read a RECORD seat, not the slot-lease.** The ground
+`Stream::require_3whs` (`stream.h:233`) and `midstream_allowed` (`stream.cc:185`) deref the
+`static THREAD_LOCAL NetworkPolicy* s_network_policy` record (`policy.cc:325`). The Rust
+slot-lease `get_network_policy()` (`policy.rs:1020`) returns a slot index with no global
+`PolicyMap` to resolve it in the free-function world. So this lever adds a PARALLEL record seat
+`S_ACTIVE_NETWORK_POLICY` (`RefCell<Option<NetworkPolicy>>`) + `active_network_policy_hs_timeout()`;
+cold (None) resolves to the ground NSDMI `hs_timeout = -1` (`policy.h:237`) so `require_3whs()`
+reads false, matching the ground cold `nullptr` posture. The seat has no producer yet (cold); the
+ground warms `s_network_policy` at `policy.cc:207/:391/:424/:430` and `shell.cc:631/:820`.
+
+**DEV — the `midstream_allowed` alert leg is a no-op seam.** `want_flow` cc:446 calls
+`Stream::midstream_allowed(p, true)` (alert=true), so the `if (alert)` leg (`stream.cc:189-200`:
+`DetectionEngine::queue_event(GID_STREAM_TCP, STREAM_TCP_NO_3WHS)` + `stream_log`) IS reachable.
+But `DetectionEngine::queue_event` is the deferred detection monolith
+(`detection/detection_engine.h:96`, no Rust `queue_event`) and `stream_log` is a no-op stub
+(`stream_log_impl.rs:65`, no printf/varargs face — the ground message is formatted). Under a cold
+policy `midstream_allowed` returns true at `stream.cc:186` (`t < 0`), so the alert leg is not
+reached on the default posture. Both faces are recorded as no-op seams in the twin docblocks.
+
+**DEV — `DECODE_TCP_MSS/TS/WS` are bare `u32` consts, not enum variants.** The `want_flow` cc:438
+bitwise-OR (`p->ptrs.decode_flags & (DECODE_TCP_MSS | DECODE_TCP_TS | DECODE_TCP_WS)`) needs bare
+`u32`s; the `DecodeFlags` enum (`decode_data.rs:105-107`) carries the same values as variants but
+is not OR-able. The bare consts (`framework/decode_data.h:151-153`) follow the `packet.rs:216`
+`DECODE_FRAG` bare-const precedent. Values verbatim ground.
+
+**Tests.** `tests/want_flow_parity_test.rs` (NEW, 10 twins). Twin 10/10; full suite **3,943 / 0**
+(3,933 baseline + 10 new). Ground-triple pin `flow_control.cc` `a914651a…`/24429 B + `stream.cc`
+`eab3ca3c…`/29971 B + `stream.h` `c6bf6b8d…`/11580 B. Tripwire `t15`/`t10` pass; no tripwire tokens
+in the new test file. Repo `364ff0e..315ae19`.
