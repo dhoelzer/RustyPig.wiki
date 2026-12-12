@@ -5806,3 +5806,7 @@ No deviations from Snort. The five landed faces (`ACTION_RST`, `get_tcp_state`, 
 ### TSD talker/listener retype (b18e110) — no deviations
 
 No deviations from Snort. The retyped `talker`/`listener` fields and the four landed faces (`get_listener`, `set_listener`, `get_talker`, `set_talker`) match ground `tcp_segment_descriptor.h:171-182` verbatim. The prior `*mut u8` placeholder was itself a documented deviation; it is now discharged.
+
+### Normalizer cluster unit 1 (2467fcf) — no deviations
+
+No deviations from Snort. `TcpNormalizerState`, `NormStatus`, and `RstStatus` match ground `tcp_normalizer.h:38-69` verbatim (field order, types, and default member initializers).
