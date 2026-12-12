@@ -3479,3 +3479,19 @@ Lands `TcpStreamTracker::init_tcp_state` (ground `tcp_stream_tracker.cc:280-314`
 Verification: twin `tcp_setup_parity_test` 16/16 (+3: posture legs, scalar legs, setup routing); `snconf_parity_test` 15/15; `cargo build --release` 0 warnings; full suite `test_out58.txt` 497 result lines / 4,042 passed / 0 failed (baseline 4,039 + 3); ground md5s unchanged (7 files incl. `tcp_stream_tracker.cc/.h`); diff tripwire scan clean (255 added lines).
 
 No deviations from Snort in this lever.
+### RST building-block faces — `update_session_on_rst` precursors CLOSED at `73c6128`
+
+Lands the five deterministic scalar faces the future `TcpSession::update_session_on_rst` (ground `tcp_session.cc:523-554`) depends on. The full family stays blocked: `TcpSegmentDescriptor` talker/listener are `*mut u8` placeholders (`tcp_segment_descriptor.rs:78/:81`), plus the normalizer legs (`trim_rst_payload`, `is_tcp_ips_enabled`) and `update_perf_base_state`'s `FLOW_STATE_CHANGE` publisher seat.
+
+Faces (all ground-verified):
+- `ACTION_RST = 0x00000001` — `tcp_stream_tracker.rs`, ground `tcp_defs.h:34` (ONE-HOME next to `ACTION_NOTHING`).
+- `TcpStreamTracker::get_tcp_state` — h:110-111.
+- `TcpStreamTracker::set_tcp_state` — h:113-114.
+- `TcpStreamTracker::update_on_rst_sent` — `tcp_stream_tracker.cc:941-945` (`tcp_state = TCP_CLOSED; rst_pkt_sent = true`).
+- `TcpSession::set_pkt_action_flag` — `tcp_session.h:112-113` (`pkt_action_mask |= flag`).
+
+One twin cite self-corrected during verification: the ctor-init seat for `pkt_action_mask` is `tcp_session.h:140` (`= ACTION_NOTHING`), not `session.h:94` (blank line) — caught by the CITE-VERIFY LAW.
+
+Verification: twin `tcp_setup_parity_test` 20/20 (+4: state round trip, `update_on_rst_sent` ORDER-INDEPENDENT, `ACTION_RST` constant, flag OR-accumulation incl. second flag); `snconf_parity_test` 15/15; `cargo build --release` 0 warnings; full suite `test_out59.txt` 497 result lines / 4,046 passed / 0 failed (baseline 4,042 + 4); diff tripwire scan clean (91 added lines); ground md5s unchanged (5 files incl. `tcp_stream_tracker.cc/.h`, `tcp_session.cc/.h`, `tcp_defs.h`).
+
+No deviations from Snort in this lever.
