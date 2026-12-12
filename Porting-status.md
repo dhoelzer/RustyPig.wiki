@@ -2289,3 +2289,23 @@ Parity: `tests/expect_flow_parity_test.rs` +6 tests (identity + sorted-insert +
 replace-on-equal + get/find/miss + clear + reset-seat). No forbidden joined
 doc-tokens (tripwire pin 12 intact). Full suite 3846 passed / 0 failed /
 0 ignored, zero SIGSEGV.
+
+### ExpectCache sub-lever 2 ported (2026-12-12, commit `f86af84`)
+
+`src/flow/expect_cache.rs` rewritten from a unit-struct placeholder to the REAL instance type, mirroring ground `flow/expect_cache.h` (95 L / md5 `d08a87ac298dc6b87a4d3b1f30e317b3`) + `flow/expect_cache.cc` (484 L / md5 `648414b06b2ef558c36f5475e8b0e328`):
+
+- **`ExpectNode`** (expect_cache.cc:118-131) with ground defaults (expires 0, count 0, snort_protocol_id UNKNOWN, head/tail null).
+- **`ExpectNode::clear(&mut ExpectFlow*)`** (cc:134-146): walks the ExpectFlow chain, clears each entry's data, threads the emptied nodes onto the free list; resets tail/count.
+- **`ExpectCache::new(max)`** ctor (cc:283-306): `ZHash(-MAX_HASH, 64, 1, true)` (ground defaults lru_count=1, recycle=true made explicit), node arena `Vec<ExpectNode>`, each node pushed via `ZHash::push` (free-list seat — mirrors ground `ZHash::push` which does NOT link into the table), and the `max * MAX_LIST` ExpectFlow pool preallocated onto the free list via boxed entries so raw pointers stay valid.
+- **`prune_lru`** (cc:149-157, private like ground): `lru_first` -> `node->clear(free_list)` -> `hash_table->release` -> `++prunes`. The empty-LRU leg returns instead of asserting (ground `assert(node)` has no Rust counterpart; documented).
+- Counter getters + `reset_stats` (h:57-68) ported; constants MAX_HASH 1021 / MAX_LIST 8 / MAX_DATA 4 / MAX_WAIT 300 pinned.
+- `add_flow` (cc:335-473) / `check` (cc:474-483) remain documented placeholders pending the next sub-lever.
+- **Documented deviation**: node INDEX stored as the ZHash payload instead of raw `ExpectNode*`; lookups recover the node by index.
+
+Supporting changes:
+- `src/hash/zhash.rs`: new `ZHash::release` pass-through (xhash.cc:411) so `prune_lru` can mirror ground `hash_table->release()`.
+- `src/flow/expect_flow.rs`: dropped unused `c_void` import.
+
+Twin updated in the same lever: `tests/expect_cache_parity_test.rs` replaces the old static-method placeholder pin with the instance-method face plus new tests (constants pin, empty-LRU prune no-op, `ExpectNode::clear` chain threading). Tripwire census unaffected (no joined dir-tokens in `tests/`).
+
+Suite: **478 binaries, 3849 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s). Ground tree untouched.
