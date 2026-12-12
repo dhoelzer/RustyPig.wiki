@@ -2070,3 +2070,12 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - DEVIATION: ground allocates with `new Layer` + `new uint8_t[]`; Rust uses `Box::into_raw` + `Vec::leak` (`std::mem::forget` to prevent drop).
 - Unblocked by `Packet::layers` field (`f5d109d`) and `Packet::get_mpls_layer` (`7a8e7c9`).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `1966879`.
+
+### Packet::set_outer_ip_api + Flow::set_ttl (2026-12-12, commit `c1d9df1`)
+- Adds `Packet::set_outer_ip_api(&self, api, curr_layer)` → `bool` (ground `layer.cc:391-434`).
+- Walks `p->layers` from `curr_layer` outward-to-inward, matching `ETHERTYPE_IPV4`/`IPIP` or `ETHERTYPE_IPV6`/`IPV6`, calling `api.set_ip4`/`set_ip6` on the first IP layer found.
+- Adds `Flow::set_ttl(&mut self, p, client)` (ground `flow.cc:395-428`).
+- Reads outermost IP layer TTL via `set_outer_ip_api` and inner TTL via `p->ptrs.ip_api.ttl()`, storing into per-direction TTL fields.
+- Returns `false` / leaves TTLs at 0 until the decoder populates `p->layers`.
+- Unblocks the TTL leg of the Flow port.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `c1d9df1`.
