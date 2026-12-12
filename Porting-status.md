@@ -2161,3 +2161,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - 5c4d6ec routed stream_get_flow/new_flow through flow_control.rs's FlowControl::with_flow_con seat, but the rest of stream_impl.rs uses the module-local FLOW_CON seat installed by flow_con_init. Both seats currently have no production installer, but mixing them would diverge once either is wired.
 - stream_get_flow / stream_new_flow now go through flow_con_get() with a null-key guard, matching stream_delete_flow.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `3e0d7fa`.
+
+### Stream::prune_flows + FlowControl::prune_multiple (2026-12-12, commit `ccbb46d`)
+- stream_prune_flows returned false unconditionally ("flow_con not available"). FlowCache::prune_multiple already existed; the FlowControl wrapper and Stream face were the missing layer.
+- `FlowControl::prune_multiple` (h :77; cc:178-179): delegate to cache.prune_multiple.
+- `stream_prune_flows` (stream.cc:405-411): null-guard on the FLOW_CON seat, then prune_multiple(Memcap, false); C++ returns the unsigned count as a bool (count != 0), so the Rust leg is pruned != 0.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `ccbb46d`.
