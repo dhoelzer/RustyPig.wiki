@@ -2189,3 +2189,11 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added FlowCache faces: `excess_to_allowlist_count` field (h:225), `get_excess_to_allowlist_count` (h:140-141), `uni_flows_size` / `uni_ip_flows_size` (h:136-137; cc:928-936).
 - Wired FlowControl delegates as instance methods: get_flows / get_num_flows (DEVIATION: ground uses a separate num_flows counter, Rust returns cache.flows_size()), get_allowlist_flow_count (get_lru_flow_count(ALLOWLIST_LRU_INDEX)), get_excess_to_allowlist_count, get_total_prunes / get_prunes / get_proto_prune_count (PktType as u8), get_total_deletes / get_deletes / clear_counts (cache.reset_stats), get_uni_flows / get_uni_ip_flows.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `a41befe`.
+
+### FlowControl get_flow_cache + released-mem delegates (2026-12-12, commit `7cb7c78`)
+- Three more trivial FlowControl getters were placeholders; ground (flow_control.h:92-93, 116-117; cc:99-103) returns the cache pointer and delegates the released-mem getters to FlowCache.
+- `get_flow_cache` (h:92-93): returns a pointer to the inline cache field (DEVIATION: ground returns `FlowCache* cache`; Rust holds the cache by value; SAFETY note added).
+- `get_released_max_flow_mem` / `get_released_total_flow_mem` (cc:99-103): delegate to cache.
+- Updated the FlowControl struct docblock to list landed vs blocked faces.
+- Remaining FlowControl placeholders all blocked on un-landed deps: delete_flows (delete_active_flows / ActiveSuspendContext), add_expected_ignore / add_expected / get_exp_cache / init_exp / init_proto (ExpectCache).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `7cb7c78`.
