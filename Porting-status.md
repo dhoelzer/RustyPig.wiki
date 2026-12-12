@@ -2142,3 +2142,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `FlowHashKeyOps` gains the `hardener` field (ground inherits it from HashKeyOperations).
 - flow_key_parity_test updated to ground semantics (real SnortConfig for init_vlan/init_mpls; is_equal(key,key) now true).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `cc066a3`.
+
+### Stream::set_snort_protocol_id_from_ha (2026-12-12, commit `45e5817`)
+- stream_impl.rs: null-guard; skip if ssn_state.snort_protocol_id already set (!= UNKNOWN); derive ipprotocol via stream_set_ip_protocol when 0; store the id; flag flags.snort_proto_id_set_by_ha only for real ids (not UNKNOWN/INVALID).
+- Reuses existing stream_set_ip_protocol + SNORT_PROTO_* / UNKNOWN_PROTOCOL_ID / INVALID_PROTOCOL_ID constants.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `45e5817`.
