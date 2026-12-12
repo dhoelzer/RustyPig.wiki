@@ -5810,3 +5810,7 @@ No deviations from Snort. The retyped `talker`/`listener` fields and the four la
 ### Normalizer cluster unit 1 (2467fcf) — no deviations
 
 No deviations from Snort. `TcpNormalizerState`, `NormStatus`, and `RstStatus` match ground `tcp_normalizer.h:38-69` verbatim (field order, types, and default member initializers).
+
+### NormFlags + NormMode seat (c3994f5) — no deviations
+
+No deviations from Snort. The 26 `NormFlags` constants and the `NormMode` enum match ground `normalize.h:24-64` verbatim. The `NORM_MODE_MAX` sentinel is not re-declared in the Rust `NormMode` enum — it rides the existing `NORM_MODE_MAX` const in `norm_stats.rs:27` per the ONE-HOME law (ground h:64).
