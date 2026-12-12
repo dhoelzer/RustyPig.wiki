@@ -3523,3 +3523,15 @@ Phase D #20: the first unit of the normalize seat (ground `normalize.h` 77 L, pr
 This unblocks the TCP normalizer init legs (`tcp_normalizers.cc:610-617`) which read `tns.tcp_ips_enabled = Normalize_IsEnabled(NORM_TCP_IPS)` etc.
 
 Verification: new twin `normalize_parity_test.rs` 3/3 (header identity md5 `ccf0767bd47b4ecfb76de9f3103198fa` + 26 flag values + NormMode values); build 0 warnings; suite `test_out62.txt` 498 lines / 4,051 passed / 0 failed; tripwire clean.
+
+### TcpNormalizerPolicy pure getters landed — normalizer cluster unit 2 CLOSED at `0576067`
+
+Phase D #21: the policy wrapper's `tns`-only getters (ground `tcp_normalizers.h:112-149`).
+
+Landed in `tcp_normalizers.rs`:
+- `struct TcpNormalizerPolicy { norm: *mut Normalizer, tns: TcpNormalizerState }` — the two seats (`h:152-153`). `norm` points at the existing `Normalizer` stub type until the full virtual base + factory land (documented deviation).
+- 13 pure getters, each cite-verified to `h:112-149`: `get_norm_policy`, `is_paws_drop_zero_ts`, `get_paws_ts_fudge`, `get_opt_block`, `get_strip_ecn`, `get_tcp_block`, `get_trim_rst`, `get_trim_syn`, `get_trim_mss`, `get_trim_win`, `is_tcp_ips_enabled`, `handling_timestamps`, `get_timestamp_flags`.
+
+These are the legs `update_session_on_rst` reads (`is_tcp_ips_enabled`, `h:142`). The forwarding faces (`apply_normalizations`, `trim_*_payload`, ...) are deferred — they need the factory + 15 concrete policy classes.
+
+Verification: twin `normalizer_policy_getters` (`tcp_setup_parity_test.rs`) 23/23 (defaults + ORDER-INDEPENDENT dirty-then-track); build 0 warnings; suite `test_out63.txt` 498 lines / 4,052 passed / 0 failed; tripwire clean.
