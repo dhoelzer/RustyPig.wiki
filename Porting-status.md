@@ -2133,3 +2133,12 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `init_groups` (cc:207-223): swap groups on reversed keys; both DAQ_PKTHDR_UNKNOWN when group_used is false.
 - `init_address_space` (cc:199-205): DEVIATION (faithful) — ground assigns to the PARAMETER, not the field, so it is a no-op in C++; the Rust port reproduces the no-op.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `2bc0030`.
+
+### FlowHashKeyOps::do_hash / key_compare + FlowKey::is_equal (2026-12-12, commit `cc066a3`)
+- do_hash returned 0 and key_compare returned false — correctness landmines for the flow cache (every lookup collides). is_equal also returned false.
+- `do_hash` (cc:379-430): bob-jenkins accumulate+mix+finalize over the key's u32 words, fixed hardener 133824503. DEVIATION: ground memcpy's the FlowKey (C layout); Rust is repr(Rust), so words are built explicitly (UB-free). Hash is distribution-only.
+- `key_compare` (cc:432-435): null-guard then FlowKey::is_equal.
+- `is_equal` (flow_key.h:110-113): ground memcmp's the struct; Rust compares field-wise over the same logical members.
+- `FlowHashKeyOps` gains the `hardener` field (ground inherits it from HashKeyOperations).
+- flow_key_parity_test updated to ground semantics (real SnortConfig for init_vlan/init_mpls; is_equal(key,key) now true).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `cc066a3`.
