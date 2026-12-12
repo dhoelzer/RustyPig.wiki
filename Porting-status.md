@@ -2037,3 +2037,8 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Lands `finalize_trust(&mut Active)` (`flow.h:442-445`) — delegates to `DeferredTrust::finalize`.
 - Deviations: `DataBus::publish` is a placeholder (no-op). `DeferredTrust::finalize` takes `*mut c_void` in Rust (ground takes `Active&`); the pointer cast is safe because `Active` is a plain struct.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `3acecc4`.
+
+### Flow::fetch_add_inspection_duration (2026-12-12, commit `4b48afd`)
+- Lands `fetch_add_inspection_duration()` (`flow.cc:257-275`) — returns the current inspection duration; the `inspected_packet_count` guard is landed faithfully.
+- Deviation: ground's `DetectionEngine::get_context()` leg (which adds elapsed time since the last inspection start) is omitted because Flow cannot reach a `DetectionEngineRuntime` — same blocker as `restart`'s onload leg.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `4b48afd`.
