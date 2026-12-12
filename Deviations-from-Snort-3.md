@@ -5613,4 +5613,27 @@ branch remains deferred (carried blocker).
 **This completes the `count_stale_packet` protocol family** (TCP/UDP/ICMP/IP).
 
 **Tests.** New `tests/ip_count_stale_packet_parity_test.rs` (6 twins). Twin 6/6; full suite
-**3,971 / 0**. Repo `61e85b2..95354d2`.
+**3,971 / 0**. Repo `61e85b2..95354d2`.---
+
+**`FlowControl::update_stats` — ONE recorded deviation (the `pktlen` field seat).**
+
+The port is otherwise faithful: the client/server branch structure, the `is_from_client()`
+direction test, and the four counter increments (`client_pkts`/`client_bytes`/`server_pkts`/
+`server_bytes`) map 1:1 onto ground `flow_control.cc:752-764`.
+
+**The deviation:** ground reads `p->pktlen`, a DIRECT `Packet` member (`packet.h:162
+`uint32_t pktlen = 0;` "raw packet data length", set at packet_manager.cc:244). The Rust
+`Packet` has no dedicated `pktlen` field — it carries `caplen`/`len` (packet.rs:9-10), both
+seeded from `data.len()` in `Packet::new` (packet.rs:322-326). The port maps ground `pktlen`
+onto `p.len`, the Rust Packet's raw-data-length seat. This is the faithful 1:1 mapping because
+`p.len` is exactly the raw packet data length the Rust port tracks. A secondary note: `p.len`
+is `u32` while `flowstats` byte counters are `u64` (flow.h:149-150), so the increment carries an
+explicit `as u64` cast (ground's `+=` widens implicitly; Rust requires the cast). Recorded here
+and in the docblock of `update_stats`.
+
+**No production caller yet** — `update_stats` is called only from the deferred per-flow `process`
+overload (cc:700 + cc:727), which remains a multi-lever. The face is `pub` so the future overload
+and a twin can reach it.
+
+**Tests.** New `tests/update_stats_parity_test.rs` (5 twins). Twin 5/5; full suite
+**3,976 / 0**. Repo `95354d2..0e280ab`.

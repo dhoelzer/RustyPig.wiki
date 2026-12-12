@@ -3240,4 +3240,33 @@ increment seat + the `Session::count_stale_packet` override.
 seat, ground source anchors. Twin 6/6; tripwire `t15`/`t10` pass. Full suite **3,971 / 0**.
 Ground read-only verified (`ip_session.h` MD5 `cf996191eefa49b476dd06bd9fa57ab7` / 115 L).
 
-**Suite baseline moves 3,965 -> 3,971.** Repo `61e85b2..95354d2`.
+**Suite baseline moves 3,965 -> 3,971.** Repo `61e85b2..95354d2`.---
+
+## `FlowControl::update_stats` helper (sub-lever #14)
+
+**Landed.** The per-flow packet/byte counter bump (`flow_control.cc:752-764`) is ported as an
+inherent `pub fn FlowControl::update_stats(flow, p)` (`src/flow/flow_control.rs`), mirroring the
+`restart_inspection` sibling. It is a prerequisite of the deferred per-flow `process` overload,
+which calls it at cc:700 (the INSPECT branch) and cc:727 (the SETUP branch).
+
+**Ported faces (line-cited against the ground).**
+- cc:754-757 client branch — `p->is_from_client()` -> `flow->flowstats.client_pkts++` and
+  `client_bytes += p->pktlen`.
+- cc:758-762 server branch — else `server_pkts++` / `server_bytes += p->pktlen`.
+- decl `flow_control.h:122` `void update_stats(snort::Flow*, snort::Packet*);`.
+
+**DEVIATION (recorded on BOTH pages).** Ground reads `p->pktlen` — a DIRECT `Packet` member
+(`packet.h:162` `uint32_t pktlen = 0;` "raw packet data length", set at packet_manager.cc:244
+from the DAQ raw length). The Rust `Packet` carries no dedicated `pktlen` field; it carries
+`caplen`/`len` (packet.rs:9-10), both seeded from `data.len()` in `Packet::new`
+(packet.rs:322-326). `p.len` is the raw packet data length the Rust port tracks, so it is the
+faithful 1:1 seat for ground `pktlen`. `p.len` is u32 and `flowstats` byte counters are u64
+(flow.h:149-150), so the increment carries an explicit `as u64` (ground's `+=` widens
+implicitly).
+
+**Tests.** New `tests/update_stats_parity_test.rs` (5 twins): ground identity, client branch,
+server branch, accumulation, ground source anchors. Twin 5/5; tripwire `t15`/`t10` pass. Full
+suite **3,976 / 0**. Ground read-only verified (`flow_control.cc` MD5
+`a914651ae31252a23f483181e3dabb12` / 806 L / 24429 B).
+
+**Suite baseline moves 3,971 -> 3,976.** Repo `95354d2..0e280ab`.
