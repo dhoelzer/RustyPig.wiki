@@ -2897,3 +2897,44 @@ landed. Remaining legs — `log_stale_packet`/`drop_stale_packet`/
 `count_stale_packet`, `stale_flow_cleanup`, `want_flow` (blocked on
 `Stream::require_3whs`/`midstream_allowed` + `DetectionEngine::queue_event`),
 HA `import`, and the `process` body — are next.
+
+## FlowControl::log_stale_packet — process-decomposition sub-lever #4 (`b3b4334`, 2026-12-12)
+
+Ground `flow_control.cc:467-479` `static void log_stale_packet(snort::Packet *p,
+snort::Flow *flow, bool drop_packet)`. Renders the packet and flow timestamps
+via `ts_print` into `TIMEBUF_SIZE` buffers, then emits the drop/disabled notice
+through `flow_log`.
+
+Rust seats:
+- `ts_print` (`utils/util.rs:86`) — `&TimeCfg`, `(tv_sec: i64, tv_usec: u32)`
+  -> `String`. `TimeCfg::default()` is the all-zero C-default shim (thiszone=0,
+  utc off, year off — util.rs:61-67).
+- `flow_log` (`stream/stream_log_impl.rs:88`) — the house's declared no-op
+  tracer/DAQ sink (DEVIATION row 17z); it takes one `&str`.
+
+**DEVIATIONS:**
+1. ground `ts_print(const struct timeval*, char buf[TIMEBUF_SIZE])` writes into
+   a caller buffer; the Rust `ts_print` returns an owned `String` (no buffer,
+   no `TIMEBUF_SIZE` copy). Same formatted output.
+2. ground `flow_log(fmt, ...)` is variadic; the Rust `flow_log(&str)` is the
+   pre-formatted single string the house already lands (flow_cache.rs:374). The
+   `%s` timestamp substitutions are done here with `format!`.
+3. `p->pkth->ts.usec` is `i64` in the Rust `DAQ_PktHdr_t` (`ips_context.rs:108`);
+   `ts_print` wants `u32`, so it is cast.
+
+**New twin tests (+2, `flow_set_key_parity_test.rs` now 18/18):**
+`log_stale_packet_drop_branch_no_panic`, `_disabled_branch_no_panic`. `flow_log`
+is a no-op sink, so the twin verifies the function runs without panic on both
+branches (the only observable behaviour the sink permits).
+
+**Verification:** builds green (63 pre-existing E0133 unchanged). Full suite
+SUITE_EXIT=0, 3,917 passed / 0 failed (baseline 3,915 + 2). Ground tree untouched.
+
+**Process-decomposition ledger:** set_key (#1, `5b01f09`), is_bidirectional
+(#2, `7ab0fe9`), stats seat (infra, `8755180`), is_packet_stale (#3, `c2fa247`),
+log_stale_packet (#4, `b3b4334`) landed. Remaining legs — `drop_stale_packet`
+(blocked on `Active::drop_packet` signature + `PacketTracer::is_active`
+static), `stale_flow_cleanup` (needs `DAQ_PKT_FLAG_NEW_FLOW` + `cache->release`
++ `ActiveSuspendContext`), `want_flow` (blocked on `Stream::require_3whs`/
+`midstream_allowed` + `DetectionEngine::queue_event`), HA `import`, and the
+`process` body — are next.
