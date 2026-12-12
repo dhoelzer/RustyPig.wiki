@@ -2435,3 +2435,30 @@ stable + non-null after init). Tripwire census clean (pin 12 intact).
 
 Suite: **478 binaries, 3854 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s,
 `test_out25.txt`). Ground tree untouched.
+
+### Stream expected-flow delegates ported (2026-12-12, commit `4b6ce10`)
+
+Two thin `Stream`-face delegates onto the `FlowControl` expected-flow
+methods landed in `7e82167`. Ground `stream.cc:250-260`, `:417-428`.
+
+- **`stream_ignore_flow(...)`** → `FlowControl::add_expected_ignore` via the
+  `flow_con` TLS seat (ground cc:250-260). DEVIATION: ground `assert(flow_con)`
+  aborts on a null seat; Rust returns `-1` when `flow_con` is unset — a safety
+  guard.
+- **`stream_set_snort_protocol_id_expected(...)`** → `FlowControl::add_expected`
+  with the supplied tail args (ground cc:417-428). Same null-seat guard.
+
+This closes the DAQ expected-flow plumbing chain:
+`Stream::ignore_flow` / `Stream::set_snort_protocol_id_expected` →
+`FlowControl::add_expected_ignore` / `add_expected` → real
+`ExpectCache::add_flow` (sub-lever 4). The `init_exp` allocation, the
+`exp_cache` `Option` field, and both delegates are now all in place.
+
+Twin: new `tests/stream_ignore_flow_parity_test.rs` (3 tests) — both
+delegates return -1 before `flow_con_init` (null-seat guard);
+`stream_ignore_flow` reaches `FlowControl::add_expected_ignore` after
+`flow_con_init` (exp_cache unset → -1), proving the delegate is wired
+through the seat.
+
+Suite: **479 binaries, 3857 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s,
+`test_out26.txt`). Ground tree untouched.
