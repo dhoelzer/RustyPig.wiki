@@ -2020,3 +2020,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Deviations: Rust `Inspector` is an empty placeholder with no refcount, so all `rem_ref`/`add_ref`/`pin_survivor_flow_data`/`release_gadget` legs are no-ops.
 - `set_clouseau` has a documented ground null-deref bug (unconditional `clouseau->add_ref()` after assignment); Rust avoids it.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `4968eed`.
+
+### Flow data/service/deferred_trust + set_data/clear_data + trust faces (2026-12-12, commit `9a38a0d`)
+- Lands three new fields on Flow: `data` (`flow.h:532`), `service` (`flow.h:533`), `deferred_trust` (`flow.h:493`).
+- Lands `set_data` (`flow.h:395-401`), `clear_data` (`flow.h:403-407`), and the trust faces: `set_deferred_trust`, `cannot_trust`, `try_trust`, `stop_deferring_trust`, `trust_is_deferred`.
+- Deviations: Rust `Inspector` is an empty placeholder with no refcount, so all `rem_ref`/`add_ref` legs are no-ops. `set_data` has a documented ground null-deref bug (unconditional `data->add_ref()` after assignment); Rust avoids it.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `9a38a0d`.
