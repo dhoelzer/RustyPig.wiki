@@ -2167,3 +2167,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `FlowControl::prune_multiple` (h :77; cc:178-179): delegate to cache.prune_multiple.
 - `stream_prune_flows` (stream.cc:405-411): null-guard on the FLOW_CON seat, then prune_multiple(Memcap, false); C++ returns the unsigned count as a bool (count != 0), so the Rust leg is pruned != 0.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `ccbb46d`.
+
+### FlowCache/FlowControl::set_flow_cache_config (2026-12-12, commit `40d0bc7`)
+- set_flow_cache_config was a placeholder on FlowControl and absent from FlowCache. Ground is a trivial config copy.
+- `FlowCache::set_flow_cache_config` (flow_cache.h:122-124): config = cfg.
+- `FlowControl::set_flow_cache_config` (cc:110-111): delegate cache.set_flow_cache_config(cfg.clone()).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `40d0bc7`.
