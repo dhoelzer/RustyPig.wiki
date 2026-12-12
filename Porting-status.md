@@ -2658,3 +2658,56 @@ full suite SUITE_EXIT=0, 481 result lines all ok, **3875 passed / 0 failed** (wa
 
 No ground writes. Ground tree `/opt/data/snort3-src` and `/opt/data/libdaq`
 untouched (read-only). Commit `9bb9478` pushed (`c2f2476..9bb9478`); repo clean.
+
+## Phase D #13 — allowlist-on-excess admission cluster (commit `bb938ee`)
+
+Landed the `ALLOWLIST_MOVE_ON_EXCESS` cluster from `flow_cache.cc:720-823`,
+the ground HA standby face, and the matching config fields.
+
+**`src/flow/flow_config.rs`**: `FlowCacheConfig` gains
+`move_to_allowlist_on_excess: bool` + `allowlist_max_excess_flows: u32`
+(`flow_config.h:40-41`). Deviation docblock records that the ground macro is a
+CMake option (`create_options.cmake:23` OFF by default;
+`configure_options.cmake:27-28` forces it ON for unit tests) and is ported as
+data-driven config gates instead. `allowlist_test_force_enable`
+(`flow_config.h:44`) is stream-module-only and deliberately unported.
+
+**`src/flow/flow_cache.rs`**: `ALLOWLIST_ADMISSION_SCAN_CAP = 8`
+(`flow_cache.h:49-51`); `allocate()` calls `allowlist_on_excess_check(timestamp)`
+before the prune cascade (`cc:187-189`); `prune_one` refactored onto the named
+helper `handle_allowlist_pruning` with a Rust tuple `(handled, flow_handled)`
+replacing the C++ `bool&` out-param (`cc:461-466`, `cc:808-823`) — correcting
+the previous divergent inline branch so allowlist+EXCESS/MEMCAP now falls
+through to `release()` exactly as ground does. New cluster:
+`is_allowlist_on_excess` (`h:170-178`), `is_excess_admission_eligible`
+(`cc:721-728`), `FlowCache::allowlist_on_excess` (`cc:733-753`),
+`FlowCache::allowlist_on_excess_check` (`cc:755-806`). The `expired` term keeps
+ground's and/or precedence via explicit parentheses.
+
+**`src/flow/ha.rs`**: ground `FlowHAState` enum constants
+`NEW/MODIFIED/DELETED/STANDBY/NEW_SESSION` (`ha.h:55-62`),
+`FlowHAState::check_any_mask` (`ha.h:88-91` / `ha.cc:186-189`), and
+`HighAvailabilityManager::in_standby` (`ha.cc:984-990`, decl `ha.h:174`).
+`in_standby` short-circuits `false` because the ground static HA manager seat is
+unmodeled — faithful whenever HA is unconfigured (always true in this port
+today); the structured legs light up the moment an HA seat exists.
+
+**Tests** (`tests/flow_allowlist_admission_parity_test.rs`, new, 13): ground
+identity (4 md5 + line-count pins re-verified live — `flow_cache.cc`
+`a11ffe22e1e35c7db05306477b9d9202`/984 L, `flow_cache.h`
+`65116add620bb976cc83e5e7f5cd478a`/237 L, `flow_config.h`
+`2801413f229db5e296f61408d527e490`/49 L, `ha.cc`
+`d6da7999066d1bbf5e6c824d0c357dfe`/999 L), 4-leg gate matrix, admission +
+four rejection legs, `allowlist_on_excess_check` threshold/gate-off paths,
+allocate wiring smoke, `handle_allowlist_pruning` tuple semantics, `in_standby`
+placeholder, eligibility legs. Tripwire-clean. Six `FlowCacheConfig` literals
+across three test files extended with the two new fields (`false`/`0`,
+behaviorally identical).
+
+**Validation**: `cargo build --release` BUILD_EXIT=0 (warning count unchanged,
+64 lines); tripwire `t15_holder_ledger_faces` passed, pin 12 intact; full suite
+SUITE_EXIT=0, 482 result lines all ok, **3888 passed / 0 failed** (was 3875;
++13 from the new twin), 0 panics/segv.
+
+No ground writes. Ground tree `/opt/data/snort3-src` and `/opt/data/libdaq`
+untouched (read-only). Commit `bb938ee` pushed (`9bb9478..bb938ee`); repo clean.
