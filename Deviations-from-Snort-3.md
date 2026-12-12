@@ -5598,4 +5598,19 @@ an `UdpStats` seat), the ICMP module had NO stats seat in Rust, so this lever AD
 `FlowControl::process`'s stale branch remains deferred (carried blocker).
 
 **Tests.** New `tests/icmp_count_stale_packet_parity_test.rs` (6 twins). Twin 6/6; full suite
-**3,965 / 0**. Repo `6ccda6d..61e85b2`.
+**3,965 / 0**. Repo `6ccda6d..61e85b2`.---
+
+**NO DEV — `IpSession::count_stale_packet` is a faithful port** (same shape as the UDP/ICMP/TCP
+levers). The override body (`ip_session.h:104-105`) is exactly `ip_stats.stale_packets++`, mapped
+1:1 onto the Rust ONE-HOME seat. The only structural note: like ICMP (and unlike UDP), the IP
+module had NO stats seat in Rust, so this lever ADDS the whole `IpStats` struct (26 PegCount
+fields: SESSION_STATS 7 + 19 fragment-tracking) + `IP_STATS` seat + `flatten()` fold + the
+increment/read faces, mirroring `UdpStats`/`IcmpStats`/`TcpStats`. Like the other levers, the
+polymorphic `Session` trait is still absent — `IpSession` carries an inherent
+`count_stale_packet`, and full `Session`-trait dispatch from `FlowControl::process`'s stale
+branch remains deferred (carried blocker).
+
+**This completes the `count_stale_packet` protocol family** (TCP/UDP/ICMP/IP).
+
+**Tests.** New `tests/ip_count_stale_packet_parity_test.rs` (6 twins). Twin 6/6; full suite
+**3,971 / 0**. Repo `61e85b2..95354d2`.

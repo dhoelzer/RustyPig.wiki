@@ -3213,4 +3213,31 @@ riding the seat, ground source anchors. Twin 6/6; tripwire `t15`/`t10` pass.
 Full suite **3,965 / 0**. Ground read-only verified (`icmp_session.h` MD5
 `4f717eecda1ac27e7db69efe19844847` / 48 L).
 
-**Suite baseline moves 3,959 -> 3,965.** Repo `6ccda6d..61e85b2`.
+**Suite baseline moves 3,959 -> 3,965.** Repo `6ccda6d..61e85b2`.---
+
+## `IpSession::count_stale_packet` + `IpStats` seat (sub-lever #13)
+
+**Landed.** The IP `Session::count_stale_packet` override (`ip_session.h:104-105`) is ported
+as an inherent `pub fn IpSession::count_stale_packet` (`src/stream/ip/ip_session.rs`),
+delegating to a NEW `IpStats` seat + ONE-HOME increment faces in `ip_module.rs`. Mirrors the
+UDP/ICMP/TCP `count_stale_packet` levers. Called from `FlowControl::process`'s stale branch
+(`flow_control.cc:515`).
+
+**Ported faces (line-cited against the ground).**
+- cc:104-105 — the override body is exactly `ip_stats.stale_packets++`.
+- `ip_module.h:68-:90` `struct IpStats { SESSION_STATS; ...19 frag PegCounts... }` (26
+  PegCount fields), `extern THREAD_LOCAL ip_stats` at ip_session.h:28. Like ICMP (and unlike
+  UDP), the IP module had NO stats seat in Rust, so this lever ADDS the whole `IpStats` struct +
+  `IP_STATS` seat + `flatten()` fold (26-wide) + the increment/read faces, mirroring
+  `UdpStats`/`IcmpStats`/`TcpStats`.
+
+**This completes the `count_stale_packet` protocol family** — TCP (`tcp_stats.rs`, lever
+#8), UDP (`6ccda6d`), ICMP (`61e85b2`), and IP (this lever) all now carry the stale-packet peg
+increment seat + the `Session::count_stale_packet` override.
+
+**Tests.** New `tests/ip_count_stale_packet_parity_test.rs` (6 twins): ground pair identity,
+26-field fold, cold seat, ORDER-INDEPENDENT +1/+2 increments, the `IpSession` method riding the
+seat, ground source anchors. Twin 6/6; tripwire `t15`/`t10` pass. Full suite **3,971 / 0**.
+Ground read-only verified (`ip_session.h` MD5 `cf996191eefa49b476dd06bd9fa57ab7` / 115 L).
+
+**Suite baseline moves 3,965 -> 3,971.** Repo `61e85b2..95354d2`.
