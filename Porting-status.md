@@ -3513,3 +3513,13 @@ Phase D #19, unit 1: `TcpNormalizerState` (ground `tcp_normalizer.h:38-61`) land
 This is the first unit of the TCP normalizer cluster (ground `tcp_normalizer.h` 124 L + `tcp_normalizers.h` 348 L + `tcp_normalizers.cc` 669 L, all previously 28/16-line stubs). Remaining units: `TcpNormalizer` class faces, the `TcpNormalizerPolicy` wrapper (`tcp_normalizers.h:152-153` norm+tns seats), the 15-instance factory table (`tcp_normalizers.cc:639-669`), and the concrete policy classes. These unblock `update_session_on_rst`'s normalizer legs.
 
 Verification: twin 22/22 (+1 `normalizer_state_defaults`); build 0 warnings; suite `test_out61.txt` 497 lines / 4,048 passed / 0 failed; diff 2 files +145/-0; tripwire clean; ground `tcp_normalizer.h` md5 `4d93f9da020f4309e5afc118479e5d9d` unchanged.
+
+### NormFlags + NormMode seat landed — normalize cluster unit 1 CLOSED at `c3994f5`
+
+Phase D #20: the first unit of the normalize seat (ground `normalize.h` 77 L, previously an 11-line stub). Pure constants, zero deps:
+- `NormFlags` bitmask constants (`normalize.h:24-58`): 26 protocol normalization flags — IP4 (BASE/DF/RF/TTL/TOS/TRIM), IP6 (BASE/TTL), ICMP4/6, the TCP block (ECN_PKT/ECN_STR/URP/OPT/IPS/TRIM_SYN/TRIM_RST/TRIM_WIN/TRIM_MSS/BLOCK/RSV/PAD/REQ_URG/REQ_PAY/REQ_URP), and `NORM_ALL`.
+- `NormMode` enum (`normalize.h:60-64`): Test=0, On=1; MAX=2 sentinel rides `NORM_MODE_MAX` in `norm_stats.rs` (ONE-HOME).
+
+This unblocks the TCP normalizer init legs (`tcp_normalizers.cc:610-617`) which read `tns.tcp_ips_enabled = Normalize_IsEnabled(NORM_TCP_IPS)` etc.
+
+Verification: new twin `normalize_parity_test.rs` 3/3 (header identity md5 `ccf0767bd47b4ecfb76de9f3103198fa` + 26 flag values + NormMode values); build 0 warnings; suite `test_out62.txt` 498 lines / 4,051 passed / 0 failed; tripwire clean.
