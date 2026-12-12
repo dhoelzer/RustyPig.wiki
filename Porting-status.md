@@ -2107,3 +2107,12 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `get_aux_ip_list`: leaked `Vec<SfIp>` snapshot, or null.
 - `Flow::set_attr_sfip` retyped to `&SfIp` and delegates.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `607f831`.
+
+### is_ip_protocol + is_ip6_extension + 4-arg set_outer_ip_api (2026-12-12, commit `1af0190`)
+- Landed the DEP 2 residual: the 4-arg `set_outer_ip_api` overload.
+- `is_ip_protocol` (protocol_ids.h:169-172): `prot_id <= UINT8_MAX` (to_utype is a static_cast to the enum's underlying uint16_t, so a plain value comparison).
+- `convert_protocolid_to_ipprotocol` (protocol_ids.h:174-178): ProtocolId -> IpProtocol (u8).
+- `is_ip6_extension` (protocol_ids.h:181-198): HOPOPTS / DSTOPTS / ROUTING / FRAGMENT / AUTH / ESP / MOBILITY_IPV6 / NONEXT.
+- New `Ip6Extension { ip6e_nxt, ip6e_len }` (ipv6.h:191-197) + `from_raw()`.
+- `Packet::set_outer_ip_api_next` (layer.h:209-210, layer.cc:356-390): walks past trailing IP6 extension layers, reads the next-header byte.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `1af0190`.
