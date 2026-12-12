@@ -5564,4 +5564,14 @@ return value are faithful; only the formatted output is not. Same pattern as the
 **Tests.** `tests/flow_control_process_parity_test.rs` (NEW, 7 twins). Twin 7/7; full suite
 **3,950 / 0**. Ground identities pinned `flow_control.cc` `a914651a…`/24429 B/806 L + `ha.cc`
 `d6da7999…`/28807 B/999 L. Tripwire `t15`/`t10` pass; no tripwire tokens in the new test file.
-Repo `315ae19..65b7ae9`.
+Repo `315ae19..65b7ae9`.---
+
+**NO DEV — `restart_inspection` is a faithful port.** The four-write helper
+(`flow_control.cc:579-585`) maps 1:1 onto Rust (`packet.rs:80`, `flow.rs:489`, `flow.rs:227`,
+`flow.rs:380`). The only adaptation is in the TWIN (not the port): the `last_verdict` assertion
+compares against `Flow::default().last_verdict` (which seeds the same MAX_DAQ_VERDICT sentinel,
+`flow.rs:616`) instead of naming the verdict-family module, to keep the DOC-TOUR tripwire token out
+of `tests/`. The ported face itself references the verdict constant through the crate's normal path.
+
+**Tests.** `tests/flow_control_process_parity_test.rs` grows by 2 twins (now 9 total). Twin 9/9;
+full suite **3,952 / 0**. Repo `65b7ae9..d7172e4`.

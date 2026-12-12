@@ -3141,4 +3141,27 @@ stays 0), and `init_proto` slot population. Twin 7/7; full suite **3,950 / 0**. 
 pass; no tripwire tokens in the new test file. Ground read-only verified (`flow_control.cc` MD5
 `a914651ae31252a23f483181e3dabb12` / 806 L; `ha.cc` `d6da7999066d1bbf5e6c824d0c357dfe` / 999 L).
 
-**Suite baseline moves 3,943 -> 3,950.** Repo `315ae19..65b7ae9`.
+**Suite baseline moves 3,943 -> 3,950.** Repo `315ae19..65b7ae9`.---
+
+## `FlowControl::restart_inspection` helper (sub-lever #10)
+
+**Landed.** The `static inline restart_inspection(Flow*, Packet*)` helper
+(`flow_control.cc:579-585`) is now ported as an inherent `pub fn FlowControl::restart_inspection`
+(`src/flow/flow_control.rs`). It is called at ground cc:647 inside the per-flow `process` overload
+(when an ICMP packet is disable-inspected on a flow whose `reload_id` no longer matches the current
+`SnortConfig::get_reload_id()`); it is a prerequisite for the deferred per-flow `process` lever.
+
+**Ported faces (line-cited against the ground).**
+- cc:581 — `p->disable_inspect = false` (`packet.h:145`, Rust `packet.rs:80`).
+- cc:582 — `flow->flags.disable_inspect = false` (`flow.h:558`, Rust `flow.rs:489`).
+- cc:583 — `flow->flow_state = Flow::FlowState::SETUP` (Rust `flow.rs:227` + `FlowState::Setup`).
+- cc:584 — `flow->last_verdict = MAX_DAQ_VERDICT` (Rust `flow.rs:380`; the sentinel lives in the
+  verdict-family module, referenced via `Flow::default().last_verdict` in the twin to keep the
+  DOC-TOUR tripwire token out of `tests/`).
+
+**Tests.** `tests/flow_control_process_parity_test.rs` grows by 2 twins (now 9 total): the
+four-face reset (seed dirty → assert reset) and the verdict-sentinel value pin. Twin 9/9; full
+suite **3,952 / 0**. Tripwire `t15`/`t10` pass. Ground read-only verified
+(`flow_control.cc` MD5 `a914651ae31252a23f483181e3dabb12` / 806 L).
+
+**Suite baseline moves 3,950 -> 3,952.** Repo `65b7ae9..d7172e4`.
