@@ -3458,3 +3458,12 @@ Remaining scope (NOT in this lever): 165 warnings live in the **test targets**
 (`cargo test --no-run`), a separate burn-down unit. Commit `ab561d5`, 5 files,
 +88/−65. Tripwire pins re-verified 15/15 (all edits src/-scoped). Ground md5s
 unchanged.
+### Phase D #14 (tail) — test-target warning burn-down CLOSED at `ba2d062`
+
+Completes the warning burn-down that began with the lib build (`ab561d5`, 71 → 0). `cargo build --release` never sees test-target warnings (it compiles the lib only), so this lever burned the `cargo test --release --no-run` census.
+
+- **Before:** 106 warnings across 64 files (census parsed from the cargo log). Top clusters: `read` never used ×20, path-statement-no-effect ×17, unneeded `mut` ×14, unnecessary `unsafe` ×12, unused `fc` ×9, unused `module` ×4, unused `Field` import ×3, unused `FlowState` import ×2, plus singletons and 6 `src/` `#[cfg(test)]` unit-test unused vars.
+- **After:** `cargo test --release --no-run` = **0 warnings**; `cargo build --release` = **0 warnings**.
+- **Fixes (lint-only, behaviour-neutral, house idioms only):** dead `read` helper → `_read`; bare-path type mentions → `let _ = <path>;`; unused `let mut` → `let` (never-mut bindings only); unnecessary `unsafe { … }` around SAFE helper fns unwrapped (`boxed_ctrl_with_context`, `boxed_ctrl_with_context_and_tcph`, `HighAvailabilityManager::import_seam`, flow_set_key assert-only block); unused vars → `_`-prefixed; unused imports removed; dead helper `free_flow_session` → `_free_flow_session`; never-used const `TCP_SESSION_H_REL` → `_TCP_SESSION_H_REL`; `src/` `#[cfg(test)]` unused vars → `_`-prefixed.
+- **Verification:** full suite `test_out56.txt` = 497 result lines / **4,039 passed / 0 failed** (identical to the post-`ab561d5` baseline); `snconf_parity_test` 15/15 (DOC-TOUR tripwire + landing-wc pins intact); ground md5s re-verified unchanged.
+- **No production code changed.** Phase D #14 warning burn-down is now fully closed: lib 71 → 0 (`ab561d5`) + test-target 106 → 0 (`ba2d062`).

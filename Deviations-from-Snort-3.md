@@ -5792,3 +5792,6 @@ patterns worth recording:
 
 Known remaining lint scope: 165 warnings in the **test targets** (not the lib).
 Deferred to a separate burn-down unit.
+### Phase D #14 (tail) — test-target warning burn-down
+
+No deviations from Snort. This lever is lint-only hygiene on the Rust test twins and `src/` `#[cfg(test)]` unit tests; it changes no ported behaviour and introduces no deviation. All fixes use existing house idioms (`_`-prefix for dead helpers/vars, `let _ = <path>;` for bare-path type mentions, removing redundant `unsafe` around already-safe helper fns). Behaviour verified neutral: suite 4,039/0 unchanged from the post-`ab561d5` baseline.
