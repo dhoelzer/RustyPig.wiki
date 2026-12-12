@@ -2345,3 +2345,59 @@ process_expected protocol-id/swap legs). Tripwire census clean (pin 12 intact).
 
 Suite: **478 binaries, 3852 passed / 0 failed / 0 segv-panic** (EXIT=0, ~88 s,
 `test_out23.txt`). Ground tree untouched.
+
+### ExpectCache sub-lever 4 write path ported (2026-12-12, commit `f9a2ffc`)
+
+The `add_flow` write path (ground `expect_cache.cc:335-472`) is now a real
+port, replacing the zero-arg placeholder. This unblocks the DAQ
+expected-flow plumbing that `FlowControl::add_expected` /
+`FlowControl::add_expected_ignore` will ride on next.
+
+**`add_flow(ctrl_pkt, pkt_type, ip_proto, cli_ip, cli_port, srv_ip, srv_port, direction, fd, snort_protocol_id, swap_app_direction, expect_multi, bidirectional, expect_persist) -> i32`**
+
+- **FlowKey build** (cc:353-362): expected ingress/egress groups SWAPPED
+  (`expected_ingress_group = pkth->egress_group`, `expected_egress_group =
+  pkth->ingress_group`) fed through the 14-arg `FlowKey::init`. Config is
+  `ctrl_pkt.context->conf` with a `SnortConfig::default()` fallback — the
+  FLOW-KEY-CONFIG-DEREF law (`init_vlan`/`init_mpls` deref config; never null).
+  `vlan_id`/`mpls_id` from `proto_bits`; `tunnel_encapsulated` inherited from
+  the ctrl flow key or `is_tunnel_encapsulated()`.
+- **Node find-or-create** (cc:364-381): `get_user_data` lookup; on miss
+  `prune_lru` when full then `ZHash::get`; expired-node reuse (`clear` into
+  free list + `release_node_key`). Returns a node INDEX (sub-lever 2/3
+  convention).
+- **Existing-node legs** (cc:383-392): protocol-id mismatch reject (both
+  non-zero -> -1); tail dedupe via `get_flow_data(fd->get_id())`
+  (Rust ports the pointer truthiness `!is_null()`).
+- **Fresh-node reset** (cc:393-421): `snort_protocol_id`/`reversed_key`/
+  `direction`/`swap_app_direction`/`head`/`tail`/`count`; the DAQ
+  `add_expected` leg (TCP/UDP + `daq_msg`) via a `DaqExpectedFlowRequest`
+  adapter (timeout 1000, flags from `expect_multi`/`bidirectional`/
+  `expect_persist`).
+- **Splice + counters** (cc:423-446): `MAX_LIST` overflow guard; free-list
+  splice (`last = free_list` then pop — see bug note below); `add_flow_data`;
+  `expires = packet_time() + MAX_WAIT`; `++expects`; `packet_expect_flows`
+  TLS seat push.
+
+**Deviations** (documented in docblocks): the DataBus
+`EXPECT_EARLY_SESSION` publish leg is a no-op until `MPDataBus::publish`
+lands (`mp_data_bus.rs:126` returns `false`); the `PacketTracer`
+`is_active()`/`is_daq_activated()` flow_log gate is omitted (no global
+accessor; `flow_cache.rs:418` blocker #5b precedent); `SfIpString` not
+landed so `flow_log` is pre-formatted with `SfIp::ntop` (Rust `flow_log` is
+single-arg); a null-`pkth` guard returns -1 (ground derefs `pkth`
+unguarded).
+
+**Bug caught by the new twin test:** `last` was left null after the
+free-list splice, so `add_flow_data(fd)` and the TLS seat push were
+silently skipped. Ground cc:431 assigns `last = free_list` *before* popping
+the next pointer. Fixed in-lever (`last = ef` after the splice).
+
+Twin updated same-lever: the `add_flow()==0` placeholder pin replaced with
+the real 14-arg face; new `expect_cache_add_flow_creates_node` (real
+`Packet` + `pkth` + IPv4 pair; asserts return 0, `expects==1`, one node
+with `count==1`, the `ExpectFlow` carries the `FlowData`, and the TLS seat
+got the push). Tripwire census clean (pin 12 intact).
+
+Suite: **478 binaries, 3853 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s,
+`test_out24.txt`). Ground tree untouched.
