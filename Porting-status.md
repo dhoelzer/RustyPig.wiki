@@ -2014,3 +2014,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Lands `clear_clouseau` (`flow.h:349-353`), `clear_gadget` (`flow.h:372-379`), and `clear_assistant_gadget` (`flow.h:388-392`).
 - Deviations: Rust `Inspector` is an empty placeholder with no refcount, so all `rem_ref`/`add_ref`/`pin_survivor_flow_data`/`release_gadget` legs are no-ops.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `d9aa884`.
+
+### Flow Inspector setters + searching_for_service (2026-12-12, commit `4968eed`)
+- Lands the six Inspector accessor faces on Flow: `set_client` (`flow.h:323-330`), `set_server` (`flow.h:332-339`), `set_clouseau` (`flow.h:341-346`), `searching_for_service` (`flow.h:355-358`), `set_gadget` (`flow.h:360-370`), `set_assistant_gadget` (`flow.h:381-387`).
+- Deviations: Rust `Inspector` is an empty placeholder with no refcount, so all `rem_ref`/`add_ref`/`pin_survivor_flow_data`/`release_gadget` legs are no-ops.
+- `set_clouseau` has a documented ground null-deref bug (unconditional `clouseau->add_ref()` after assignment); Rust avoids it.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `4968eed`.
