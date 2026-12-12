@@ -3094,4 +3094,51 @@ DECODE const values. Twin 10/10; full suite **3,943 / 0** (3,933 baseline + 10 n
 (`flow_control.cc` MD5 `a914651ae31252a23f483181e3dabb12` / 806 L; `stream.cc`
 `eab3ca3c4af37f23c3c6bcc81dd4a294` / 1063 L; `stream.h` `c6bf6b8deca24e2eea9273021b6338d3` / 288 L).
 
-**Suite baseline moves 3,933 -> 3,943.** Repo `364ff0e..315ae19`.
+**Suite baseline moves 3,933 -> 3,943.** Repo `364ff0e..315ae19`.---
+
+## `FlowControl::process` no-flow dispatch (sub-lever #9)
+
+**Landed.** The 3-arg `FlowControl::process(PktType, Packet*, bool* new_flow)` body
+(`flow_control.cc:498-577`, decl `flow_control.h:63`) is now ported. This was the main stub at
+`src/flow/flow_control.rs:225` (a `pub fn process() -> bool { false }` placeholder).
+
+**Ported faces (each line-cited against the ground).**
+- cc:500-505 — no-protocol-handler early-out: `flow_log` + `stream_base_stats.no_flow_no_proto_handler++`
+  + `return false`. The Rust slot index is `type_ as usize` (ground `to_utype`, `protocol_ids.h:41-45`,
+  the underlying-type cast; `PktType` is `repr(u8)`).
+- cc:507-509 — `FlowKey key; bool reversed = set_key(&key, p); Flow* flow = cache->find(&key);`
+- cc:511-530 — the stale branch: `!is_retry() and is_packet_stale` → `count_stale_packet()` →
+  `drop_stale_packets()` gate → `drop_stale_packet` / `log_stale_packet` (tracer) → `stale_flow_cleanup`.
+- cc:532-561 — the no-flow branch: HA import seam → `want_flow` → `cache->allocate` →
+  `flow_id` / `key_is_reversed` wiring → `*new_flow = true`.
+- cc:563-567 — session wiring: `flow->init(type)` + `get_proto_session[to_utype(type)](flow)`.
+- cc:569 — `num_flows += process(flow, p, new_ha_flow)` (the per-flow overload).
+- cc:573-574 — `is_bidirectional(flow)` → `cache->unlink_uni(flow)`.
+- cc:576 — `return true`.
+
+**Two deferred seams (this lever introduces them; both reproduce the current cold posture).**
+1. **HA import seam** — `HighAvailabilityManager::import_seam` (`src/flow/ha.rs`). Ground
+   `flow_control.cc:535` calls `HighAvailabilityManager::import(*p, key)`; ground `ha.cc:993-998`
+   returns `nullptr` when `!ha`. The seam returns null (the Rust HA manager is cold, `active()`
+   false), so the caller falls through to the want_flow / allocate path. The full
+   `process_daq_import` cluster (`use_daq_channel`, `DIOCTL_GET_FLOW_HA_STATE`, real `HAMessage`,
+   `consume_ha_message`) is a deferred multi-lever.
+2. **Per-flow process seam** — `FlowControl::process_flow_seam` (`src/flow/flow_control.rs`).
+   Ground cc:569 calls the private `unsigned process(Flow*, Packet*, bool)` overload
+   (`flow_control.h:121`, body `cc:635-750`). That deep body (`set_direction`, `session->precheck/setup`,
+   `init_roles`, `update_stats`, `apply_flow_state`, `DataBus::publish`) is a deferred lever; the seam
+   returns 0, matching the current tree where `num_flows` stays 0 (`flow_control.rs:104-110` pins this).
+
+**Null-guard deviations (safe-degradation; established port pattern).** Ground cc:515 derefs
+`flow->session` and cc:517 derefs `p->context->conf` unguarded (UB if null). The Rust legs null-guard
+and degrade safely (skip the count / treat `drop_stale_packets()` as false). Documented in the docblock.
+
+**Tests.** `tests/flow_control_process_parity_test.rs` (NEW, 7 twins): ground identities
+(`flow_control.cc` `a914651a…`/24429 B/806 L + `ha.cc` `d6da7999…`/28807 B/999 L), the
+no-proto early-out leg (returns false + bumps `no_flow_no_proto_handler`), the cold HA import seam
+(returns null), the cold HA manager (`active()` false), the per-flow seam consequence (`num_flows`
+stays 0), and `init_proto` slot population. Twin 7/7; full suite **3,950 / 0**. Tripwire `t15`/`t10`
+pass; no tripwire tokens in the new test file. Ground read-only verified (`flow_control.cc` MD5
+`a914651ae31252a23f483181e3dabb12` / 806 L; `ha.cc` `d6da7999066d1bbf5e6c824d0c357dfe` / 999 L).
+
+**Suite baseline moves 3,943 -> 3,950.** Repo `315ae19..65b7ae9`.

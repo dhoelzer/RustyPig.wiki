@@ -5532,4 +5532,36 @@ is not OR-able. The bare consts (`framework/decode_data.h:151-153`) follow the `
 **Tests.** `tests/want_flow_parity_test.rs` (NEW, 10 twins). Twin 10/10; full suite **3,943 / 0**
 (3,933 baseline + 10 new). Ground-triple pin `flow_control.cc` `a914651a…`/24429 B + `stream.cc`
 `eab3ca3c…`/29971 B + `stream.h` `c6bf6b8d…`/11580 B. Tripwire `t15`/`t10` pass; no tripwire tokens
-in the new test file. Repo `364ff0e..315ae19`.
+in the new test file. Repo `364ff0e..315ae19`.---
+
+**DEV — `FlowControl::process` rides two deferred seams (HA import + per-flow process).** The
+3-arg `process` body (`flow_control.cc:498-577`) calls two faces that are not yet ported:
+
+- **cc:535 `HighAvailabilityManager::import(*p, key)`** — the Rust seam
+  (`src/flow/ha.rs::import_seam`) returns null, reproducing the ground cold posture
+  (`ha.cc:995-996` returns `nullptr` when `!ha`). The full import cluster (`use_daq_channel`,
+  `DAQ_PKT_FLAG_HA_STATE_AVAIL`, `DIOCTL_GET_FLOW_HA_STATE`, real `HAMessage`,
+  `consume_ha_message`, `process_daq_import`) is a deferred multi-lever; the Rust `Packet` also
+  lacks `daq_msg`/`daq_instance`.
+- **cc:569 `num_flows += process(flow, p, new_ha_flow)`** — the private per-flow overload
+  (`flow_control.h:121`, body `cc:635-750`) needs `set_direction`, `session->precheck/setup`,
+  `init_roles`, `check_expected_flow`, `update_stats`, `set_client_initiate`,
+  `StreamLog::add_tunnel_info`, `DataBus::publish`, policy IDs, and `apply_flow_state`. The Rust
+  seam (`process_flow_seam`) returns 0, so `num_flows` stays 0 — the current-tree posture pinned by
+  `flow_control.rs:104-110` and exercised by `flow_control_num_flows_parity_test.rs`.
+
+**DEV — the `process` stale leg null-guards `flow->session` and `p->context->conf`.** Ground cc:515
+derefs `flow->session->count_stale_packet()` and cc:517 derefs `p->context->conf->drop_stale_packets()`
+unguarded (UB if either is null). The Rust legs null-guard and degrade safely (skip the stale count;
+treat `drop_stale_packets()` as false → no drop). This is the established safe-degradation pattern;
+the behaviour difference is only observable on a malformed packet the ground would crash on.
+
+**DEV — the `process` no-proto / stale `flow_log` messages carry literal `%u`/`%d` with no varargs
+face.** `flow_log` (`stream_log_impl.rs:88`) takes a single `&str` (no printf/varargs), so the
+ground formatted messages (`"…PktType=%u\n"`) are emitted as literal text. The stats increment and
+return value are faithful; only the formatted output is not. Same pattern as the `want_flow` lever.
+
+**Tests.** `tests/flow_control_process_parity_test.rs` (NEW, 7 twins). Twin 7/7; full suite
+**3,950 / 0**. Ground identities pinned `flow_control.cc` `a914651a…`/24429 B/806 L + `ha.cc`
+`d6da7999…`/28807 B/999 L. Tripwire `t15`/`t10` pass; no tripwire tokens in the new test file.
+Repo `315ae19..65b7ae9`.
