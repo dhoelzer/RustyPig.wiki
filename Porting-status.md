@@ -1970,3 +1970,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Added `Flow::clean()` to `src/flow/flow.rs`, citing ground `flow.cc:120-132`. Clears the MPLS layers (via a `delete_mpls_layer` helper, `flow.h:484-492`), clears `filtering_state`, and zeroes `inspected_packet_count` + `inspection_duration`.
 - The `delete_mpls_layer` helper is a null-guard no-op in Rust (`Layer` is a null seat; the allocation face is not wired). `inspection_duration` is `AtomicU64`, so it uses `.store(0, Relaxed)`.
 - Build green (~16.8s); tests 3,829 passed / 0 failed / 0 ignored at `8eec29b`.
+
+### FlowStash rewrite (2026-12-12, commit `6dc6eaf`)
+- Rewrote `src/flow/flow_stash.rs` from static-method placeholders to a full instance-method implementation. Ground `FlowStash` (`flow_stash.h:125-182`, `flow_stash.cc:31-214`) has a container of `StashItem` unique_ptrs, 4 get overloads, 6 store overloads, and a reset that subtracts memory from the owner flow.
+- `StashItemVal` becomes a tagged enum (Int32/Uint32/String/GenericObject). `StashItem` gains 5 constructors, instance accessors, and `item_mem_usage`. `FlowStash` gains a `HashMap<String, StashItem>` container (ground uses `vector<unique_ptr<StashItem>>`; Rust uses HashMap for O(1) lookup) and instance methods for get/store/reset.
+- `sub_mem`/`add_mem` calls deferred (owner_flow is a null placeholder). SfIp and DataBus dependencies remain unlanded.
+- Build green (~17.0s); tests 3,829 passed / 0 failed / 0 ignored at `6dc6eaf`.
