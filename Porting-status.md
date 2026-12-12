@@ -2711,3 +2711,35 @@ SUITE_EXIT=0, 482 result lines all ok, **3888 passed / 0 failed** (was 3875;
 
 No ground writes. Ground tree `/opt/data/snort3-src` and `/opt/data/libdaq`
 untouched (read-only). Commit `bb938ee` pushed (`9bb9478..bb938ee`); repo clean.
+
+
+== Phase D #13 tail — num_flows exact-port + const accessor cleanup ==
+
+Commit d0ffb6c (bb938ee..d0ffb6c), 5 files, +192/−11.
+
+Closes the deferred #13 tail: the two FlowControl getters that had been
+DEVIATIONs are now exact ports of ground.
+
+What landed
+- `FlowControl.num_flows: u64` field (ground h:126). Ground's only writer is
+  `num_flows += process(...)` (cc:569) and the private process() (cc:635)
+  always returns 0 in the current tree, so the counter stays 0 — mirrored.
+- `get_flows()` (h:100-101) returns `num_flows`, not the cache live count
+  (DEVIATION removed); `get_num_flows()` (cc:96-97) keeps the cache count.
+  The two are deliberately distinct and now pinned as such by a twin test.
+- `clear_counts()` zeroes `num_flows` (cc:87).
+- Const-correctness: `get_num_nodes()` (xhash.h:79-81) and `flows_size()`
+  (flow_cache.cc:938-941) relaxed from &mut self to &self to match ground's
+  const. Behaviour unchanged.
+
+New twin tests/flow_control_num_flows_parity_test.rs (5 tests)
+- Ground identity pins (flow_control.h/.cc md5+lines, re-verified live).
+- get_flows starts 0; divergence from get_num_flows after seeding a flow;
+  clear_counts zeroes; get_num_flows callable via &fc.
+
+Verification
+- lib + tests builds green (63 pre-existing E0133 warnings unchanged).
+- Twin 5/5; tripwire t15_holder_ledger_faces passed, pin intact.
+- Full suite SUITE_EXIT=0, 483 result lines, 3893 passed / 0 failed, 0 panics
+  (baseline 3888 + 5 new).
+- Ground tree untouched; md5 identities re-verified.
