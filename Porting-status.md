@@ -2259,3 +2259,33 @@ test hardcodes `DAQ_PKT_FLAG_SIGNIFICANT_GROUPS = 0x8000` rather than
 importing the packet-io module path, to keep the new test file out of the
 `sfdaq` doc-token census pool (`snconf` t15 pin 12). Full suite 3840 passed /
 0 failed / 0 ignored, zero SIGSEGV.
+
+### ExpectFlow sub-lever 1 ported (2026-12-12, commit `f41224b`)
+
+Phase A, ExpectCache sub-lever 1. Rewrote `src/flow/expect_flow.rs` to the
+ground shape. Ground `flow/expect_flow.h` (95 L, md5
+`1a33cce235a58c8a9736ee32a41d63ee`) declares ONLY `ExpectFlow`; the
+conversion-era stub carried three FABRICATED types (`ExpectNode`, `ExpectList`,
+`ExpectFlowKey`) that exist nowhere in ground. Reference census found zero
+external consumers, so they were removed and the real `ExpectFlow` landed.
+
+Ported (bodies from ground `flow/expect_cache.cc:51-115`):
+- `ExpectFlow { next, data: Vec<*mut FlowData> }` (expect_flow.h:52-93)
+- `clear()` (cc:54-62) — house no-free convention (`mem::forget`, not `delete`)
+- `add_flow_data()` (cc:63-85) — `lower_bound` sorted insert by `get_id()`,
+  replace-on-equal-id
+- `get_flow_data()` (cc:106-115) — binary-search find or null
+- `get_expect_flows()` / `reset_expect_flows()` (cc:86-95) via a `thread_local`
+  `RefCell` seat mirroring ground's `static THREAD_LOCAL
+  std::vector<ExpectFlow*>*` (cc:49)
+
+BLOCKED LEG (documented, not fabricated): `handle_expected_flows()` (cc:97-104)
+publishes an `ExpectedFlowsEvent` via `DataBus::publish`, but `MPDataBus::publish`
+(`src/framework/mp_data_bus.rs:126`) is still a no-arg placeholder returning
+`false`. The guard condition is preserved; the publish is a documented no-op
+until the DataBus face lands.
+
+Parity: `tests/expect_flow_parity_test.rs` +6 tests (identity + sorted-insert +
+replace-on-equal + get/find/miss + clear + reset-seat). No forbidden joined
+doc-tokens (tripwire pin 12 intact). Full suite 3846 passed / 0 failed /
+0 ignored, zero SIGSEGV.
