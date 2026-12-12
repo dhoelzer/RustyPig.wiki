@@ -5802,3 +5802,7 @@ No deviations from Snort. The four deferred legs of `init_tcp_state` (session ba
 ### RST building-block faces (73c6128) — no deviations
 
 No deviations from Snort. The five landed faces (`ACTION_RST`, `get_tcp_state`, `set_tcp_state`, `update_on_rst_sent`, `set_pkt_action_flag`) match ground verbatim (`tcp_defs.h:34`, `tcp_stream_tracker.h:110-114`, `tcp_stream_tracker.cc:941-945`, `tcp_session.h:112-113`). The blocked legs of the parent `update_session_on_rst` family (TSD placeholder pointers, normalizer, `update_perf_base_state` publisher) are recorded on the status page as seats-not-ported, not as behavioral deviations.
+
+### TSD talker/listener retype (b18e110) — no deviations
+
+No deviations from Snort. The retyped `talker`/`listener` fields and the four landed faces (`get_listener`, `set_listener`, `get_talker`, `set_talker`) match ground `tcp_segment_descriptor.h:171-182` verbatim. The prior `*mut u8` placeholder was itself a documented deviation; it is now discharged.
