@@ -2462,3 +2462,34 @@ through the seat.
 
 Suite: **479 binaries, 3857 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s,
 `test_out26.txt`). Ground tree untouched.
+
+### FlowControl proto-session registry ported (2026-12-12, commit `3ce88e4`)
+
+Lands the `get_proto_session` registry that was blocking both `init_proto` and
+`process` (ground `flow_control.h:125`
+`InspectSsnFunc get_proto_session[to_utype(PktType::MAX)] = {}`).
+
+- **New field** `get_proto_session: [Option<InspectSsnFunc>; PROTO_SESSION_SLOTS]`,
+  initialised all-`None` in `new()` (ground `h:125` `= {}`).
+- **New type alias** `InspectSsnFunc = extern "C" fn(*mut Flow) -> *mut TcpSession`
+  (ground `inspector.h:261` `Session* (*)(Flow*)`; Rust models the returned
+  session as the concrete `*mut TcpSession` that `Flow::session` already holds,
+  `flow.rs:239`).
+- **New const** `PROTO_SESSION_SLOTS = PktType::Max as usize` (`to_utype(PktType::MAX)`,
+  `protocol_ids.h:41-45` underlying-type cast).
+- **`init_proto(type_, get_ssn)`** real body (ground `cc:395-400`):
+  `get_proto_session[to_utype(type)] = get_ssn`. DEVIATIONS: ground's
+  `assert(get_ssn)` dropped (the `Some` arm is never null); an out-of-range
+  `type` is bounds-checked and ignored where ground would write past the array
+  (UB).
+
+This unblocks `FlowControl::process`, which reads `get_proto_session[to_utype(type)]`
+to dispatch a new flow's session (`cc:500`, `cc:566`); `process` itself remains
+pending its session-type wiring, but the registry it depends on now exists.
+
+Twin: new `flow_control_init_proto_registry` test — registry starts all-null;
+TCP slot (index 2) registers, UDP (3) stays null; out-of-range `PktType::Max`
+is ignored without panic.
+
+Suite: **479 binaries, 3858 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s,
+`test_out27.txt`). Ground tree untouched.
