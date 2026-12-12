@@ -3535,3 +3535,16 @@ Landed in `tcp_normalizers.rs`:
 These are the legs `update_session_on_rst` reads (`is_tcp_ips_enabled`, `h:142`). The forwarding faces (`apply_normalizations`, `trim_*_payload`, ...) are deferred — they need the factory + 15 concrete policy classes.
 
 Verification: twin `normalizer_policy_getters` (`tcp_setup_parity_test.rs`) 23/23 (defaults + ORDER-INDEPENDENT dirty-then-track); build 0 warnings; suite `test_out63.txt` 498 lines / 4,052 passed / 0 failed; tripwire clean.
+
+### TcpNormalizer trait contract landed — normalizer cluster unit 3 CLOSED at `0f47b99`
+
+Phase D #22: the virtual face contract for the normalizer base class (ground `tcp_normalizer.h:63-124`).
+
+Landed in `tcp_normalizer.rs`:
+- `trait TcpNormalizer` — 21 faces with EXACT ground signatures, cite-verified to `h:72-96`: `init` (default no-op), `apply_normalizations`, `packet_dropper`, `trim_syn_payload`, `trim_rst_payload`, `trim_win_payload`, `trim_mss_payload`, `ecn_tracker`, `ecn_stripper`, `get_zwp_seq`, `get_stream_window`, `get_tcp_timestamp`, `handle_paws`, `validate_rst`, `handle_repeated_syn` (PURE), `set_urg_offset`, `set_zwp_seq`, `log_trim_reason`, `is_keep_alive_probe`, `validate_established_ack`, `validate_rcvd_seq`.
+
+BODIES are NOT ported — `apply_normalizations` (cc:38-140) and the trim_*/validate_* bodies need unported seats (tcpStats.invalid_seq_*, seglist, print_stream_state, log_trim_reason). The protected faces (trim_payload, strip_tcp_timestamp, validate_rst_seq_os_hpux11, is_rst_seq_valid_rfc793/5961, validate_paws*, handle_paws_no_timestamps) are ground-implementation details, not part of the dispatch contract.
+
+This is the prerequisite the factory and the policy forwarding faces dispatch against.
+
+Verification: twin `tcp_normalizer_trait_contract` + `WitnessNormalizer` (`tcp_setup_parity_test.rs`) 24/24; build 0 warnings; suite `test_out64.txt` 498 lines / 4,053 passed / 0 failed; tripwire clean.
