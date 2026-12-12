@@ -2001,3 +2001,9 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 ### Flow::call_handlers (2026-12-12, commit `213ac36`)
 - Lands `Flow::call_handlers(Packet*, FlowDataHandlerType)` (ground `flow.h:210-214`) — dispatches handle_retransmit/handle_eof to all FlowData entries via `flow_data.call_handlers()`.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `213ac36`.
+
+### Flow::restart + update_uni_candidacy (2026-12-12, commit `4a2a660`)
+- Lands `Flow::restart(bool dump_flow_data)` (ground `flow.cc:179-206`) — resets the flow for reuse as a new logical session.
+- Also lands `update_uni_candidacy` (ground `flow.cc:500-512`) as a documented no-op (the `flow_con` THREAD_LOCAL global is not reachable from `Flow`).
+- Deviations: `DetectionEngine::onload(this)` leg omitted (requires a `DetectionEngineRuntime` seam which `Flow` cannot reach); `update_uni_candidacy` body omitted (ground `key` is a `const FlowKey*` null guard, Rust `key` is by-value so the guard is always false).
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `4a2a660`.
