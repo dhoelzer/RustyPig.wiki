@@ -3495,3 +3495,13 @@ One twin cite self-corrected during verification: the ctor-init seat for `pkt_ac
 Verification: twin `tcp_setup_parity_test` 20/20 (+4: state round trip, `update_on_rst_sent` ORDER-INDEPENDENT, `ACTION_RST` constant, flag OR-accumulation incl. second flag); `snconf_parity_test` 15/15; `cargo build --release` 0 warnings; full suite `test_out59.txt` 497 result lines / 4,046 passed / 0 failed (baseline 4,042 + 4); diff tripwire scan clean (91 added lines); ground md5s unchanged (5 files incl. `tcp_stream_tracker.cc/.h`, `tcp_session.cc/.h`, `tcp_defs.h`).
 
 No deviations from Snort in this lever.
+
+### TSD talker/listener retyped to real tracker pointers — CLOSED at `b18e110`
+
+Phase D #18c: `TcpSegmentDescriptor::talker`/`listener` were `*mut u8` placeholders ("TcpStreamTracker not yet ported") even though the tracker is fully ported. Ground holds `TcpStreamTracker*` (`tcp_segment_descriptor.h:197-198`). Both fields retyped to `*mut TcpStreamTracker` and the four ground inline faces landed: `get_listener` (h:171-172), `set_listener` (h:174-175), `get_talker` (h:177-178), `set_talker` (h:180-181).
+
+CALLER-CENSUS before retype: zero external readers/writers of `tsd.talker`/`tsd.listener` anywhere in `src/` or `tests/` (only the struct decl + the two constructor null inits); no pins ride `tcp_segment_descriptor.rs`; no import cycle (tracker does not reference TSD). Ground TSD `.h` md5 unchanged: `914e65218a54a8beabaf27c2b87e4be1`.
+
+This ungates the `tsd.get_talker()->update_on_rst_sent()` / `listener->set_tcp_state(next_state)` legs of `update_session_on_rst` (cc:547, cc:537). The full body still needs the normalizer legs (`trim_rst_payload`, `is_tcp_ips_enabled`), `update_perf_base_state`'s `FLOW_STATE_CHANGE` publisher seat, and a `TcpSession` flow back-pointer.
+
+Verification: twin `tcp_setup_parity_test` 21/21 (+1: `tsd_tracker_pointer_faces` — null defaults h:197-198, then set/get round trip h:171/:177); `cargo build --release` 0 warnings; full suite `test_out60.txt` 497 result lines / 4,047 passed / 0 failed (baseline 4,046 + 1); diff tripwire scan clean; diff 2 files +74/-2 (the -2 are the removed placeholder comments).
