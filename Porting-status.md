@@ -2545,4 +2545,44 @@ the indented block as Rust and fail with `expected one of ! or ::`).
 
 **Verification:** full suite **3861 passed / 0 failed / 0 segv**
 (`test_out28.txt`; up from 3858). Tripwire `t15_holder_ledger_faces` pin 12
-intact. Commit `9b661e2` pushed; repo clean.
+intact. Commit `9b661e2` pushed; repo clean.## stream_populate_flow_key lever (commit 73587e8)
+
+**Landed:** `Stream::populate_flow_key` (ground `stream/stream.cc:145-164`,
+static member, decl `stream.h:240`) as the house free fn
+`stream_populate_flow_key` in `src/stream/stream_impl.rs` (+138 L). Phase B
+lever 7 — the last Phase-B face that was fully unblocked (lever 7's other half,
+`get_vlan_layer`, had already landed at `layer.rs:58`).
+
+**Delegation:** the init leg calls `FlowKey::init_from_pkthdr`
+(`flow_key.rs:190`), the faithful port of ground's `DAQ_PktHdr_t&` overload
+(`flow_key.cc:284-327`). Ported legs: null guards; conf from the global seat;
+`p->type()` = `ptrs.get_pkt_type()`; `get_ip_proto_next`; `ip_api`
+`get_src`/`get_dst`; `ptrs.sp`/`dp`; VLAN vid (BE u16 `& 0x0FFF`, `vlan.h:40`);
+MPLS label; tunnel_encapsulated preference (flow key wins over packet bit).
+
+**Two real bugs found and fixed while building the twin:**
+1. **RefCell header offset.** `Rc::as_ptr` on `Rc<RefCell<SnortConfig>>` points
+   at the borrow-flag header, NOT the `SnortConfig` — casting it to
+   `*const SnortConfig` and dereferencing misreads every field by 8 bytes (the
+   `vlan_agnostic`/`mpls_agnostic` bools came out inverted). Fix: take the
+   address through the borrow guard, `std::ptr::addr_of!(*guard)`, with the Rc
+   clone held for the whole call so the pointer stays valid.
+2. **Dangling layer buffer in the twin.** The VLAN test's 2-byte tag buffer was
+   a stack local that died before the call read it; fixed by `Box::leak`.
+
+**Documented deviations (7):** static→free fn; init delegates to
+`init_from_pkthdr`; conf held via Rc + borrow-guard address (unset conf →
+early return, ground would deref nullptr in `init_vlan`/`init_mpls`); null
+`get_src`/`get_dst` → early return (ground UB); null `pkth` → early return
+(ground derefs); unpopulated layer array → vid 0 (ground derefs null);
+`Flow::key` is a VALUE in Rust (`flow.rs:278` vs ground pointer `flow.h:503`),
+so the flow-key null-check leg collapses.
+
+**Twin:** `tests/stream_populate_flow_key_parity_test.rs` (8 tests): ground
+identity (md5 `eab3ca3c…` + 1063 lines), null guards, unset-conf no-op, basic
+IPv4 (ports/pkt_type/groups), MPLS label, VLAN vid from layer,
+tunnel-prefers-flow-key, tunnel-falls-back.
+
+**Verification:** full suite **3869 passed / 0 failed / 0 segv**
+(`test_out29.txt`, 480 binaries; up from 3861). Tripwire `t15_holder_ledger_faces`
+pin 12 intact. Commit `73587e8` pushed (`9b661e2..73587e8`); repo clean.
