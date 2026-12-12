@@ -2493,3 +2493,56 @@ is ignored without panic.
 
 Suite: **479 binaries, 3858 passed / 0 failed / 0 segv-panic** (EXIT=0, ~87 s,
 `test_out27.txt`). Ground tree untouched.
+## check_expected_flow lever (commit 9b661e2)
+
+Landed `FlowControl::check_expected_flow` (ground `flow_control.cc:780-789`,
+decl `h:76`, caller `cc:727`) plus `get_released_total_flow_mem` (`h:117`;
+`cc:102-103`).
+
+**Ground body:**
+```cpp
+void FlowControl::check_expected_flow(Flow* flow, Packet* p)
+{
+    bool ignore = exp_cache->check(p, flow);
+    if ( ignore )
+    {
+        flow->ssn_state.ignore_direction = SSN_DIR_BOTH;
+        DetectionEngine::disable_all(p);
+    }
+}
+```
+
+**Home decision (the decisive pin):** the `Packet*`-facing `disable_all` write
+lives in `src/flow/flow_control.rs`, **not** `src/detection/detection_engine.rs`.
+The latter is hard-pinned at exactly **1521 lines** + md5 `477947f7…` by
+`tests/de_ng_parity_test.rs:223`, so no new fn may land there. No twin pins
+`flow_control.rs`. The `active_rules = NONE` write is inlined against
+`p->context` (`*mut IpsContext`, `packet.rs:20`); it is **not** `de_disable_all`
+(which operates on the separate `FpContextSeat`, `fp_detect.rs:1453`), so there
+is no ONE-HOME overlap. The `debug_logf` trace leg (`cc:396-397`) is COMPILED
+OUT in ground unless `DEBUG_MSGS` (`trace_api.h:241-246`) — matches the
+`de_disable_all` seam-(k) precedent.
+
+**Documented SAFETY-GUARD deviations:** null `exp_cache` / null `flow` / null `p`
+guards (ground derefs unconditionally); visibility `pub` (the `process` caller is
+not yet landed, so the twin must drive it directly).
+
+**Twin:** `tests/flow_control_parity_test.rs` +3 tests (8 total):
+- `check_expected_flow_no_cache_is_noop` — `exp_cache` `None` → no-op, no mutation
+- `check_expected_flow_hit_sets_ignore_and_disables` — positive hit path
+- `check_expected_flow_null_guards` — null flow/packet → no panic
+
+**Positive-path hit mechanics:** `add_flow` seeds the cache from a control packet;
+`check()` re-derives the `FlowKey` from the SAME packet via `find_node_by_packet`.
+Ports seeded **ZERO** so the key round-trips under `init4` normalization —
+non-zero ports swap server/client and break both the full and partial-port
+fallback lookups. Check-side `pkt_type`/`ip_proto`/`sp`/`dp` aligned to the
+`add_flow` args.
+
+**Doctest fix:** the docblock C++ quote is fenced as ```` ```text ```` so the
+doctest runner does not try to compile it as Rust (rustc would otherwise treat
+the indented block as Rust and fail with `expected one of ! or ::`).
+
+**Verification:** full suite **3861 passed / 0 failed / 0 segv**
+(`test_out28.txt`; up from 3858). Tripwire `t15_holder_ledger_faces` pin 12
+intact. Commit `9b661e2` pushed; repo clean.
