@@ -2214,3 +2214,26 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Supporting faces: ZHash::full() pass-through (xhash.h:71); PacketTracerSuspend RAII guard (packet_tracer.h:135-142, mirroring ActiveSuspendContext; no consumer yet).
 - tests/flow_cache_parity_test.rs: +4 delete-path parity tests. Noted divergence: Rust allocate() lands flows on LRU ring 0 (initialize_node typ=0) which the proto-ring walk does not scan; FlowKey::init returns the REVERSED flag (flow_key.cc:281), not success.
 - Tests 3,833 passed / 0 failed / 0 ignored (--no-fail-fast, 476 binaries) at `569f6ef`.
+
+### get_vlan_layer / get_outer_vlan_layer ported (2026-12-12, commit `ce4e421`)
+
+Phase A lever. Ports the two VLAN-layer locators from ground
+`src/protocols/layer.h:130-131` / `layer.cc:149-164`.
+
+- `Packet::get_vlan_layer(&self) -> Option<*const u8>`: asserts
+  `PROTO_BIT__VLAN` + `vlan_idx < num_layers`, returns
+  `layers[vlan_idx].start`.
+- `Packet::get_outer_vlan_layer(&self) -> Option<*const u8>`: `None` when
+  `vlan_idx_outer == 0` (ground nullptr leg), else
+  `layers[vlan_idx_outer].start`.
+- DEVIATION (documented): ground returns `*const vlan::VlanTagHdr` (raw
+  u16/u16); the Rust `Vlan` struct has a different field layout, so the raw
+  layer `start` bytes are returned as `*const u8`.
+
+This unblocks the `get_vlan_layer` half of `Stream::populate_flow_key`
+(COMPLETION_PLAN Phase B item 7).
+
+Parity tests: NEW `tests/vlan_layer_parity_test.rs` (5 tests) —
+vlan-layer start, outer-null leg, outer start, null-layers guard, and
+`Vlan::vid()` low-12-bit decode. Full suite 3838 passed / 0 failed / 0
+ignored, zero SIGSEGV.
