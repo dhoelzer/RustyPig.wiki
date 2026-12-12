@@ -3269,4 +3269,42 @@ server branch, accumulation, ground source anchors. Twin 5/5; tripwire `t15`/`t1
 suite **3,976 / 0**. Ground read-only verified (`flow_control.cc` MD5
 `a914651ae31252a23f483181e3dabb12` / 806 L / 24429 B).
 
-**Suite baseline moves 3,971 -> 3,976.** Repo `95354d2..0e280ab`.
+**Suite baseline moves 3,971 -> 3,976.** Repo `95354d2..0e280ab`.---
+
+## `init_roles` family (sub-lever #15)
+
+**Landed.** The per-protocol client/server role-assignment family (`flow_control.cc:259-374`) is
+ported as inherent private faces (matching the ground `static` linkage) in `src/flow/flow_control.rs`,
+with a `__init_roles_for_test` seam. Prerequisite of the deferred per-flow `process` overload (SETUP
+branch, cc:711).
+
+**Ported faces (line-cited against the ground).**
+- `init_roles_ip` (cc:259-264) — IP/ICMP: direction FROM_CLIENT, `client_ip = src`, `server_ip = dst`.
+- `init_roles_tcp` (cc:266-306) — SYN-only -> FROM_CLIENT; SYN-ACK -> FROM_SERVER (swapped); else
+  `sp > dp` -> FROM_CLIENT, `sp <= dp` -> FROM_SERVER (swapped). Returns `swapped`.
+- `init_roles_udp` (cc:308-315) — direction FROM_CLIENT, `client = src:sp`, `server = dst:dp`.
+- `init_roles_user` (cc:317-339) — FILE/USER: `DECODE_C2S` -> FROM_CLIENT; else FROM_SERVER (swapped).
+- `init_roles` (cc:342-374) — dispatcher on `flow->pkt_type`; on `swapped`, mirrors the intf/group
+  seats (client = egress, server = ingress).
+
+**DEVIATIONS (recorded on BOTH pages).**
+1. Ground dereferences `*p->ptrs.ip_api.get_src()`/`get_dst()` (raw `const SfIp*`) unconditionally.
+   The Rust `IpApi::get_src`/`get_dst` return `Option<&SfIp>` (`ip_api.rs:192`, `:201`), so the copy
+   is guarded — a null address leaves the seat at its prior value (ground would UB).
+2. Ground dereferences `p->ptrs.tcph` unconditionally in `init_roles_tcp`. The Rust port guards it
+   (`if !tcph.is_null()`) — a null tcph falls to the port-comparison branches.
+3. The `swapped` intf/group mirror reads `p->pkth` unconditionally. The Rust port guards it
+   (`if !pkth.is_null()`) — a null header leaves the intf/group seats unchanged.
+4. Ground `DECODE_C2S` is `0x200`; the Rust `decode_flags` field is `u32` (`decode_data.rs:124`), so
+   the test is `decode_flags & 0x200`.
+
+**No production caller yet** — `init_roles` is called only from the SETUP branch of the deferred
+per-flow `process` overload (cc:711). The faces are inherent private (ground `static` linkage) with a
+`pub __init_roles_for_test` seam.
+
+**Tests.** New `tests/init_roles_parity_test.rs` (11 twins): ground identity, each protocol leg
+(IP, UDP, TCP SYN-only / SYN-ACK / sp>dp / sp<=dp, USER C2S / no-C2S), the dispatcher default arm,
+and ground source anchors. Twin 11/11; tripwire `t15`/`t10` pass. Full suite **3,987 / 0**. Ground
+read-only verified (`flow_control.cc` MD5 `a914651ae31252a23f483181e3dabb12` / 806 L / 24429 B).
+
+**Suite baseline moves 3,976 -> 3,987.** Repo `0e280ab..33bd054`.

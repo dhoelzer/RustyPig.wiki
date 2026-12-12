@@ -5636,4 +5636,36 @@ overload (cc:700 + cc:727), which remains a multi-lever. The face is `pub` so th
 and a twin can reach it.
 
 **Tests.** New `tests/update_stats_parity_test.rs` (5 twins). Twin 5/5; full suite
-**3,976 / 0**. Repo `95354d2..0e280ab`.
+**3,976 / 0**. Repo `95354d2..0e280ab`.---
+
+**`init_roles` family — FOUR recorded deviations (the null/Option guards + the DECODE_C2S width).**
+
+The port is otherwise faithful: the per-protocol direction/port assignment, the `swapped` return, and
+the swapped intf/group mirror (client = egress, server = ingress) map 1:1 onto ground
+`flow_control.cc:259-374`.
+
+**The deviations (all are defensive guards the ground does not need):**
+
+1. **`ip_api.get_src()/get_dst()` are `Option`.** Ground dereferences `*p->ptrs.ip_api.get_src()` (a
+   raw `const SfIp*`) unconditionally (`cc:262-263`, `cc:271-272`, etc.). The Rust `IpApi::get_src`/
+   `get_dst` return `Option<&SfIp>` (`ip_api.rs:192`, `:201`), so each address copy is guarded — a
+   null address leaves the flow seat at its prior value rather than UB'ing.
+
+2. **`ptrs.tcph` is null-guarded.** Ground dereferences `p->ptrs.tcph` unconditionally in
+   `init_roles_tcp` (`cc:268`, `cc:278`). The Rust port reads it through a null check
+   (`if !tcph.is_null()`) — a null tcph falls through to the `sp > dp` port-comparison branches.
+
+3. **`pkth` is null-guarded in the swapped mirror.** Ground reads `p->pkth->egress_index` etc.
+   unconditionally (`cc:367-370`). The Rust port guards it (`if !pkth.is_null()`) — a null header
+   leaves the intf/group seats unchanged.
+
+4. **`DECODE_C2S` width.** Ground `DECODE_C2S` is `0x200`; the Rust `decode_flags` field is `u32`
+   (`decode_data.rs:124`), so the test is `decode_flags & 0x200` (the `cd_user.rs:73` const is `u64`,
+   cast to `u32`).
+
+**No production caller yet** — `init_roles` is called only from the SETUP branch of the deferred
+per-flow `process` overload (cc:711). The faces are inherent private (ground `static` linkage) with a
+`pub __init_roles_for_test` seam.
+
+**Tests.** New `tests/init_roles_parity_test.rs` (11 twins). Twin 11/11; full suite
+**3,987 / 0**. Repo `0e280ab..33bd054`.
