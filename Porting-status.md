@@ -3392,4 +3392,12 @@ Tripwires: `snconf_parity_test` 15/15, `polg_parity_test` 15/15.
 
 **Twin:** `tests/apply_flow_state_parity_test.rs` — 14 new, all green: the setup/inspect/allow/block/reset arms (new_flow + old_flow legs), the first-wins `drop_reason` law (cold + pre-armed), `drop_traffic` both-dirs flag delta, null guards, `last_pkt_type` cold seed, ground identity pins (cc + h), and ground source anchors (h:79 / h:130 / cc:587 / cc:632).
 
-**Suite:** 4,017/0 (test_out52, EXIT=0) (EXIT=0). Tripwires: `snconf` 15/15, `polg` 15/15; twin tripwire tokens all 0.
+**Suite:** 4,017/0 (test_out52, EXIT=0) (EXIT=0). Tripwires: `snconf` 15/15, `polg` 15/15; twin tripwire tokens all 0.## Sub-lever #18a — per-flow FlowControl::process core (e8a8ed6+18a)
+
+Ported ground `flow_control.cc:635-750` (`unsigned FlowControl::process(Flow*, Packet*, bool)`) as `process_flow` in `src/flow/flow_control.rs`. The no-op `process_flow_seam` now delegates to it, so the `cc:569` call site in the 3-arg `process` overload is live (`num_flows += process(flow, p, new_ha_flow)`).
+
+Landed legs: state snapshots (cc:639-640), `p->flow`/`disable_inspect` wiring (cc:642-643), ICMP-reload restart guard (cc:645-647), `last_pkt_type = p->type()` (cc:649), `set_direction` + INSPECT/precheck leg (cc:655/658), new_ha_flow start_time seed (cc:675-680), reload-id policy selection (cc:683-695), `filtering_state` copy + `update_stats` (cc:697/699), retry `retry_queued` clear (cc:701-707), the full SETUP leg — init_roles, check_expected_flow, update_stats, set_client_initiate, state re-check -> ALLOW, `++news`, start_time (cc:711-740), MPLS per-direction leg (cc:744-745), and `apply_flow_state(flow, p, news != 0)` (cc:747).
+
+Deferred (#18b, documented no-op seams): `TcpSession::precheck`/`setup` faces, `DataBus::publish` (no Rust home), `StreamLog::add_tunnel_info`, policy-record derefs (seed 0 per `policy.h:157/225` NSDMI).
+
+Suite: 4,026/0 (test_out53, EXIT=0). New twin `tests/process_flow_parity_test.rs`: 9 new (9 tests). Ground md5s intact (`flow_control.cc a914651ae31252a23f483181e3dabb12`, 806 L).

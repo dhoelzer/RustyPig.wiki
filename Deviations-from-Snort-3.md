@@ -5737,4 +5737,13 @@ Ported `FlowControl::apply_flow_state` (ground `flow/flow_control.cc:587-633`) a
 
 7. **Concrete `*mut TcpSession` dispatch** for the ALLOW arm's `stop_inspection` flush legs (ground virtual `Session*`, flow.h:510) — justified because the flush legs only run for `pkt_type == TCP`.
 
-**Pinned by the twin** (`tests/apply_flow_state_parity_test.rs`, 14 new): all five arms, the first-wins `drop_reason` law (cold + pre-armed), `drop_traffic` both-dirs flag delta, null guards, `last_pkt_type` cold seed, ground identity pins (cc + h), and ground source anchors.
+**Pinned by the twin** (`tests/apply_flow_state_parity_test.rs`, 14 new): all five arms, the first-wins `drop_reason` law (cold + pre-armed), `drop_traffic` both-dirs flag delta, null guards, `last_pkt_type` cold seed, ground identity pins (cc + h), and ground source anchors.### #18a — per-flow `process` deferred seams (sub-lever #18a)
+
+Four ground legs inside `FlowControl::process(Flow*, Packet*, bool)` (flow_control.cc:635-750) are landed as documented no-op seams in the Rust port:
+
+1. **`TcpSession::precheck` / `setup`** — the session faces are not landed (`Session` trait default `false` at `flow/session.rs:48`). The INSPECT+precheck recheck leg (cc:658) degrades to "no expiry check"; a cold session-null posture skips the leg entirely. The SETUP-leg state re-check (cc:734-737) degrades `session->setup(p)` to `true`.
+2. **`DataBus::publish`** — no Rust home (only no-op `publish_*` stubs in `main/analyzer.rs`). The `FLOW_STATE_SETUP` publishes (cc:677, cc:732) and the `RETRY_PACKET` publish (cc:704) are no-ops; the `retry_queued` clear and the new_ha_flow `start_time` seed still land.
+3. **`StreamLog::add_tunnel_info`** — deferred with the no-op/varargs logging cluster (`stream_log.cc:371`).
+4. **Policy-record derefs** (`get_network_policy()->policy_id` etc., cc:686-688 / cc:711) — the Rust slot faces (`policy.rs:1020-1034`) carry slot indices, not records; the cold posture seeds 0, matching the ground `policy_id` NSDMI (`policy.h:157/225`).
+
+All four are recorded as #18b follow-ups. The deterministic core (snapshots, direction, reload-id selection, `update_stats`, SETUP-leg role init + expected-flow + client-initiate, MPLS, `apply_flow_state`, `++news`) is fully landed and twin-pinned.
