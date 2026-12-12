@@ -2125,3 +2125,11 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `EMPTY_IP4`/`EMPTY_IP6` statics (cc:43-44) for the router-solicitation key.
 - `SfIp::get_ip6_ptr`: returns the 16-byte address as 4 LE-host u32 words (the C union's ip32 view).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `7fff924`.
+
+### FlowKey init_vlan / init_mpls / init_groups (2026-12-12, commit `2bc0030`)
+- These four were still stubs that `FlowKey::init` (7fff924) now calls.
+- `init_mpls` (cc:226-232): mpls-agnostic -> label 0, else the id.
+- `init_vlan` (cc:191-197): vlan-agnostic -> tag 0, else the id.
+- `init_groups` (cc:207-223): swap groups on reversed keys; both DAQ_PKTHDR_UNKNOWN when group_used is false.
+- `init_address_space` (cc:199-205): DEVIATION (faithful) — ground assigns to the PARAMETER, not the field, so it is a no-op in C++; the Rust port reproduces the no-op.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `2bc0030`.
