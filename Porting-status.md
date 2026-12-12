@@ -2055,3 +2055,10 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - Unblocks `Flow::set_ttl`, `Flow::set_mpls_layer_per_dir`, `Flow::get_mpls_layer_per_dir`, `Flow::restart(Packet&)`.
 - The decoder (not yet ported) will populate this field.
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `f5d109d`.
+
+### Packet::get_mpls_layer (2026-12-12, commit `7a8e7c9`)
+- Adds `Packet::get_mpls_layer()` → `Option<*const Layer>` (ground `layer.cc:140-148`).
+- Walks `p->layers` backwards, matching `ETHERTYPE_MPLS_UNICAST` (0x8847) or `ETHERTYPE_MPLS_MULTICAST` (0x8848).
+- Returns `None` until the decoder populates `p->layers`.
+- Unblocks `Flow::set_mpls_layer_per_dir` and `Flow::get_mpls_layer_per_dir`.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `7a8e7c9`.
