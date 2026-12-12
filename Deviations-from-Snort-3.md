@@ -5798,3 +5798,7 @@ No deviations from Snort. This lever is lint-only hygiene on the Rust test twins
 ### Phase D #18b deferred seam (`init_tcp_state`, 3e5394d) — no deviations
 
 No deviations from Snort. The four deferred legs of `init_tcp_state` (session back-pointer cc:282, held-packet iterator cc:304-307, `update_flush_policy` cc:310, `seglist.reset()` cc:312) are recorded in the status page as seats-not-ported, not as behavioral deviations; every ported leg matches ground `tcp_stream_tracker.cc:280-314` verbatim.
+
+### RST building-block faces (73c6128) — no deviations
+
+No deviations from Snort. The five landed faces (`ACTION_RST`, `get_tcp_state`, `set_tcp_state`, `update_on_rst_sent`, `set_pkt_action_flag`) match ground verbatim (`tcp_defs.h:34`, `tcp_stream_tracker.h:110-114`, `tcp_stream_tracker.cc:941-945`, `tcp_session.h:112-113`). The blocked legs of the parent `update_session_on_rst` family (TSD placeholder pointers, normalizer, `update_perf_base_state` publisher) are recorded on the status page as seats-not-ported, not as behavioral deviations.
