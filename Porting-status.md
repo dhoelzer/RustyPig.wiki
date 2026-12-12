@@ -3189,4 +3189,28 @@ Twin 7/7; tripwire `t15`/`t10` pass; `udp_module_parity` 7/7;
 `tcp_count_stale_packet` 8/8. Full suite **3,959 / 0**. Ground read-only
 verified (`udp_session.cc` MD5 `14df12e530750df934d375f9f5dfef4d` / 239 L).
 
-**Suite baseline moves 3,952 -> 3,959.** Repo `d7172e4..6ccda6d`.
+**Suite baseline moves 3,952 -> 3,959.** Repo `d7172e4..6ccda6d`.---
+
+## `IcmpSession::count_stale_packet` + `IcmpStats` seat (sub-lever #12)
+
+**Landed.** The ICMP `Session::count_stale_packet` override
+(`icmp_session.h:37-38`) is ported as an inherent `pub fn IcmpSession::count_stale_packet`
+(`src/stream/icmp/icmp_session.rs`), delegating to a NEW `IcmpStats` seat + ONE-HOME
+increment faces in `icmp_module.rs`. Mirrors the UDP/TCP `count_stale_packet` levers. Called
+from `FlowControl::process`'s stale branch (`flow_control.cc:515`).
+
+**Ported faces (line-cited against the ground).**
+- cc:37-38 — the override body is exactly `icmpStats.stale_packets++`.
+- `icmp_module.h:41-:43` `struct IcmpStats { SESSION_STATS; }` (7 PegCount fields),
+  `extern THREAD_LOCAL icmpStats` at h:30. Unlike UDP (which already had its seat), the ICMP
+  module had NO stats seat in Rust, so this lever ADDS the `IcmpStats` struct + `ICMP_STATS`
+  thread_local seat + `flatten()` fold + the `count_stale_packet` increment face + the
+  `icmp_count_stale_packet()` / `icmp_stale_packets()` faces, mirroring `UdpStats`/`TcpStats`.
+
+**Tests.** New `tests/icmp_count_stale_packet_parity_test.rs` (6 twins): ground pair identity,
+seven-field fold, cold seat, ORDER-INDEPENDENT +1/+2 increments, the `IcmpSession` method
+riding the seat, ground source anchors. Twin 6/6; tripwire `t15`/`t10` pass.
+Full suite **3,965 / 0**. Ground read-only verified (`icmp_session.h` MD5
+`4f717eecda1ac27e7db69efe19844847` / 48 L).
+
+**Suite baseline moves 3,959 -> 3,965.** Repo `6ccda6d..61e85b2`.
