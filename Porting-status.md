@@ -2622,4 +2622,39 @@ Fix breakdown (all semantics-preserving; ground cites preserved):
 
 No behavior changes; 22 files, +74/−63. Ground tree /opt/data/snort3-src
 untouched (read-only). Commit `c2f2476` pushed (`73587e8..c2f2476`);
-repo clean.
+repo clean.## Phase D #12 — FlowHAState allocation site (commit `9bb9478`)
+
+Closed COMPLETION_PLAN.md Phase D #12 (FlowHAState allocation site).
+
+**Change** (`src/flow/flow.rs`, `Flow::init`): the HA branch
+(ground `flow/flow.cc:111-115`) now heap-allocates via
+`Box::into_raw(Box::new(FlowHAState::default()))` — the faithful port of ground's
+`ha_state = new FlowHAState`. The prior code set `ha_state` to null with a
+"unit struct placeholder; no heap allocation needed" comment, which was not
+faithful to the ground allocation.
+
+**Ownership story** (documented at the allocation): ground frees via `~Flow`'s
+`delete ha_state` (`flow.cc:90`), but Rust `Flow` objects are `Box::into_raw`'d
+(`flow_cache.rs:364`) and deliberately leaked (house convention; `remove()`
+DEVIATION). The allocated box is leaked; nothing frees `ha_state`, so no
+double-free is possible. `Flow::clean()` gains a DEVIATION comment at the ground
+`delete ha_state` seam explaining the leak.
+
+**Reachability note**: `HighAvailabilityManager::active()` is a placeholder
+returning `false`, so the branch is currently UNREACHABLE — a fidelity change with
+no live behaviour delta today, landing the allocation so the HA path is correct
+the moment `active()` is ported.
+
+**Tests** (`tests/flow_init_ha_alloc_parity_test.rs`, new, 6): ground identity
+(`flow.cc` md5 `483794f20a7d044a301a22059f3123eb` + 525 L), `active()==false`
+gate pin, fresh-Flow defaults, `init` pkt_type/bitop with null `ha_state`,
+`FlowHAState::default()` zeroing + `Box::into_raw` non-null/distinct contract,
+and re-init idempotence.
+
+**Validation**: `cargo build --release` BUILD_EXIT=0 (63 pre-existing E0133
+warnings unchanged); tripwire `t15_holder_ledger_faces` passed, pin 12 intact;
+full suite SUITE_EXIT=0, 481 result lines all ok, **3875 passed / 0 failed** (was
+3869; +6 from the new twin), 0 panics/segv.
+
+No ground writes. Ground tree `/opt/data/snort3-src` and `/opt/data/libdaq`
+untouched (read-only). Commit `9bb9478` pushed (`c2f2476..9bb9478`); repo clean.
