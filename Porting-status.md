@@ -2795,3 +2795,32 @@ VLAN leg reads `get_vlan_layer()->vid()` (vlan.h:40-41, `ntohs & 0x0FFF`); MPLS 
 `set_key` is consumed by the twin, so no new dead_code warning). Tripwire
 `t15_holder_ledger_faces` passed, pin intact. Full suite SUITE_EXIT=0, 3,903 passed / 0 failed
 (baseline 3,893 + 10 new). Ground tree untouched; md5 identities re-verified.
+## FlowControl::is_bidirectional — process-decomposition sub-lever #2 (`7ab0fe9`, 2026-12-12)
+
+Sub-lever #2 of the `FlowControl::process` decomposition. Ground
+`flow_control.cc:253-257` `static bool is_bidirectional(const Flow*)`. True iff the
+flow's `ssn_state.session_flags` carries BOTH `SSNFLAG_SEEN_CLIENT` (0x01, flow.h:53)
+and `SSNFLAG_SEEN_SERVER` (0x02, flow.h:55):
+`(flags & (CLIENT|SERVER)) == (CLIENT|SERVER)`.
+
+Rust seats: `flow.rs:103/106` constants, `LwState::session_flags` (flow.rs:38, ground
+flow.h `uint32_t session_flags`).
+
+**Declared deviation:** ground is a file-local `static` free function; the Rust port
+makes it an associated fn on `FlowControl` so the process body can call it as
+`Self::is_bidirectional`. No semantic change — it reads only the flow.
+
+**New twin tests (2, flow_set_key_parity_test.rs, 12 total all ok):**
+- `is_bidirectional_both_flags` (0 / client / server / both / both+extra).
+- `set_key_returns_reversed_flag` (cc:250 `return reversed;`, src > dst -> true).
+
+**Verification:** builds green (63 pre-existing E0133 unchanged). Tripwire
+`t15_holder_ledger_faces` passed. Full suite SUITE_EXIT=0, 3,905 passed / 0 failed
+(baseline 3,903 + 2). Ground tree untouched; md5 identities re-verified.
+
+**Process-decomposition ledger so far:** set_key (#1, `5b01f09`) and
+is_bidirectional (#2, `7ab0fe9`) landed. The remaining legs — `is_packet_stale` /
+`log_stale_packet` / `drop_stale_packet`, `stale_flow_cleanup`, `want_flow`, the HA
+`import`, the `stream_base_stats` seat, and the `process` body — are queued; the stale
+chain and `want_flow` need the `stream_base_stats` thread-local seat (ground
+`stream_module.h:147`), which is confirmed ABSENT from Rust and is the next infra lever.
