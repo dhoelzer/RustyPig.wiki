@@ -2173,3 +2173,13 @@ Build green (~17.1s); tests 3,829 passed / 0 failed / 0 ignored at `88f9b15`.
 - `FlowCache::set_flow_cache_config` (flow_cache.h:122-124): config = cfg.
 - `FlowControl::set_flow_cache_config` (cc:110-111): delegate cache.set_flow_cache_config(cfg.clone()).
 - Build green; tests 3,829 passed / 0 failed / 0 ignored at `40d0bc7`.
+
+### FlowHAState real state struct (2026-12-12, commit `1c64a1b`)
+- FlowHAState was a unit struct with zero-arg placeholder methods; ground (ha.h:47; ha.cc:149-334) is a small self-contained per-flow state machine.
+- Landed `FlowHAState { next_update: TimeVal, pending: u32, state: u8 }` + Default (cc:149-155).
+- set_pending/check_pending/clear_pending/clear_all_pending (cc:156-169, 290-293); set/add/clear/check_any/is_synced (cc:171-194).
+- init_next_update/set_next_update/reset (cc:295-314); set_next_update uses a local timeradd copy (ground reads then writes the same timeval).
+- set_primary/set_standby/is_primary/is_standby (cc:316-334); HA_PRIMARY/HA_SYNCED/HA_STANDBY consts.
+- config_timers/sync_interval_elapsed remain documented no-ops (ground statics min_session_lifetime/min_sync_interval not yet modelled).
+- tests/ha_parity_test.rs updated to exercise the instance methods on a live instance.
+- Build green; tests 3,829 passed / 0 failed / 0 ignored at `1c64a1b`.
