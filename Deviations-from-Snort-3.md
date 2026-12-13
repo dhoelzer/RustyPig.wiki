@@ -5853,3 +5853,28 @@ the `Normalizer` stub pointer.
   the gate is a thread-local Cell<bool> defaulting false.
 - `set_packet_flags` is non-const in Rust (ground is const, h:133) because the
   trim funnel mutates through &mut TSD.
+
+### Normalizer Factory + Init Deviations (2026-12-13, commit `75b54cc`)
+
+**Factory ownership model**:
+- Ground: static array `TcpNormalizer* normalizers[MAX_NORM_POLICY]` (cc:637), factory owns 15 raw pointers
+- Rust: thread-local `RefCell<Vec<Option<Box<dyn TcpNormalizer>>>>` (fat pointer metadata prevents static array)
+- DEVIATION: factory unpopulated until 15 concrete classes land; `get_normalizer_instance` returns `None`
+
+**Init MISSED_3WHS path**:
+- Ground: `tns.prev_norm = norm` saves previous normalizer before re-installing (cc:595)
+- Rust: omitted (factory returns borrowed ref, not owned pointer; prev_norm is raw pointer)
+- DEVIATION: revisit when factory retype lands (self.norm → raw pointer or &'static)
+
+**Normalize stubs**:
+- Ground: `Normalize_IsEnabled` reads `t_flags` and `get_inspection_policy()->policy_mode` (normalize.cc:252-268)
+- Rust: stub returns `true` for all flags (permissive default until Normalize inspector lands)
+- Ground: `Normalize_GetMode` checks enabled + INLINE mode (normalize.cc:270-279)
+- Rust: stub returns `On` if enabled, `Test` otherwise
+
+**stream_log no-op**:
+- Ground: `stream_log(DetectionEngine::get_current_packet(), ...)` logs policy change (cc:619-634)
+- Rust: `stream_log` is no-op stub (`stream_log_impl.rs:65`); omitted in init
+
+**Impact**: factory + init scaffold landed; normalizer cluster unblocked pending 15 concrete classes. No behavioral change yet (factory returns None, so `self.norm` stays None).
+

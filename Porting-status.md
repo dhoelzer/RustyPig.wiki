@@ -3599,3 +3599,37 @@ the trait contract (0f47b99), getters (0576067), NormFlags/NormMode seat
 Still deferred: `tsd.drop_packet()` (ctx-based active seats), `TcpNormalizerPolicy::init`,
 the 15-instance factory, the 9 protected virtual faces, `apply_normalizations`
 body, `ecn_tracker`/`ecn_stripper` bodies.
+
+### Normalizer Factory + Init Unit Landed (2026-12-13)
+
+**Commit**: `75b54cc` (pushed `689ab7e..75b54cc`)
+**Suite**: 4,055 passed / 0 failed (out67)
+
+**Landed**:
+- `TcpNormalizerFactory` thread-local registry (`tcp_normalizers.rs:474-529`)
+  - 15-slot `RefCell<Vec<Option<Box<dyn TcpNormalizer>>>>` (ground cc:637)
+  - `initialize_factory()` no-op stub until 15 concrete classes land
+  - `get_normalizer_instance(sp)` returns `None` until factory populated
+  - `term_factory()` drops all slots
+- `TcpNormalizerPolicy::init()` (`tcp_normalizers.rs:80-135`)
+  - Sets tns fields from Normalize config (ground cc:598-614)
+  - Gets factory instance and calls `norm->init(tns)` (ground cc:616-617)
+  - DEVIATION: MISSED_3WHS early-return + prev_norm save omitted (factory retype pending)
+  - DEVIATION: stream_log no-op (Rust stream_log is no-op stub)
+- `normalize_stubs.rs` (new file, 1,629 bytes)
+  - `normalize_is_enabled(nf: u32) -> bool` stub returns `true` (permissive default)
+  - `normalize_get_mode(nf: u32) -> NormMode` stub returns `On` if enabled
+
+**Deviations**:
+1. Factory: ground static array of raw pointers → Rust thread-local `RefCell<Vec<Option<Box>>>` (fat pointer metadata prevents static array)
+2. Factory: unpopulated until 15 concrete normalizer classes land; `get_normalizer_instance` returns `None`
+3. Init: MISSED_3WHS path omits `prev_norm` save (factory returns borrowed ref, not owned pointer)
+4. Normalize stubs: return `true`/`On` for all flags (permissive default until Normalize inspector lands)
+
+**Ground cites verified**:
+- `tcp_normalizers.cc:637-669` (factory: array def, initialize, term, get_instance)
+- `tcp_normalizers.cc:590-635` (init: tns fields, factory call, norm->init, stream_log)
+- `normalize.cc:252-279` (Normalize_IsEnabled, Normalize_GetMode)
+
+**Next**: land the 15 concrete normalizer classes (TcpNormalizerFirst, TcpNormalizerLast, TcpNormalizerLinux, etc.) to populate the factory.
+
