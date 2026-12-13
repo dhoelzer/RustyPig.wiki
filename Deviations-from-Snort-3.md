@@ -5940,3 +5940,13 @@ Validated against the real corpus: 5 files, 37 packets, all record counts match 
 ## Phase 3 unit 5 — decode-tail final-field deviations (`39424c9`)
 
 - Ground `packet_manager.cc:423` `p->data = raw.data` (a pointer into the DAQ buffer) is not ported — the Rust `Packet.data` is an owned `Vec<u8>` already pointing at the full frame, so the assignment has no direct mapping. `dsize` (cc:424) and `proto_bits` (cc:425/:427-:428) map faithfully.
+
+## Phase 3 unit 6 — port_scan module wall-free data faces (DEVIATIONS)
+
+**Commit `971860e`.** Suite out80 4,082/0/501.
+
+1. **PegInfo terminator**: the C `{ CountType::END, nullptr, nullptr }` row (`ps_pegs.h :34`) lands as `PegInfo { peg_type: End, name: "", help: "" }` — the landed `PegInfo` face's terminator posture (the `perf_pegs.rs` `PERF_MODULE_PEGS` twin), not a raw null pointer.
+
+2. **RuleMap alias**: the C `typedef struct RuleMap` alias (`ps_module.h :146`) rides the landed `crate::codecs::codec_module::RuleMap` (`:253`) rather than a port_scan-local copy.
+
+3. **Deferred (not deviations — row scope)**: the registration body (Module/init/get_params/ps_init/ps_free/ps_reload), the `spstats` THREAD_LOCAL seat (`ps_module.h :166`), `PortscanConfig` (`h :168-:199`), `PsTrack`, IPSET, and the Parameter-framework wiring are all deferred with the port_scan row — they need seats not yet landed.

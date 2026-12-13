@@ -3716,3 +3716,20 @@ The decode-chain foundation over the five corpus-path codecs (eth, ipv4, tcp, ud
 - **Final-field setters landed** in `src/protocols/packet_manager.rs` (ground `packet_manager.cc:422-:428`): `p.dsize = raw.len`, `p.proto_bits |= codec_data.proto_bits`, and the `proto_bits == 0 -> PROTO_BIT__OTHER` fallback.
 - DEVIATION: ground cc:423 `p->data = raw.data` has no direct Rust mapping — the Rust `Packet.data` is an owned `Vec<u8>` already pointing at the full frame and `raw.data` is the payload cursor, not a new buffer. The `dsize` + `proto_bits` legs map faithfully.
 - Cites verified (cc:422/:423/:424/:425/:427/:428); build clean; live corpus 37/37; `decode_loop` twin 3/3; suite out79 4,075/0 (500 binaries).
+
+## Phase 3 unit 6 — port_scan module wall-free data faces (campaign unit 1)
+
+**Commit `971860e`** (3 files, +431/-15). Suite out80: **4,082 passed / 0 failed / 501 ok** (up from 4,075 — the 7 new twin tests). Live proof: `Read complete: 37 packets from 5 files.`
+
+The port_scan campaign opens — the largest remaining network_inspectors gap (60 L Rust vs 2,678 L ground). Unit 1 lands the WALL-FREE DATA faces only (the perf_module.rs / perf_pegs.rs wall-free-first posture):
+
+- **`ps_pegs.rs`**: `PS_MODULE_PEGS` — the 5-row + terminator `PegInfo` table (ground `ps_pegs.h :27-:35`) + `PsPegStats` (5 `PegCount` fields, `:37-:44`). The `THREAD_LOCAL spstats` seat (`ps_module.h :166`) is deferred with the row.
+- **`ps_module.rs`**: `PS_NAME`/`PS_HELP` (`h :34-:35`), `GID_PORT_SCAN` (`h :41`), the 27 `PSNG_*` signal ids (`h :43-:73`) + 27 `PSNG_*_STR` strings (`h :79-:136`), and `PORT_SCAN_RULES` — the C `port_scan_rules[]` rule table (`cc :147-:182`: 27 entries + `{ 0, nullptr }` terminator). All faces re-parsed mechanically from ground; none hand-typed.
+
+**DEVIATIONS**: the C `{ nullptr, nullptr }` PegInfo terminator lands as `name:"" help:""` (the landed PegInfo face's terminator posture; perf_pegs.rs twin). RuleMap rides the landed `codec_module.rs` RuleMap (`h :146` alias).
+
+**Deferred with the row**: the registration body (Module, init, get_params, ps_init/ps_free/ps_reload) — needs the Parameter wiring, IPSET, PortscanConfig and the Module registration face; the `spstats` THREAD_LOCAL seat; `PortscanConfig` (`h :168-:199`); `PsTrack`.
+
+**Twin**: `tests/port_scan_module_parity_test.rs` — 7/7, re-parses the ground headers mechanically and compares every face (peg table, stats struct size, name/help/gid, all 27 PSNG ids, all 27 strings, rule-table sid order + terminator, ground wc identity).
+
+Ground: `ps_module.h` 202 L / 6724 B, `ps_pegs.h` 46 L / 1848 B (md5 `e62775c89ec7db3fbca67768db5e43e4`), `ps_module.cc` rule table `:147-:182`. Build clean; no census flip (only the new twin names port_scan faces).
