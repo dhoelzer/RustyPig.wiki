@@ -3690,3 +3690,4 @@ The decode-chain foundation over the five corpus-path codecs (eth, ipv4, tcp, ud
 - **Guarded** the latent `valid_checksum4/6` empty-slice panic (`cd_tcp.rs`): the Rust twin's Option ip4h/ip6h faces are never armed by any codec, so the None arm panicked on unconditional index. Ground derefs unconditionally (ip_api invariant); Rust guards the getter-nullptr face -> returns false (DECODE_ERR_CKSUM_TCP). DEVIATION documented inline.
 - **Twin** `tests/decode_loop_parity_test.rs` 3/3 — every corpus packet decodes to >= 1 layer; total 37/37.
 - **Suite** out76 = 4,075 passed / 0 failed / 500 ok binaries. **Commit** `e80d1ae` (4 files, +365/-4) pushed.
+- **Fidelity follow-up** (`f167239`): decode loop non-fragment IP-layer leg now routes through `convert_protocolid_to_ipprotocol` (ground cc:313-:316) instead of a raw `as u8` cast. Build clean, 37/37, twin 3/3.
