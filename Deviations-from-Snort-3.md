@@ -6077,3 +6077,8 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 ### Phase 3 unit 18 — payload_injector_translate_page deviations
 - PayloadInjector::get_http2_payload (mcc:265-:313) DEFERRED — needs snort_alloc + Packet seat.
 - inject_http_payload / inject_http2_payload / get_err_string DEFERRED — need snort::Packet + EncodeFlags.
+
+### Phase 3 unit 19 — std_connector deviations
+- StdConnectorCommon / StdConnector (sc_h:84-:108) DEFERRED — runtime connector faces need Ring2, TextLog, Buffer seats.
+- get_counts reinterpret_cast (sc_cc:157-:158) DEFERRED — layout-alias face, unported (unit-12 posture).
+- std_connector_api / std_connector[] (sc_cc:291-:322) DEFERRED — api-export tables.
