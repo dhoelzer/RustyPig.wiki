@@ -4340,3 +4340,37 @@ module keeps only its genuinely-new surface — the COMPLETE ~60-enumerator
 table and the three layer.cc tunnel helpers. The module doc block records the
 delegation. No behavioral change: suite still 4,305 passed / 0 failed / 515
 result binaries, EXIT:0.
+
+
+## Tier 2 lever C — set_inner_ip_api landed + rebase_inner_ip wired
+
+**Date:** 2026-12-13. **Commit:** 95d26e0 (pushed 8dfd32f..95d26e0).
+**Files:** src/protocols/layer.rs (+109), src/detection/fp_packet_view.rs (+7/-3).
+
+### Gap
+The ground set_inner_ip_api (protocols/layer.cc:286-354, both overloads) was
+not ported; the caller-side seat rebase_inner_ip (fp_packet_view.rs:355)
+returned false with a DEVIATION note "set_inner_ip_api not yet landed". This
+was the mirror of the already-landed set_outer_ip_api (layer.rs:102).
+
+### Landed (portable, ground-faithful)
+- src/protocols/layer.rs — Packet::set_inner_ip_api (3-arg, layer.cc:286-292)
+  and Packet::set_inner_ip_api_next (4-arg, layer.cc:294-354). Walks layers
+  INWARD-to-OUTWARD (decrementing curr_layer), the mirror of set_outer_ip_api.
+  If the start layer is an IP6 extension its next-header byte seeds
+  next_ip_proto and the walk decrements first; IP6-extension layers are
+  skipped; a non-IP non-extension layer seeds next_ip_proto via
+  convert_protocolid. Uses the now-landed ProtocolId helpers (is_ip6_extension,
+  is_ip_protocol, convert_protocolid_to_ipprotocol) and IpApi::set_ip4/set_ip6.
+- src/detection/fp_packet_view.rs — rebase_inner_ip now delegates to the landed
+  set_inner_ip_api (mirrors rebase_outer_ip). The ip_data()/pay_len() data/dsize
+  legs remain out of scope (IpApi lacks them; documented, same as rebase_outer_ip).
+
+### Tests
+Full suite 4,305 passed / 0 failed / 515 result binaries, EXIT:0 (no count
+change — the layer walk is decoder-gated, layers unpopulated until the decoder
+lands). Build clean. Ground layer.cc md5 060c2c68... and fp_detect.cc md5
+e73cf3b4... unchanged.
+
+Ground cites: layer.cc:286-292 (3-arg set_inner_ip_api), :294-354 (4-arg),
+layer.h:196-197 (decls); fp_detect.cc:441/:461 (the C caller legs).
