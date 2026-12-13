@@ -3786,3 +3786,21 @@ Landed the full `BindWhen` / `BindUse` / `Binding` faces from ground `binding.h`
 11-line stub). 15 Flow-side + 11 Packet-side criterion checks, both `check_all` orderings mirrored
 exactly, the 14 `BWC_*` criteria flags value-verified by mechanical ground re-parse.
 Twin `tests/binding_parity_test.rs` 6/6. Live proof 37 packets / 5 files.
+
+### Phase 3 unit 12 — binder `bind_module.rs` (2026-12-13)
+
+Commit `901090a` (LOCAL — push pending approval). Suite out86 = **4,120 passed / 0 failed**, 506 ok test binaries, 0 warnings.
+Landed the full `BinderModule` registration face from ground `bind_module.cc` (545 L) and `bind_module.h` (86 L)
+into `src/network_inspectors/binder/bind_module.rs` (+656 lines): `BIND_NAME`/`BIND_HELP` consts (h :29-:30),
+`BindStats` 7 named PegCount fields + `verdicts[BA_MAX]` (h :33-:42), thread-local `BIND_STATS` seat (cc :45),
+the 11-row `bind_pegs[]` + END terminator (cc :47-:60), `BINDER_WHEN_PARAMS` 19 arms (cc :67-:130),
+`BINDER_USE_PARAMS` 7 arms (cc :132-:155), `BINDER_S_PARAMS` 2 table arms (cc :158-:166),
+`parse_int_set<T>` (cc :170-:194), `begin`/`set`/`end` (cc :228-:499), both `add()` overloads (cc :501-:518),
+`commit_binding`/`commit_policy_binding` (cc :521-:532), and the four getter faces (cc :535-:544).
+Twin `tests/bind_module_parity_test.rs` **9/9** (ground-reparse: defines, class face, pegs table,
+when/use/s param tables, proto mask order, end-validation strings, module face).
+DEVIATIONS: `sfvar_free`/`sfip_var_from_string` no Rust seat (net arms stubbed); `Shell`/`PolicyMap`
+seats absent (policy-binding commit path deferred); `Parameter` range-less (PT ranges `"0:max32"`,
+`"4095"`, `"65535"` not representable).
+Cite-verify: all cc/h cites re-verified; 10 drifted comments corrected (use-arm rows off-by-one,
+s_params terminator :165→:166, BIND_NAME h:29). Live proof 37 packets / 5 files. Tripwire CLEAN.
