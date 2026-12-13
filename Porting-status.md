@@ -4,9 +4,9 @@ Authority for this page is in-repo `PORTING_PLAN.md` (ground truth: `snort3 @ fe
 2026-11-05). The forensic record for every row lives in its landing commit body,
 `tools/<harness>/PLAN.md` and `KNOWN DEVIATIONS.md`; this page is the condensed view.
 
-Current repository: **2402 tracked files**, **222231 lines of Rust** across **1351** `src/*.rs`,
-**447** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **966 commits**,
-**3,825 cargo tests green**, **0 build warnings**, **2 binaries** (`snort`, `snort3_daemon`).
+Current repository: **2454 tracked files**, **247801 lines of Rust** across **1369** `src/*.rs`,
+**485** parity replay suites, **93** C++ ground-truth harnesses (all tracked), **1195 commits**,
+**4,269 cargo tests green**, **9 build warnings** (pre-existing), **2 binaries** (`snort`, `snort3_daemon`).
 
 ## The 4-step campaign — CLOSED (2026-12-11, commits `d16a200` / `28dbf01` / `b1d5f5d` / `6b155de`)
 
@@ -4065,3 +4065,46 @@ All three managers now have their core PluginManager integration points wired. T
 
 Suite p7: 4,269 passed / 0 failed / 521 binaries, EXIT:0.
 Build: clean (21.25s), 9 warnings (pre-existing).
+
+### Tier 1 item 1: stats renderer + lifecycle trace + stdout drain (1c500f5, LOCAL)
+LIVE PROOF ACHIEVED: `snort --pcap-dir <corpus>` now matches the C++ Snort++ 3.13.2.0
+oracle byte-for-byte on every log line except the three wall-clock timing lines
+(seconds / pkts/sec / Mbits/sec), which are physically unmatched. stderr empty, exit 0.
+
+**NEW FILES:**
+- `src/main/stats_dump.rs` (303 L) — the stats renderer twin. Replicates get_display_stats:
+  zero out tmp[stat_offset] + FINISHED_DECODE sentinel, emit named stat_names rows, then one
+  row per non-null codec slot with zero-suppression. Section order packet → module → dynamic →
+  summary (stats.cc:356-364). Builds on LogEngine + cfmt (NOT raw println!). Formats from
+  log/log_stats.cc: LogStat "%25.25s: " FMTu64("-12") "\t(%7.3f%%)\n" (the '-' IS the left-align
+  flag, snort_types.h:33 FMTu64), LogCount "%25.25s: " STDu64 "\n" (no width). Percent
+  denominator = TOTAL_PROCESSED (index 0); per-codec rows at stats[i + STAT_OFFSET].
+- `src/main/stats_time.rs` (46 L) — wall-clock run-time seat (DEV-018). Cites snort.cc setup
+  :458 time_start() / cleanup :463 time_stop() and stats.cc timing_stats :99-136.
+
+**SOURCE CHANGES:**
+- `src/main/mod.rs` — register stats_dump + stats_time (#[path]) seats. mod.rs 31→34 lines, 26→28 pub-mod arms.
+- `src/protocols/packet_manager.rs` — five stat consts pub; add decode_stat_for / daq_stats_pcap_bump / decode_stats_get zeroing.
+- `src/detection/context_switcher.rs` — add csw_analyzed_pkts_bump() (analyzer.cc:435).
+- `src/main/spine_world.rs` — register pcap DaqModuleDesc in Default (flags per daq_pcap.c:806); daq_bus_init read_mode from sc.read_mode(); both log_message impls transparent "%s"; per-file lifecycle trace ++ [idx] / -- [idx] in read_pcap_file (ground main.cc Pig::start :968 / Pig::stop :990); print_statistics delegates to stats_dump.
+- `src/bin/snort.rs` — stamp RUN_FLAG__READ onto world's sc before Snort::setup; stdout drain via transcript() at tail.
+- `src/main/analyzer.rs` — RetryQueue ctor :284 carries the "\n".
+
+**COUNTERS (live-verified, 5-file / 37-packet corpus):**
+pcaps:5  received:37  analyzed:37  allow:37  rx_bytes:2072  detection analyzed:37
+codec total:37  eth:37  ipv4:37  tcp:35  udp:1  icmp4:1 (alphabetical, DEV-015)
+
+**CENSUS-PIN CASCADE (62d6fac complete-flip law):**
+Flipped every pinned twin IN THE SAME COMMIT: 16 live lines().count() asserts + 4 self-hit
+needles across 14 test files, plus 3 pub-mod arm-count pins (fpcs/fprd/otree). Unrelated
+ground-header / profiler 31s left untouched.
+
+**PARITY BAR (locked):** byte parity on every log line except the three wall-clock timing
+lines; FORMAT parity only on seconds / pkts/sec / Mbits/sec. The extra Rust Mbits/sec line is
+legitimate ground behaviour (stats.cc:131 if (mbps)).
+
+Suite: 4,269 passed / 0 failed / 521 binaries, EXIT:0.
+Build: clean, 9 warnings (pre-existing).
+
+**Deferred (documented, not landed):** ACStart/ACRun command constants, analyzer_for(idx) seat,
+main_poke wiring — tracked for later Tier 1 rows.

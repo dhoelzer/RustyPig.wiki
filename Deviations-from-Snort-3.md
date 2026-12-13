@@ -6165,3 +6165,24 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 - get_apis: deferred because it requires caller-provided buffer pattern (like get_interfaces_into). Ground returns std::vector.
 
 All deviations are documented with ground references and are blocked on infrastructure that doesn't yet exist in the Rust codebase (InspectorVector, Module::begin/end/set via ModuleVirt trait, detection option tree, etc.).
+
+### Tier 1 item 1: stats renderer + lifecycle trace + stdout drain — DEVIATIONS (1c500f5)
+
+**Stats renderer (stats_dump.rs):**
+- Codec row ORDER: Rust sorts codec rows alphabetically (DEV-015 working decision) because the Rust codec slot layout is sp[0]=unknown, sp[1]=eth, sp[2]=ipv4, sp[3]=tcp, sp[4]=udp, sp[5]=icmp4, while the ground oracle prints alphabetical order (eth, icmp4, ipv4, tcp, udp). The ground achieves this via plugin_manager.cc:812 sort; the Rust renderer replicates the OBSERVED alphabetical order directly.
+- Percent denominator: uses TOTAL_PROCESSED (index 0), NOT STAT_OFFSET (index 4). Per-codec rows read at stats[i + STAT_OFFSET]. The ground CalcPct (log_stats.cc) uses total = the first stat slot.
+- LogStat format: "%25.25s: " FMTu64("-12") "\t(%7.3f%%)\n" — the '-' IS the left-align flag (snort_types.h:33 FMTu64(fmt) = "%" fmt PRIu64). LogCount uses STDu64 (no width padding), so pcaps:5 is unpadded while codec counts pad to 12. The Rust cfmt honours the '-' flag at cfmt.rs:186.
+
+**Wall-clock timing (stats_time.rs, DEV-018):**
+- The three timing lines (seconds / pkts/sec / Mbits/sec) CANNOT be byte-matched — they are wall-clock dependent. The Rust run is ~1000x faster than the ground run on the same corpus (0.0001s vs 0.13s), so the Rust Mbits/sec line fires the ground's `if (mbps)` guard (stats.cc:131) while the ground suppresses it. This is legitimate ground behaviour, NOT a defect — the extra line is kept.
+
+**Lifecycle trace:**
+- The per-file `++ [idx]` / `-- [idx]` trace is emitted directly inside SpineWorld::read_pcap_file, NOT via a Pig object. Ground emits it from main.cc Pig::start :968 / Pig::stop :990. The Rust spine drives the read leg directly (main_loop()/snort_main() are dead code in the Rust binary).
+
+**DAQ module registration:**
+- The pcap DaqModuleDesc is registered in SpineWorld::default() with type_flags DAQ_TYPE_FILE_CAPABLE | DAQ_TYPE_INTF_CAPABLE | DAQ_TYPE_MULTI_INSTANCE (per daq_pcap.c:806). daq_bus_init read_mode comes from sc.read_mode(); bin/snort.rs stamps RUN_FLAG__READ onto the world's sc before Snort::setup.
+
+**Deferred (documented, not landed):**
+- ACStart/ACRun command constants — command_registry.rs has no command-kind constants yet.
+- analyzer_for(idx) seat — not yet wired.
+- main_poke wiring — main_poke has zero callers; main_read() always returns -1.
