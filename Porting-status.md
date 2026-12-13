@@ -3886,3 +3886,9 @@ name/ptype/default only).
 - New additive module src/policy_selectors/tenant_selector/tenant_selector_module_impls.rs: SELECT_PEGS 2 rows + END (tsm_cc:37-:42), TENANT_SELECTOR_PARAMS 2 rows + PT_MAX (tsm_cc:48-:57), begin/set/end (tsm_cc:75-:124).
 - Twin tests/tenant_selector_module_parity_test.rs 6/6 (ground reparse: md5 identity x2, params rows, pegs rows, begin posture, end validation); inline lib asserts 4/4. CITE-VERIFY 20 endpoints / 0 blank / 0 OOB. Tripwire CLEAN; census t15 GREEN (shell holder count 19 -> 20). Live proof 37 packets / 5 files.
 - Suite u21_full: 4,254 passed / 0 failed / 513 binaries, EXIT:0 (+10 tests vs u20, +5 binaries).
+
+### Phase 3 unit 22 — address_space_selector_module pure-config subset (e2501ec, LOCAL)
+- Ground: address_space_selector_module.cc 151 L / 4,805 B / md5 8a46f05aa93ee78a341957cf8551f9df; address_space_selector_module.h 65 L / 2,455 B / md5 237bb897e0d3a1d0cd66b3a064525118 (identity asserted in twin).
+- New additive module src/policy_selectors/address_space_selector/address_space_selector_module_impls.rs: SELECT_PEGS 2 rows + END (asm_cc:37-:42), SELECTOR_WHEN_PARAMS 1 row + PT_MAX (asm_cc:48-:54), SELECTOR_USE_PARAMS 1 row + PT_MAX (asm_cc:56-:62), ADDRESS_SPACE_SELECTOR_PARAMS 2 rows + PT_MAX (asm_cc:64-:73), begin/set/end (asm_cc:90-:139).
+- Twin tests/address_space_selector_module_parity_test.rs 8/8 (ground reparse: md5 identity x2, params rows, when/use params rows, pegs rows, begin posture, end validation); inline lib asserts 6/6. CITE-VERIFY 24 endpoints / 0 blank / 0 OOB. Tripwire CLEAN; census t15 GREEN (shell holder count 20 -> 21). Live proof 37 packets / 5 files.
+- Suite u22_full: 4,268 passed / 0 failed / 514 binaries, EXIT:0 (+14 tests vs u21, +1 binary).

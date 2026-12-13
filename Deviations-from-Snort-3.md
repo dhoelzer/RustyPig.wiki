@@ -6090,3 +6090,7 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 ### Phase 3 unit 21 — tenant_selector_module deviations
 - get_counts reinterpret_cast (tsm_cc:135-:136) DEFERRED — layout-alias face, unported (unit-12 posture).
 - TenantSelector runtime faces (tenant_selector.cc) DEFERRED — policy selection logic; deferred to a later unit.
+
+### Phase 3 unit 22 — address_space_selector_module deviations
+- get_counts reinterpret_cast (asm_cc:150-:151) DEFERRED — layout-alias face, unported (unit-12 posture).
+- AddressSpaceSelector runtime faces (address_space_selector.cc) DEFERRED — policy selection logic; deferred to a later unit.
