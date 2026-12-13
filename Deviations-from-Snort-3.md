@@ -6058,3 +6058,12 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 - normalize_is_enabled/normalize_get_mode take (t_flags, PolicyMode, normal_mask) by parameter instead of pulling globals (cc :252-:274); t_flags seat is a thread_local Cell<u32> (cc :38).
 - Normalizer::show (cc :276-:283) and eval (cc :285-:291) DEFERRED — need print sinks / Packet+Profile+norm_perf_stats seats. no_tinit DEFERRED — SFDAQ seat (tripwire token).
 - get_allowed_codes loop is for opt in 2..=255u16 (ground for (int opt = 2; opt < 256; opt++), cc :139) — u8 range-endpoint literal denial.
+
+## Unit 16 — arp_spoof (5659002)
+- ARP_SPOOF_PARAMS omits the arp_spoof_hosts_params sub-table pointer (mcc:57) — Rust Parameter is range-less (same precedent as norm_module_impls.rs); only name/ptype/default landed.
+- arp_config_show returns Option<String> instead of calling ConfigLogger::log_option/log_list (sc:119, :128) — no global LogEngine seat in Rust; empty ipmel -> None mirrors the early return (sc:115-:116).
+- ArpSpoof::eval (sc:165-:265) DEFERRED — needs Packet/layer getters (get_eth_layer/get_wifi_layer/get_arp_layer), DetectionEngine::queue_event, asstats thread_local, Profile/arpPerfStats, WLAN_FLAG_* constants.
+- ArpSpoof::show (sc:159-:162) DEFERRED — calls arp_config_show's logger sinks.
+- asstats/arpPerfStats thread_local stats (mcc:38, sc:92) DEFERRED — no Rust SimpleStats thread_local seat for this module.
+- ArpSpoofModule as Module subclass + get_pegs/get_counts/get_profile (mcc:77-:87, :128-:132) DEFERRED — Module vtable unported; simple_pegs not a Rust constant.
+- to_hex_string takes &[u8] instead of (const uint8_t*, size_t) — slice carries the length; ground format std::hex/setw(2)/setfill('0') preserved (lowercase, zero-padded).
