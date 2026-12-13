@@ -4325,3 +4325,18 @@ Ground cites: protocol_ids.h:89-162 (enum), :169-172 (is_ip_protocol),
 :174-179 (convert), :181-200 (is_ip6_extension); layer.cc:473-489
 (get_tunnel_type_name), :492-505 (is_tunnel_protocol), :507-519
 (tunnel_has_ports).
+
+
+### Lever B follow-up — de-duplication (commit 8dfd32f)
+
+The lever-B module (d1e1113) initially re-implemented the three pure inline
+helpers (is_ip_protocol, convert_protocolid_to_ipprotocol, is_ip6_extension)
+that already live in the active ProtocolId home at framework/codec.rs:126
+(used by layer.rs, codec_manager.rs, cd_tcp.rs, cd_routing.rs,
+cd_trans_bridge.rs). Two sources of truth for identical ground logic is a
+maintenance hazard, so the follow-up (8dfd32f, pushed d1e1113..8dfd32f) makes
+the three helpers DELEGATE to framework/codec.rs (single source of truth). The
+module keeps only its genuinely-new surface — the COMPLETE ~60-enumerator
+table and the three layer.cc tunnel helpers. The module doc block records the
+delegation. No behavioral change: suite still 4,305 passed / 0 failed / 515
+result binaries, EXIT:0.
