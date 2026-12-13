@@ -3880,3 +3880,9 @@ name/ptype/default only).
 - New additive module src/connectors/tcp_connector/tcp_connector_module_impls.rs: TCP_CONNECTOR_PARAMS 4 rows + PT_MAX (tcm_cc:36-:51), TCP_CONNECTOR_PEGS 1 row + END (tcm_cc:53-:57), fill_ports (tcm_cc:73-:80), tcp_connector_module_set/begin/end (tcm_cc:82-:142).
 - Twin tests/tcp_connector_module_parity_test.rs 7/7 (ground reparse: md5 identity x2, params rows, pegs rows, begin defaults, end posture, fill_ports whitespace split); inline lib asserts 5/5. CITE-VERIFY 14 endpoints / 0 blank / 0 OOB. Tripwire CLEAN; census t15 GREEN. Live proof 37 packets / 5 files.
 - Suite u20_full: 4,244 passed / 0 failed / 508 binaries, EXIT:0 (+8 tests vs u19).
+
+### Phase 3 unit 21 — tenant_selector_module pure-config subset (8135dbb, LOCAL)
+- Ground: tenant_selector_module.cc 136 L / 4,200 B / md5 187f50e7d996d1a83d581c3b32cb77cd; tenant_selector_module.h 66 L / 2,342 B / md5 c00cef12474e73a0e94251d7412c90fb (identity asserted in twin).
+- New additive module src/policy_selectors/tenant_selector/tenant_selector_module_impls.rs: SELECT_PEGS 2 rows + END (tsm_cc:37-:42), TENANT_SELECTOR_PARAMS 2 rows + PT_MAX (tsm_cc:48-:57), begin/set/end (tsm_cc:75-:124).
+- Twin tests/tenant_selector_module_parity_test.rs 6/6 (ground reparse: md5 identity x2, params rows, pegs rows, begin posture, end validation); inline lib asserts 4/4. CITE-VERIFY 20 endpoints / 0 blank / 0 OOB. Tripwire CLEAN; census t15 GREEN (shell holder count 19 -> 20). Live proof 37 packets / 5 files.
+- Suite u21_full: 4,254 passed / 0 failed / 513 binaries, EXIT:0 (+10 tests vs u20, +5 binaries).
