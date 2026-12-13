@@ -3917,3 +3917,15 @@ Build: clean (26.18s), 2 warnings (unused Symbol fields, unused LOAD_ID — defe
 
 Suite p4_actionmanager: pending (will verify after InspectorManager or ModuleManager).
 Build: clean (26.18s), 2 warnings (same as PluginManager commit — unused Symbol fields, unused LOAD_ID).
+
+
+### Phase 4: EventManager core implementation (d8bdd48, LOCAL)
+- Ground: event_manager.cc 233 L / 5,770 B / md5 d120574a74bd7ccb6fab9f509d28bfda.
+- Added Output class (event_manager.cc:39-54) wrapping LogApi + Logger handler.
+- Added OutputSet struct (event_manager.cc:58-61) with Vec<Logger*>.
+- Added thread_local S_LOGGERS, ALERT_ENABLED, LOG_ENABLED.
+- Implemented get_interface(), release_plugins(), enable_alerts(), enable_logs().
+- Remaining methods (instantiate, add_output, copy_outputs, open_outputs, close_outputs, reload_outputs, call_alerters, call_loggers) remain stubs pending PluginManager/ModuleManager integration.
+
+Suite p4_eventmanager: pending.
+Build: clean (20.83s), 3 warnings (Output fields unused, Symbol fields unused, LOAD_ID unused).
