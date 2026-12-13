@@ -6050,3 +6050,11 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
   with the same strict gate. One intentional deviation: ground stops silently on a
   garbage token (returns true for the rest), while the Rust port returns false on any
   unparseable token — stricter rejection, documented here.
+### Unit 15 deviations (normalize_impls.rs)
+- ANY macros: NORM_TCP_ANY written 0x0FFF_F000 (ground token 0xFFFF000, h:72) — same value, rustc literal form. NORM_TCP_TRIM_ANY = 0x1E0000 (SYN|RST|WIN|MSS, h:73-:74).
+- print_* return Option<String> instead of calling ConfigLogger::log_flag/log_list (cc :51, :73, :84, :101, :106, :154, :199) — no global LogEngine accessor in Rust.
+- print_ip4/print_ip6 take Option<&NetworkPolicy> instead of calling get_network_policy() (cc :66, :94, :230) — Rust policy.rs:1020 get_network_policy() returns Option<usize> (an index), not a reference.
+- configure() takes &mut NetworkPolicy and omits Norm_SetConfig (cc :246) — ground norm.cc:566-:594 dispatches via PacketManager::proto_idx, no Rust seat.
+- normalize_is_enabled/normalize_get_mode take (t_flags, PolicyMode, normal_mask) by parameter instead of pulling globals (cc :252-:274); t_flags seat is a thread_local Cell<u32> (cc :38).
+- Normalizer::show (cc :276-:283) and eval (cc :285-:291) DEFERRED — need print sinks / Packet+Profile+norm_perf_stats seats. no_tinit DEFERRED — SFDAQ seat (tripwire token).
+- get_allowed_codes loop is for opt in 2..=255u16 (ground for (int opt = 2; opt < 256; opt++), cc :139) — u8 range-endpoint literal denial.

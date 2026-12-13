@@ -3846,3 +3846,8 @@ static vectors (cc :196-:197) have no Rust seats; no global thread-local LogEngi
 accessor exists. Rust `Parameter` is range-less (ground `PT_SELECT` ecn range
 `"off | packet | stream"` cannot be represented; the twin reparses and compares
 name/ptype/default only).
+### Phase 3 unit 15 — normalize.cc pure-config subset (fb937f4, LOCAL)
+- Ground: normalize.cc 351 L / 10,044 B / md5 6917601763e37eb63e572fc43cd92fdd; normalize.h 77 L / 3,270 B / md5 ccf0767bd47b4ecfb76de9f3103198fa (identity asserted in twin).
+- New additive module src/network_inspectors/normalize/normalize_impls.rs: ANY macros (h:70-:74 — NORM_IP4_ANY 0xFF, NORM_IP6_ANY, NORM_TCP_ANY 0x0FFF_F000 for ground 0xFFFF000, NORM_TCP_TRIM_ANY 0x1E0000), t_flags thread_local seat (cc :38), to_str (:43), print_ip4/ip6/icmp4/icmp6/tcp (:48-:200) as pure config→String faces, get_allowed_names (:109-:132), get_allowed_codes (:134-:149), Normalizer ctor (:219-:220) + configure (:226-:248) with ttl clamp / TTL promotion / normal_mask, Normalize_IsEnabled (:252-:262) + GetMode (:264-:274) as parameterized faces.
+- Twin tests/normalize_impls_parity_test.rs 11/11 (ground reparse: md5 identity, macro continuation parse, allowed_names code map, named_codes set, loop bounds, print shapes, clamp, gate order); inline lib asserts 9/9. CITE-VERIFY 132 endpoints / 0 blank after drift repair. Tripwire CLEAN; census t15 15/15. Live proof 37 packets / 5 files.
+- Suite out89_full: 4,164 passed / 0 failed / 509 binaries, EXIT:0 (+20 tests, +1 binary vs out88).
