@@ -3575,3 +3575,27 @@ and drives all 20 delegate faces → 25/25. Suite 4,054/0 (out65). Ground
 Next: trait BODIES (`tcp_normalizer.cc:38-290`), `TcpNormalizerFactory` +
 15 policy classes, `TcpNormalizerPolicy::init` (`tcp_normalizers.cc:590-637`),
 then `update_session_on_rst`.
+
+## Normalizer bodies unit (689ab7e) — packet_dropper + trim family + helpers
+
+Landed the trim/drop bodies for the normalizer cluster (unit 5), building on
+the trait contract (0f47b99), getters (0576067), NormFlags/NormMode seat
+(c3994f5), TSD retype (b18e110) and forwarding faces (3148690).
+
+- `bump_norm_stat(peg, mode)` in `norm_stats.rs` — central peg updater; ground
+  indexes `norm_stats[peg][mode]` (tcp_normalizer.cc:147,187,252), Rust NORM_STATS
+  is a RefCell 2-D array so the helper converts NormMode to index + bounds-checks.
+- 5 `tcp_stats` mutators + `stream_tcp_trace_enabled` thread-local gate (default
+  false) in `tcp_stats.rs`.
+- TSD prerequisite faces `set_len` (h:114-115), `set_packet_flags` (h:133-134),
+  `are_packet_flags_set` (h:136-137).
+- `packet_dropper` default body (cc:179-198); `trim_payload` default funnel
+  (cc:141-162); `trim_syn/rst/win/mss_payload` default bodies (cc:200-270).
+- Witness test `BodiesWitnessNormalizer` drives the default bodies; 25 -> 26
+  tests in tcp_setup_parity_test.
+- Build CLEAN / 0 warnings. Suite out66: 4,055 passed / 0 failed / 0 errors.
+  Tripwire: NONE. Ground read-only (no writes).
+
+Still deferred: `tsd.drop_packet()` (ctx-based active seats), `TcpNormalizerPolicy::init`,
+the 15-instance factory, the 9 protected virtual faces, `apply_normalizations`
+body, `ecn_tracker`/`ecn_stripper` bodies.

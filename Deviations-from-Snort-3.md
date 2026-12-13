@@ -5837,3 +5837,19 @@ singletons and this seat may need a retype (e.g. a `*mut` to a `'static`
 instance). Forwarding faces panic on `None` (ground null-derefs); they are
 otherwise SAFE (no raw deref). This supersedes the `0576067` note that kept
 the `Normalizer` stub pointer.
+
+## Normalizer bodies: protected trim_payload as default trait method; drop leg deferred (689ab7e)
+
+- Ground declares `TcpNormalizer::trim_payload` PROTECTED (tcp_normalizer.cc:141);
+  Rust traits have no protected access modifier. Landed as a default trait method
+  so subclass impls call `Self::trim_payload`; documented access-model deviation.
+- Ground `packet_dropper` calls `tsd.drop_packet()` -> `pkt->active->drop_packet(pkt)`
+  + `set_drop_reason("stream")` (tcp_segment_descriptor.h:142-146). Rust active
+  seats are ctx-based (ActiveCtx/ActiveWorld) and not ported; the body bumps the
+  discards peg and returns the correct bool but OMITS the actual drop side effect.
+  Recorded as a temporary deviation.
+- Ground gates trace_logf on `stream_tcp_trace_enabled` (tcp_normalizer.cc:155).
+  Rust `trace_logf` is not landed, so the gate is read but the emit is suppressed;
+  the gate is a thread-local Cell<bool> defaulting false.
+- `set_packet_flags` is non-const in Rust (ground is const, h:133) because the
+  trim funnel mutates through &mut TSD.
