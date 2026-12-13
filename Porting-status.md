@@ -3759,3 +3759,12 @@ Build clean; no census flip (only the new twin names ipobj faces).
 - Twin `port_scan_module_parity_test.rs` extended to 10/10 — the 3 new tests re-parse the GROUND cc param tables and compare name/type/default (the parser joins each 2-line entry across the blank separator).
 - Ground cites verified per-line (cc :40-:41 protos, :43-:44 scan_types, :46/:63/:140/:141 table bounds). Live proof still 37 packets / 5 files. No census flip (IPS_PARAMS is a different seat).
 - Next: port_scan campaign unit 4 — `PortscanConfig`/`PortScanModule` registration faces (`ModuleVirt`), or move to the next network_inspector cluster.
+
+## Phase 3 unit 9 (port_scan campaign unit 4): the ps_detect data faces (2026-12-13)
+
+- Commit `d22fc16` (pushed). Suite out83 = **4,096 passed / 0 failed**, 503 ok test binaries, 0 warnings.
+- Landed in `ps_detect.rs` (replaced the 11-line `PsDetect` stub, zero references tree-wide): the 25 `PS_OPEN_PORTS`/`PS_PROTO_*`/`PS_TYPE_*`/`PS_SENSE_*`/`PS_ALERT_*` defines (ps_detect.h :35-:65), `PsAlertConf` (:69-:75), and `PortscanConfig` (:77-:118).
+- The C `IPSET*` nullptr pointers land as `Option<IpSet>` (the unit-7 seat); empty ground ctor/dtor (ps_detect.cc :98-:104) map to `Default` + `new()`.
+- Twin `ps_detect_parity_test.rs` 4/4 (ground-re-parse of the 25 defines + struct faces).
+- Ground cites verified per-line (26/26). Live proof still 37 packets / 5 files. No census flip; tripwire CLEAN.
+- Next: port_scan campaign unit 5 — `PortScanModule`/`ModuleVirt` registration faces, or the ps_detect logic faces once the hash/tracker seats exist.

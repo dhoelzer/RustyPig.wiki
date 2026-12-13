@@ -5968,3 +5968,7 @@ Validated against the real corpus: 5 files, 37 packets, all record counts match 
 ## Unit 8 (port_scan campaign unit 3): the Parameter `range` face deviation
 
 The Rust `Parameter` struct (`src/framework/parameter.rs:36-:40`) landed WITHOUT the ground `range` face (the `char*` / `Parameter*` / `RangeQuery*` variant) — the comment at `parameter.rs:38-:39` says "range omitted here … until the option-validating layer needs it". The ground `ps_params`/`scan_params` tables (`ps_module.cc:46-:145`) carry range strings ("0:65535", "1024:maxSZ", "0:max32") and PT_TABLE sub-table pointers; these are recorded as DOC COMMENTS on the landed `PS_PARAMS`/`SCAN_PARAMS` entries, not as table fields. When the option-validating layer lands, the range face will be added to `Parameter` and the tables extended. No runtime behavior change — the tables are data faces only.
+
+## Unit 9 (port_scan campaign unit 4): ps_detect type-width deviations
+
+The ground `ps_detect.h` structs use C `short`/`int`/`size_t`/`unsigned`/`IPSET*`; the Rust faces land them as `i16`/`i32`/`usize`/`u32`/`Option<IpSet>`. The three `IPSET*` fields (`ignore_scanners`/`ignore_scanned`/`watch_ip`, ps_detect.h :95-:97) are raw heap pointers initialised to nullptr in C; Rust carries `Option<IpSet>` so `None` is the nullptr equivalent and `Some` owns the set by value. The empty ground ctor/dtor (ps_detect.cc :98-:104) mean `Default` is the faithful face. The detection/logic faces (ps_init_hash, ps_prune_hash, the tracker) are NOT landed — they need the hash/tracker seats that do not exist yet.
