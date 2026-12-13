@@ -5935,3 +5935,8 @@ Validated against the real corpus: 5 files, 37 packets, all record counts match 
 
 - `handle_decode_failure` fragment path: ground reads a typed `IP6Frag*` cast of `raw.data` for `fragh->next()`; the Rust twin reads byte 0 of `raw.data` (the `cd_frag.rs:179` `ip6f_nxt` precedent) — no `IP6Frag` header struct seat exists.
 - The v4 leg reads `p.ptrs.ip_api.get_ip4h()` which is null-gated (`None -> 0`) where ground would deref `get_ip4h()->proto()` unconditionally.
+
+
+## Phase 3 unit 5 — decode-tail final-field deviations (`39424c9`)
+
+- Ground `packet_manager.cc:423` `p->data = raw.data` (a pointer into the DAQ buffer) is not ported — the Rust `Packet.data` is an owned `Vec<u8>` already pointing at the full frame, so the assignment has no direct mapping. `dsize` (cc:424) and `proto_bits` (cc:425/:427-:428) map faithfully.

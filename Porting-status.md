@@ -3709,3 +3709,10 @@ The decode-chain foundation over the five corpus-path codecs (eth, ipv4, tcp, ud
 - Non-fragment leg (cc:312-:315) unchanged: `convert_protocolid_to_ipprotocol`.
 - DEVIATION: the IPv6 `IP6Frag` read is byte-0 of `raw.data` rather than a typed struct field; the `IpApi` seat is null-gated (`None -> 0`) where ground would deref `get_ip4h()`.
 - Cites verified (cc:302/:304/:306/:307/:310/:312-:315); build clean; live corpus 37/37; `decode_loop` twin 3/3; suite out78 4,075/0 (500 binaries).
+
+
+## Phase 3 unit 5 — decode-tail final Packet fields (`39424c9`)
+
+- **Final-field setters landed** in `src/protocols/packet_manager.rs` (ground `packet_manager.cc:422-:428`): `p.dsize = raw.len`, `p.proto_bits |= codec_data.proto_bits`, and the `proto_bits == 0 -> PROTO_BIT__OTHER` fallback.
+- DEVIATION: ground cc:423 `p->data = raw.data` has no direct Rust mapping — the Rust `Packet.data` is an owned `Vec<u8>` already pointing at the full frame and `raw.data` is the payload cursor, not a new buffer. The `dsize` + `proto_bits` legs map faithfully.
+- Cites verified (cc:422/:423/:424/:425/:427/:428); build clean; live corpus 37/37; `decode_loop` twin 3/3; suite out79 4,075/0 (500 binaries).
