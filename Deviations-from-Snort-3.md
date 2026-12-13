@@ -6215,3 +6215,33 @@ All deviations are documented with ground references and are blocked on infrastr
     no otnx field.
   - `set_payload()` / `ensure_pkth()` → no-op. The payload mutation seat and the pkth
     allocation are not yet wired.
+
+## DEV-026: rules loading — make_rule landed; parse_rules_string leg blocked on conf threading
+
+**Item:** Tier 1 item 3 (rules loading), commit `aad66b7` (2026-12-13).
+
+**Ground:** `ModuleManager::load_rules` (module_manager.cc:1278-1305) gathers all
+modules, sorts by `comp_gids` (gid asc, name strcmp tiebreak), and for each module's
+`get_rules()` table serializes every `RuleMap` via `make_rule` (cc:1260-1271) with the
+historical `"rev:1; priority:3;"` opts, then feeds each string to `parse_rules_string(sc)`.
+
+**What landed (portable, ground-faithful):**
+- `make_rule()` — exact ground string format, pure, no config dependency. Unit-tested
+  end-to-end against the REAL ARP_SPOOF rule table (gid=112, 4 rules + terminator).
+- `LOAD_RULES_HISTORICAL_OPTS = "rev:1; priority:3;"` (ground cc:1295).
+- `comp_gids_key()` — gid-ascending sort key with the comp_mods name tiebreak carrier.
+
+**What is blocked (Tier 2 "conf not threaded"), documented not faked:**
+- The `parse_rules_string` leg needs the full `ParseConf`/`SnortConfig`/`ConfFiles`/
+  `VarContext`/`LogEngine`/`IpsPolicy` context cluster. The manager stub takes a raw
+  `*mut c_void` with no typed `SnortConfig` reachable; the parser.cc:453 call site
+  (policy loop gated by `enable_builtin_rules`) is not yet wired in the Rust parser.
+- `comp_mods` sorts by `get_name()`, which lives on the concrete `Module` struct (NOT
+  the `ModuleVirt` trait); modules are opaque `*mut c_void` in `PluginManager` with no
+  sound downcast, so the exact gid+name sort and the live rule-table gather are deferred.
+- `load_rules()` returns the serialized frame for a future threaded context to consume
+  instead of parsing in place.
+
+**Deviation from ground:** ground sorts modules by gid+name and parses in place; Rust
+preserves PluginManager insertion order (no name reachable through the raw pointer) and
+defers parsing until `SnortConfig` is threaded into the manager layer.

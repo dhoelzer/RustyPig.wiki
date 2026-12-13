@@ -4155,3 +4155,37 @@ CMakeLists.txt, not mod.rs, and are untouched.
 
 Suite: 4,281 passed / 0 failed / 515 test-result binaries, EXIT:0.
 Build: clean, 9 warnings (pre-existing).
+
+## Tier 1 item 3: rules loading — make_rule serializer + comp_gids frame (aad66b7)
+
+Landed 2026-12-13, commit `aad66b7` (repo `9b58bba..aad66b7` PUSHED).
+
+**What landed (portable, ground-faithful, unit-tested):**
+- `make_rule()` — serializes one `RuleMap` into the alert-rule string form the
+  parser consumes: `alert ( gid:N; sid:S; msg:"(NAME) MSG"; OPTS )` + newline.
+  Exact ground format (module_manager.cc:1260-1271): cc:1262 `"alert ( "`,
+  cc:1263 gid, cc:1264 sid, cc:1265-1266 msg with `(name) ` prefix,
+  cc:1267-1268 opts gate, cc:1269 `" )"`, cc:1270 endl.
+- `LOAD_RULES_HISTORICAL_OPTS = "rev:1; priority:3;"` (ground cc:1295).
+- `comp_gids_key()` — gid-ascending primary sort key with the comp_mods
+  strcmp(name) tiebreak carrier (ground cc:851-857 / :846-848).
+- 6 unit tests, incl. end-to-end serialization of the REAL ARP_SPOOF rule table
+  (gid=112, 4 rules + terminator) proving the serializer is ground-faithful
+  against a real module's rule table.
+
+**Blocked (Tier 2 "conf not threaded" — documented, not faked):**
+- The `parse_rules_string` leg of `load_rules` needs the full
+  `ParseConf`/`SnortConfig`/`ConfFiles`/`VarContext`/`LogEngine`/`IpsPolicy`
+  context cluster. The manager stub takes a raw `*mut c_void` with no typed
+  `SnortConfig` reachable, and the parser.cc:453 call site (policy loop gated
+  by `enable_builtin_rules`) is not yet wired in the Rust parser.
+- `comp_mods` sorts by `get_name()`, which lives on the concrete `Module` struct
+  (NOT the `ModuleVirt` trait); modules are opaque `*mut c_void` in
+  `PluginManager` with no sound downcast, so the exact gid+name sort and the
+  live rule-table gather are deferred until the context is threaded.
+- `load_rules()` returns the serialized frame for a future threaded context to
+  consume instead of parsing in place.
+
+Suite: 4,287 passed / 0 failed / 515 test-result binaries, EXIT:0 (was 4,281 + 6 new).
+Build: clean, 12 warnings (pre-existing, none from module_manager.rs).
+Ground source READ-ONLY, untouched (md5 410e410b8b48acaf55f8b4f3b8a7aa83).
