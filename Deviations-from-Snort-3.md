@@ -6186,3 +6186,32 @@ All deviations are documented with ground references and are blocked on infrastr
 - ACStart/ACRun command constants — command_registry.rs has no command-kind constants yet.
 - analyzer_for(idx) seat — not yet wired.
 - main_poke wiring — main_poke has zero callers; main_read() always returns -1.
+
+**Tier 1 item 2 — `FpPacketView` production implementor (fp_packet_view.rs, DEV-025):**
+
+- **DEV-025 — the view rides raw seats, not a borrow.** `FpPacketHandle =
+  Rc<RefCell<dyn FpPacketView>>` (fp_detect.rs:701) requires `'static`, so
+  `FpPacketViewImpl` stores `*mut Packet` / `*mut IpsContext` (the D1 fold — the C reads the
+  same legs through `p->` and `p->context->`). The caller owns the Packet and guarantees it
+  outlives the view. Unobservable edge: none — the C resolves the identical legs.
+
+- **Unlanded seats return safe defaults (documented, never faked):**
+  - `alt_buffer()` / `file_data()` → empty slice. Ground reads `p->context->alt_data` /
+    `file_data` (ips_context.h:158/162), but the Rust `IpsContext` carries neither field —
+    `alt_data` lives on the DetectionEngine context wrapper (de_get_alt_buffer,
+    detection_engine.rs:1449). The view only holds `*mut IpsContext`, so it cannot reach them.
+  - `has_ips_cont()` / `ips_cont_reloaded()` → false. Ground fp_detect.cc:1284-1293 reads
+    `p->flow->ips_cont`; `Flow::ips_cont` NEVER landed in the Rust port.
+  - `can_partial_block_session()` → false. Ground active.cc:714-715 needs `ActiveWorld
+    s_suspend_reason`, which is caller-owned (active.rs:469, NOT thread_local) and not
+    threaded through the view.
+  - `rebase_inner_ip()` → false. Ground layer.h:196-197 `set_inner_ip_api` not yet landed.
+    `rebase_outer_ip()` walks layers via `set_outer_ip_api` (layer.rs:102) but the ground
+    legs `p->data = ip_api.ip_data(); p->dsize = ip_api.pay_len()` (fp_detect.cc:1025-1045,
+    ip.h:59/65) cannot be replicated — Rust `IpApi` has no `pay_len()`/`ip_data()`.
+  - `enter_outer_udp()` / `exit_outer_udp()` → None / no-op. Ground fp_detect.cc:1152-1184
+    swaps the UDP outer payload; the Rust layers are unpopulated (decoder not wired).
+  - `context_otnx_seat()` → 0. Ground cc:400 `p->context->otnx`; the Rust `IpsContext` has
+    no otnx field.
+  - `set_payload()` / `ensure_pkth()` → no-op. The payload mutation seat and the pkth
+    allocation are not yet wired.

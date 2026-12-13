@@ -4108,3 +4108,50 @@ Build: clean, 9 warnings (pre-existing).
 
 **Deferred (documented, not landed):** ACStart/ACRun command constants, analyzer_for(idx) seat,
 main_poke wiring — tracked for later Tier 1 rows.
+
+## Tier 1 item 2 — `FpPacketView` production implementor (2026-12-13)
+
+The `FpPacketView` trait (`src/detection/fp_detect.rs:547-698`, 31 required + 4 default
+methods) had only a test twin (`TwinPkt` in `tests/fprd_parity_test.rs`). This row lands the
+production implementor `FpPacketViewImpl` wrapping the real `Packet`.
+
+**The D1 fold (the `'static` seat).** `FpPacketHandle = Rc<RefCell<dyn FpPacketView>>`
+(`fp_detect.rs:701`) forces the view to be `'static`. A borrowing view (`&'a mut Packet`)
+cannot satisfy that, so `FpPacketViewImpl` rides raw `*mut Packet` / `*mut IpsContext`
+seats — the same seat model the C `fp_detect.cc` reads through `p->` and `p->context->`.
+The caller owns the underlying `Packet` and guarantees it outlives the view.
+
+**New file:** `src/detection/fp_packet_view.rs` (601 lines). Registered in
+`src/detection/mod.rs` → 41 lines, 33 `pub mod` arms (was 40 / 32).
+
+**Ground-cited legs (landed):**
+- `is_from_application_client/server` — packet.cc:330-344 (flow `app_direction_swapped` swap)
+- `detection_enabled` — packet.cc:240-248 (delegates packet.rs:669)
+- `get_detect_limit` — packet.h:264-265 (delegates packet.rs:488)
+- `is_cooked` — packet.h:218 (delegates packet.rs:469)
+- `get_snort_protocol_id` — packet.cc:253-259 (delegates packet.rs:698)
+- `flow_inspector_present` — fp_detect.cc:858 (`p->flow->gadget` presence)
+- `flow_direction_aborted` — fp_detect.cc:1194 + `Flow::is_direction_aborted` (flow.rs:1513)
+- `suppress_flow_event` — fp_detect.cc:240-245 writer ladder + flow.h:570-572 bitfaces
+  (kind 0=pblock, 1=wblock, 2=block)
+- `active_action_ge_drop` — active.h:135 (`active_action >= ACT_DROP`, ACT_DROP=5 per active.cc:65)
+- `packet_would_be_dropped` — active.h:137-138 (`active_status == AST_WOULD`)
+- `icmp_type` — fp_detect.cc:1080 (`p->ptrs.icmph->type`)
+- `sp`/`dp` — fp_detect.cc:1095/1112 (`p->ptrs.sp` / `p->ptrs.dp`)
+- `pkt_type` — decode-data.h:45-48 PktType enum (the FIELD, not a method)
+- `sect` — packet.h:147 PduSection, converted to framework `pdu_section::PduSection`
+- `num_layers` — packet.h:142 `uint8_t` widened to `i8`
+- `pkth_ts` — packet.h:144 era `pkth->ts` (DAQ_PktHdr_t ts_sec/ts_usec)
+- `context_num` — ips_context.h `context_num` field
+- `ip_api` / `pkt_lite_mirror` — ip.h:122-125 (IpApiLite subset, rtn_checks.rs:44)
+
+**CENSUS-PIN CASCADE (62d6fac complete-flip law):** flipped every pinned twin IN THE SAME
+COMMIT — 14 `lines().count()` wc pins (40→41), 8 `matches("pub mod").count()` arm pins
+(32→33), 6 `pm.len()` walk pins (32→33), and 2 `pub mod fp_` family walk pins (4→5) across
+14 test files (ro, otree, de_ng, ips, dtn, dtag, dtt, csw, etr, detx, fprd, fpcs, svc, dm).
+The `de_ng` absolute-position pin uses relative ordering (`de_line > fp_line`) and is
+unaffected. The `fp_detect` self-hit needles in de_ng/dtag/fprd target the ground
+CMakeLists.txt, not mod.rs, and are untouched.
+
+Suite: 4,281 passed / 0 failed / 515 test-result binaries, EXIT:0.
+Build: clean, 9 warnings (pre-existing).
