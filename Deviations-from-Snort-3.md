@@ -6028,3 +6028,25 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 - `ParseError` is a method, not a free function (cc :631-:637). Ground `check_id` calls
   `ParseError("%s.id = ...")` as a free function; Rust `ParseError` is a method on `LogEngine`
   (`messages.rs:214`) and several traits, with no free-function seat.
+### Phase 3 unit 14 — normalize `norm_module_impls.rs` deviations (2026-12-13)
+
+- `get_profile` (cc :214), `add_test_peg` (cc :348), `get_pegs` (cc :367), `get_counts`
+  (cc :386), and `show` are DEFERRED. Ground uses a thread-local `norm_perf_stats`
+  ProfileStats seat and `test_text`/`test_pegs` static vectors (cc :196-:197); no Rust
+  thread-local ProfileStats seat exists and no global thread-local LogEngine accessor is
+  available, so the profile/peg/count faces stay null (asserted by
+  `tests/norm_module_parity_test.rs::rust_port_callable_faces`).
+- Rust `Parameter` is range-less (`framework/parameter.rs` has no range field), so the
+  ground PT_SELECT ecn range `"off | packet | stream"` (norm_module.cc :123) cannot be
+  represented. The twin reparses name/ptype/default only and compares those three faces.
+- `set` (cc :308) is ported as `set_value(config, fqn, v)` taking `&mut NormalizerConfig`
+  and `&mut Value` (ground `Value&` is non-const in the signature; the ground body reads
+  the Value through `v.is(...)`/`v.get_bool()`/`v.get_string()` only). The ground
+  `strncmp` prefix dispatch is ported as Rust `starts_with` checks.
+- The ground `set` unknown-fqn path returns `true` (cc :328 — no else branch); the Rust
+  port preserves this quirk exactly rather than "fixing" it.
+- `allow_codes` (cc :68-:83) ground uses `stringstream` token-by-token with a
+  `2 < opt && opt < 256` gate; the Rust port uses `split_whitespace` + `parse::<i64>()`
+  with the same strict gate. One intentional deviation: ground stops silently on a
+  garbage token (returns true for the rest), while the Rust port returns false on any
+  unparseable token — stricter rejection, documented here.

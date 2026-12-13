@@ -3824,3 +3824,25 @@ fields are `Option<u32>` seats (ground `snort::Inspector*`, binding.h :107); `bi
 `handle_packet`/`get_bindings`/`check_user_ids` deferred (Packet policy getters absent);
 `to_utype` absent (default_ssn_inspectors loop blocked); `LogEngine` thread-local accessor absent
 (Binder::show deferred).
+### Phase 3 unit 14 — normalize `norm_module_impls.rs` (2026-12-13)
+
+Commit `c4a8b0e` (LOCAL — push pending approval). Suite out88 = **4,144 passed / 0 failed**, 508 ok test binaries (2 pre-existing warnings from unit-10 twin, carried).
+Landed the pure-config subset of ground `norm_module.cc` (387 L) into
+`src/network_inspectors/normalize/norm_module_impls.rs` (additive module — the
+`norm_module.rs` stub faces stay null-asserted by `tests/norm_module_parity_test.rs`):
+`allow_names` (cc :33-:66), `allow_codes` (cc :68-:83), `NORM_IP4_PARAMS` (cc :89-:107),
+`NORM_TCP_PARAMS` (cc :109-:165), `S_PARAMS` (cc :167-:185), `set_ip4` (cc :217-:238),
+`set_tcp` (cc :240-:306), `set_value` (cc :308-:329), `begin` (cc :331-:346),
+`NORM_NAME`/`NORM_HELP` (norm_module.h :27-:28). Twin
+`tests/norm_module_impls_parity_test.rs` **14/14** (ground-reparse: all three param
+tables including the PT_SELECT ecn range-vs-default 4-field parse, allow_names option
+bits, allow_codes 2<opt<256 gate, set_ip4/set_tcp flag bits, set_value fqn dispatch
+including the cc :328 unknown-fqn-returns-true quirk, begin fqn arms, Value::is
+Parameter binding per TWIN VALUE-PARAM LAW). CITE-VERIFY: 56 unique cc cites, 0 blank.
+Live proof 37 packets / 5 files. Tripwire CLEAN.
+DEVIATIONS: `get_profile`/`get_pegs`/`get_counts`/`add_test_peg`/`show` DEFERRED —
+the `norm_perf_stats` thread-local ProfileStats seat and the `test_text`/`test_pegs`
+static vectors (cc :196-:197) have no Rust seats; no global thread-local LogEngine
+accessor exists. Rust `Parameter` is range-less (ground `PT_SELECT` ecn range
+`"off | packet | stream"` cannot be represented; the twin reparses and compares
+name/ptype/default only).
