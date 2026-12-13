@@ -3804,3 +3804,23 @@ seats absent (policy-binding commit path deferred); `Parameter` range-less (PT r
 `"4095"`, `"65535"` not representable).
 Cite-verify: all cc/h cites re-verified; 10 drifted comments corrected (use-arm rows off-by-one,
 s_params terminator :165→:166, BIND_NAME h:29). Live proof 37 packets / 5 files. Tripwire CLEAN.
+
+
+### Phase 3 unit 13 — binder `binder.rs` (2026-12-13)
+
+Commit `df4fcd2` (LOCAL — push pending approval). Suite out87c = **4,130 passed / 0 failed**, 507 ok test binaries, 0 warnings.
+Landed the pure-data subset of ground `binder.cc` (1,167 L) into `src/network_inspectors/binder/binder.rs`:
+`to_string_sfip_var` (cc :64-:94), `to_string_bitset` (cc :96-:113), `to_string_set` (cc :115-:133),
+`role_to_string` (cc :135-:147), `proto_to_string` (cc :149-:168), `action_to_string` (cc :170-:183),
+`bind_when_to_string` (cc :185-:291), `bind_use_to_string` (cc :293-:322), `Stuff` + `Stuff::update`
+(cc :329-:388), `check_id` (cc :631-:636), `is_ssl_transport_service` (cc :752-:757), `Binder` ctor/dtor
+faces (cc :617-:629), `bind_ctor` (cc :1128-:1132). Twin `tests/binder_parity_test.rs` **10/10**
+(ground-reparse: proto table, role/action labels, when/use label order, ssl services, Stuff::update
+action-copy logic). Live proof 37 packets / 5 files. Tripwire CLEAN.
+DEVIATIONS: `Binder` lands without `: public Inspector` base (no Rust vtable seat); `Stuff` inspector
+fields are `Option<u32>` seats (ground `snort::Inspector*`, binding.h :107); `bind_ctor` takes
+`&mut BinderModule` (ground `static_cast<BinderModule*>(m)`, no Inspector seat to return);
+`to_string_set` bound `T: Ord + Copy + Display` (ground template `unordered_set<T>`);
+`handle_packet`/`get_bindings`/`check_user_ids` deferred (Packet policy getters absent);
+`to_utype` absent (default_ssn_inspectors loop blocked); `LogEngine` thread-local accessor absent
+(Binder::show deferred).

@@ -6003,3 +6003,28 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 - The proto mask (cc :282-:286) lands as a Rust `[u32; 8]` mirroring ground's
   `{ ANY_TYPE, IP, ICMP, TCP, UDP, USER, FILE, PDU }` order; row 0 is the composite
   `ANY_IP|PDU|FILE|USER` — the twin checks rows 1..=7 for the single-bit law only.
+
+
+### Phase 3 unit 13 — binder `binder.rs` deviations (2026-12-13)
+
+- `Binder` lands without `: public Inspector` base class (cc :485). No Rust Inspector vtable seat
+  exists; the struct carries `bindings`/`policy_bindings` vectors and the ctor/dtor faces only.
+- `Stuff` inspector fields are `Option<u32>` seats (cc :333-:337). Ground `binding.h:107` has
+  `snort::Inspector* inspector`; no Rust Inspector pointer seat exists, so `update()` copies
+  opaque u32 placeholders instead of real inspector pointers.
+- `bind_ctor` takes `&mut BinderModule` (cc :1128-:1132). Ground uses `static_cast<BinderModule*>(m)`
+  with no mutability; Rust `get_bindings`/`get_policy_bindings` use `std::mem::take`, requiring `&mut`.
+- `to_string_set` bound is `T: Ord + Copy + std::fmt::Display` (cc :115-:133). Ground template is
+  `unordered_set<T>` with no Copy bound; Rust HashSet iteration requires Copy to avoid borrow issues.
+- `handle_packet` (cc :739-:750), `get_bindings` (cc :1064-:1093), `check_user_ids` (cc :639-:664),
+  and all seven DataHandler subclasses (cc :509-:615) are DEFERRED. Packet policy getters
+  (`get_family`, `get_bits`, `get_addr`, `get_network_policy`, `get_ips_policy`, `get_inspection_policy`,
+  `user_policy_id`) have no Rust seats; InspectorManager/DataBus subscription faces unconfirmed.
+- `Binder::configure` (cc :666-:705) is DEFERRED. `to_utype` has no Rust seat (doc-comment references
+  only), so the `default_ssn_inspectors[to_utype(PktType::NONE)..to_utype(PktType::MAX)]` loop cannot
+  land. The seven `DataBus::subscribe(...)` legs also lack confirmed Rust seats.
+- `Binder::show` (cc :706-:737) is DEFERRED. No thread-local `LogEngine` accessor exists in Rust;
+  `ConfigLogger::log_option`/`log_list` all take `&mut LogEngine`, which has no global seat.
+- `ParseError` is a method, not a free function (cc :631-:637). Ground `check_id` calls
+  `ParseError("%s.id = ...")` as a free function; Rust `ParseError` is a method on `LogEngine`
+  (`messages.rs:214`) and several traits, with no free-function seat.
