@@ -5904,3 +5904,17 @@ Honest walls (not fabricated):
 * caplen bounded by snaplen AND 256 KiB hard ceiling (never allocate on attacker data).
 
 Validated against the real corpus: 5 files, 37 packets, all record counts match the manifest; syn_scan has 30 SYNs; icmp_control is 1 record with protocol=1.
+
+## Phase 3 unit 1 — codec dispatch ladder deviations (f9fdb73, 2026-12-13)
+
+1. **No `Codec` trait; dispatch via static adapter table.** The ground `snort::Codec` is a C++ polymorphic type (`codec_manager.h:72` holds `snort::Codec*`). The Rust tree has NO `Codec` trait (confirmed 3x). The dispatch tables model the virtual face as a static `CodecDispatch` bundle of closures, populated once by `thread_init()`. This is a STRUCTURAL deviation: the ground walks a plugin registry; the Rust twin hard-codes the five corpus-path codecs in registration order (eth/ipv4/tcp/udp/icmp4).
+
+2. **`s_protocols` / `s_proto_map` as thread-local Vec, not static arrays.** The ground uses `std::array` statics (`codec_manager.h:71-:72`). Rust folds these as thread-local `Vec`s (255 and 65,536 slots) because there is no trait-object static-array seat. The thread-local model is faithful to the ground's THREAD_LOCAL grinder/grinder_id seats (`cc:88-:89`).
+
+3. **Heterogeneous decode signatures bridged by adapters.** The ground `Codec::decode` is one virtual signature; the Rust codecs have 3-arg (eth) and 7-arg (ipv4/tcp/udp/icmp4) inherent methods with differing snort/conf/daq types. Each lands an adapter closure that constructs the per-codec snort/conf/daq defaults and forwards. DEVIATION: the ground reads these from the packet's `ptrs` seat and the config tree; the Rust adapters construct them from `Default` (the ptrs seat is passed but unused by the adapters — the per-codec DecodeData is constructed fresh). This is acceptable for the corpus path (the codecs' decode bodies read their own snort data, not the shared ptrs), but a production wire-up must thread the real ptrs/conf through.
+
+4. **UDP constructed via the cc:623-:624 ladder, not `Default`.** `UdpCodecConfig` has no `Default` derive; the ground-faithful construction is `UdpCodec::new(Box::new(UdpCodecConfig::new()))` (already ported at `cd_udp.rs:1251-:1254`). The adapter uses this ladder.
+
+5. **`thread_init` hard-codes DLT_EN10MB (1).** The ground reads `SFDAQ::get_base_protocol()` (`cc:223`); the Rust twin defaults the DAQ DLT to 1 (Ethernet) because the corpus is all-Ethernet and SFDAQ is not yet wired. A production wire-up must read the real trough linktype.
+
+6. **`get_codec` returns `Option<&'static CodecDispatch>`, not a raw pointer.** The ground `h:85-:86` returns `snort::Codec*` (nullptr == absent). The Rust twin returns `None` for absent slots. This is a safe-Rust fold of the nullptr face.

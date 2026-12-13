@@ -3663,3 +3663,22 @@ Suite out72: 4,064 passed / 0 failed (+8 from 4,056: 5 lib + 3 twin).
 Live test: `snort -r tools/capture_host/corpus/pcaps` → **37 packets from 5 files** (manifest total confirmed). The spine now reads pcap files end-to-end: CLI parse → trough queue → PcapReader → PacketManager::alloc → count.
 
 Suite out74 pending.
+
+## Phase 3 unit 1 — codec dispatch ladder (f9fdb73, 2026-12-13)
+
+**Landed:** `src/managers/codec_manager.rs` (73 -> 341 L), `tests/codec_manager_parity_test.rs` (2 -> 8 tests).
+
+The decode-chain foundation over the five corpus-path codecs (eth, ipv4, tcp, udp, icmp4):
+
+- **`CodecDispatch` seat** — the ground `snort::Codec` virtual face folded as a closure bundle (`name` + `get_protocol_ids` + `get_data_link_type` + `decode`). No C++ `Codec` trait exists in the Rust tree (confirmed 3x via `grep -rn 'pub trait.*Codec'` -> EMPTY), so the ground's virtual dispatch is modelled as a static table of adapters.
+- **`s_protocols`** — thread-local `Vec<Option<&'static CodecDispatch>>` of 255 slots (ground `codec_manager.h:72`, `num_protocol_idx = UINT8_MAX`). DEVIATION: the ground is a C++ static array of `Codec*`; Rust folds it as a fixed-size Vec because there is no trait-object static array seat.
+- **`s_proto_map`** — thread-local `Vec<u8>` of 65,536 slots (ground `codec_manager.h:71`, `ProtocolIndex = uint8_t`, `protocol_ids.h:47`). Maps protocol_id -> codec slot index.
+- **`grinder` / `grinder_id`** — thread-local seats (ground `cc:88-:89`). `thread_init()` sets them from the DLT match (ground `cc:222-:253`); `thread_reinit()` resets then re-inits (`cc:255-:259`).
+- **`get_codec(idx)` / `proto_map_lookup(prot_id)`** — the ground `h:85-:86` and `packet_manager.cc:122` faces.
+- **Five dispatch adapters** bridge the heterogeneous decode signatures: eth is 3-arg (`raw, codec, sink`); ipv4/tcp/udp/icmp4 are 7-arg (`raw, codec, snort, conf/netpol, daq, sink`). UDP constructs via `UdpCodec::new(Box::new(UdpCodecConfig::new()))` per the ground `cc:623-:624` ladder (defeats the prior "UDP can't be default-constructed" blocker).
+
+**Parity twin:** +6 dispatch tests (table populated, grinder set, proto_map lookup, protocol_ids, data_link_types, thread_reinit resets). All 8/8 pass.
+
+**CITE-VERIFY:** all 26 ground cites re-verified against the read-only tree. 7 initial mismatches fixed (instantiate `cc:207`, thread_init `cc:222`, ICMPV4/TCP/UDP `protocol_ids.h:58/61/62`, grinder `packet_manager.cc:230`, s_proto_map lookup `packet_manager.cc:122`).
+
+**Build:** CLEAN, 0 warnings. Suite out75 launched. **316 CLOSED.**
