@@ -6094,3 +6094,32 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 ### Phase 3 unit 22 — address_space_selector_module deviations
 - get_counts reinterpret_cast (asm_cc:150-:151) DEFERRED — layout-alias face, unported (unit-12 posture).
 - AddressSpaceSelector runtime faces (address_space_selector.cc) DEFERRED — policy selection logic; deferred to a later unit.
+
+## Phase 5: packet-processing pipeline + checksum gates (e2c4ea2)
+
+### Ground oracle build (reference)
+- Snort++ 3.13.2.0 built read-only from /opt/data/snort3-src. Hyperscan OFF, LZMA OFF (cmake -DCMAKE_DISABLE_FIND_PACKAGE_HS=ON -DCMAKE_DISABLE_FIND_PACKAGE_LibLZMA=ON). Binary 277,721,912 B, BuildID 799949e1d638a8473a18b63aac1a93290fb8439b. Used as the measurement oracle for the decode pipeline.
+
+### Slot-0 "unknown" sentinel (codec_manager.rs)
+- Ground registers a false-terminating DEFAULT_CODEC "unknown" at S_PROTOCOLS[0] (codec_manager.cc:36 #define DEFAULT_CODEC "unknown"; :218-219 s_protocols[0] = s_protocols[id]; cd_default.cc decode() returns false, get_protocol_ids emplaces FINISHED_DECODE). Rust now lands UNKNOWN_DISPATCH at slot 0; eth/ipv4/tcp/udp/icmp4 at slots 1-5; sm[256]=0; GRINDER=1; GRINDER_ID=261. Corrected eth=38 -> 37.
+
+### IPv4 framework ip_api stamp — DEVIATION
+- Ground stamps snort.ip_api.set(iph) INSIDE CdIpv4::decode (cd_ipv4.cc:243), before the checksum gate; the NAPT meta leg (cd_ipv4.cc:245-:252) can re-point src/dst. The Rust row-scoped Ipv4DecodeData seam (cd_ipv4.rs:594-606) carries src/dst only and has NO framework-ip_api slot, so the Rust IPv4 codec CANNOT stamp ptrs.ip_api from inside. The stamp lands in the IPv4 DISPATCH ADAPTER (codec_manager.rs), which owns the framework DecodeData `ptrs`. DEVIATION: ground stamps inside the codec; Rust stamps in the adapter. The real DecodeData owner stays OPEN.
+
+### TCP/UDP ip4h arming — DEVIATION (row-scoped seam vs framework ip_api)
+- Ground valid_checksum4 reads snort.ip_api.get_ip4h() (cd_tcp.cc:174; cd_udp.cc:280 ip4h = snort.ip_api.get_ip4h()). The Rust row-scoped TcpDecodeData.ip4h / UdpDecodeData.ip4h are `Option<&'static [u8]>` wire windows, armed in the dispatch adapter from ptrs.ip_api via std::slice::from_raw_parts (IPv4 20 B, IPv6 40 B). The UDP adapter also arms is_ip4/is_ip6 family flags (ground cc:373/cc:333 snort.ip_api.is_ip4()). DEVIATION: the 'static bound is a documented concession — the pointer is the live packet buffer, consumed within the packet's decode (ptrs reset per packet, packet.rs:755). SAFETY comment in codec_manager.rs.
+
+### pcap DAQ attaches NO decode metadata (measurement, not a deviation)
+- libdaq /opt/data/libdaq/modules/pcap/daq_pcap.c has ZERO daq_msg_add_meta / DAQ_PKT_META calls. So ground's valid_checksum_from_daq ALWAYS returns false on pcap input and the real valid_checksum4/6 ALWAYS runs. Arming TcpDaqFace.pdd / UdpDaqFace.pdd is NOT a faithful fix route; the ip_api window must be armed.
+
+### Corpus checksum validity (measurement)
+- All 5 corpus pcaps: every IPv4 header valid; all 35 TCP checksums fold to 0 with the field as-is; the 1 UDP checksum valid. Verified by RFC 1071 fold ((~sum) & 0xffff == 0). The earlier "BAD" readings were a script bug; the hypothesis is retired.
+
+### decode_stats_get display-time sentinel zeroing
+- Ground get_stats zeroes the FINISHED_DECODE sentinel slot (packet_manager.cc:959-:960 tmp[s_proto_map[FINISHED_DECODE] + stat_offset] = 0) before emitting, so the slot-0 "unknown" counter never shows. Rust decode_stats_get mirrors this (zeroes index STAT_OFFSET=4 in the returned copy; live S_STATS keeps the raw count). Matches ground, which prints no unknown line.
+
+### conf NOT threaded (carried deviation)
+- Ground CodecData ctor takes (const SnortConfig* sc, ProtocolId init_prot) (codec.h:148) and packet_manager.cc:235 threads p->context->conf. Rust passes None, so Ipv4Conf/TcpConf fall back to defaults. This is why the TCP checksum gate is conf-driven (TcpConf::default() sets tcp_checksums: true).
+
+### Ground build feature deviations
+- Hyperscan OFF (libhs.a defines no hs_scan; 30 U refs; link errors EVP_sha256/HMAC/CRYPTO_memcmp; /usr/local/lib unwritable, no root). LZMA OFF (lzma.h absent; apt-get download + dpkg-deb -x workaround extracted to scratch but the ground build disables the find-package). Both recorded as non-stock oracle caveats.

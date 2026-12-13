@@ -3984,3 +3984,16 @@ Build: clean (18.95s), 3 warnings (same as previous commits).
 
 Suite p4_somanager: 4,268 passed / 0 failed / 513 binaries, EXIT:0.
 Build: clean (18.86s), 3 warnings (pre-existing).
+
+### Phase 5: packet-processing pipeline wiring + TCP/UDP checksum gate fix (e2c4ea2, LOCAL)
+- Packets now decode END-TO-END and match the ground oracle EXACTLY: DAQ received=37 analyzed=37 rx_bytes=2072; codecs eth=37 ipv4=37 tcp=35 udp=1 icmp4=1; discards=0. Previously 36 of 37 packets were discarded.
+- Ground oracle: Snort++ 3.13.2.0 built read-only from /opt/data/snort3-src with Hyperscan+LZMA OFF (277,721,912 B, BuildID 799949e1d638a8473a18b63aac1a93290fb8439b).
+- Fix 1 (slot-0 sentinel): landed UNKNOWN_DISPATCH "unknown" at S_PROTOCOLS[0] (ground codec_manager.cc:36,218-219; cd_default.cc decode() returns false), shifted eth/ipv4/tcp/udp/icmp4 to slots 1-5, sm[256]=0, GRINDER=1, GRINDER_ID=261. Corrected eth=38 -> 37.
+- Fix 2 (IPv4 ip_api stamp): the IPv4 dispatch adapter stamps ptrs.ip_api.set_ip4(raw.data.as_ptr()) on decode success (ground cd_ipv4.cc:243 snort.ip_api.set(iph)). DEVIATION: ground stamps inside CdIpv4::decode; Rust stamps in the adapter because the row-scoped Ipv4DecodeData seam has no framework-ip_api slot (real DecodeData owner stays OPEN).
+- Fix 3 (TCP/UDP ip4h arming): the TCP + UDP dispatch adapters arm ip4h/ip6h (+ UDP is_ip4/is_ip6 family flags, ground cc:373/cc:333) from ptrs.ip_api via from_raw_parts. Ground valid_checksum4 reads snort.ip_api.get_ip4h() (cd_tcp.cc:174, cd_udp.cc:280). The pcap DAQ attaches NO DECODE_DATA metadata (libdaq daq_pcap.c has zero meta calls), so valid_checksum_from_daq is always false and the real checksum path always runs. Both adapters previously discarded _ptrs, so ip4h was None and valid_checksum4 hit `if ip4h.len() < 20 { return false; }` — discarding all 35 TCP + the 1 UDP packet. Corpus checksums verified valid by RFC 1071 fold.
+- decode_stats_get() mirrors ground get_stats display-time zeroing of the FINISHED_DECODE sentinel slot (packet_manager.cc:959-:960), so the slot-0 "unknown" counter never shows (matches ground, which prints no unknown line).
+- DaqStats carrier + daq_stats_get/decode_stats_get + per-packet received/analyzed/rx_bytes bumps (packet_manager.rs, sfdaq_module.h:61-86); per-record packet_time_update + Stream::daq_log_start + handle_timeouts (spine_world.rs, analyzer.cc:431-484); stat surfacing (bin/snort.rs).
+- All five temporary SNORT_DEBUG_DECODE instrumentation blocks removed before commit.
+
+Suite p5_pipeline: 4,269 passed / 0 failed / 515 binaries, EXIT:0.
+Build: clean (18.63s), 3 warnings (pre-existing).
