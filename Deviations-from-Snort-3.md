@@ -6140,3 +6140,6 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 
 ### set_instantiated requires PlugInterface::instantiated — DEVIATION (6294f7d)
 - Ground PlugInterface has a private `unsigned instantiated = 0` field with PluginManager as friend. Rust PlugInterface has no friend mechanism, so the field is made `pub` to allow PluginManager::set_instantiated to access it. This is a visibility deviation; the semantics are identical.
+
+### capture_plugins / revert_plugins deferred — DEVIATION (ca239cd)
+- Ground capture_plugins moves load_set into SnortConfig::plug_set; revert_plugins moves it back. Rust SnortConfig::plug_set is `Option<PlugSetFace>` (an empty placeholder record), so these two methods remain documented stubs until the real PlugSet is threaded through SnortConfig. This is a structural deviation forced by the current SnortConfig shape.

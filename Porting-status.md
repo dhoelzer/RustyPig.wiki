@@ -4022,3 +4022,13 @@ Build: clean (18.79s), 4 warnings (pre-existing + 1 new unsafe_op_in_unsafe_fn w
 
 Suite p6b: 4,269 passed / 0 failed / 515 binaries, EXIT:0.
 Build: clean (18.58s), 4 warnings (pre-existing).
+
+### Phase 6c: PluginManager lifecycle methods (ca239cd, LOCAL)
+- set_plugins(): installs a PlugSet as the current load_set (ground :649-652).
+- clear_plugins(): clears the current load_set without deleting it (ground :655-658).
+- unload_plugins(): deletes the current load_set and clears it (ground :726-729).
+- release_plugins(): deletes load_set and empties trash (ground :556-562).
+- capture_plugins/revert_plugins: documented as deferred stubs because SnortConfig::plug_set is Option<PlugSetFace> (empty placeholder).
+
+Suite p6c: 4,269 passed / 0 failed / 515 binaries, EXIT:0.
+Build: clean (18.58s), 4 warnings (pre-existing).
