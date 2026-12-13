@@ -4374,3 +4374,41 @@ e73cf3b4... unchanged.
 
 Ground cites: layer.cc:286-292 (3-arg set_inner_ip_api), :294-354 (4-arg),
 layer.h:196-197 (decls); fp_detect.cc:441/:461 (the C caller legs).
+
+
+## Tier 2 lever D — TunnelInfo + tunnel-info walkers landed
+
+**Date:** 2026-12-13. **Commit:** 694af7e (pushed 95d26e0..694af7e).
+**File:** src/protocols/layer.rs (+291).
+
+### Gap
+The ground tunnel-encapsulation surface (protocols/layer.cc:266-284
+get_inner_ip_lyr_index, :522-562 find_tunnel_outer_info, :564-607
+get_encapsulation_layers, and layer.h:107-116 struct TunnelInfo) was not ported.
+This completes the pure layer.cc helper set that needs no decoder state beyond
+p->layers (which the decoder populates once ported).
+
+### Landed (portable, ground-faithful)
+- pub struct TunnelInfo (layer.h:107-116) with Default mirroring ground
+  member-init (tunnel_type/ip_proto = PROTO_NOT_SET = 255).
+- Packet::get_inner_ip_lyr_index (layer.cc:266-284) — walks layers from
+  num_layers-1 down, returns the innermost IP layer index or -1.
+- Packet::find_tunnel_outer_info (layer.cc:522-562) — walks outward from
+  start_idx capturing the outer IP src/dst/proto and a pending UDP port holder.
+- Packet::get_encapsulation_layers (layer.cc:564-607) — collects every tunnel
+  layer (VXLAN/GRE/GTP/TEREDO/GENEVE) between the inner IP and the outer edge,
+  filling each TunnelInfo with outer src/dst/ports.
+- Reuses the landed ProtocolId helpers (is_tunnel_protocol, tunnel_has_ports)
+  and IpApi::set_ip4/set_ip6/proto() + UDPHdr::src_port/dst_port.
+
+### Tests
+6 new unit tests (inner_ip_lyr_index found/none/null, encapsulation
+empty/VXLAN-collects/defaults). Full suite 4,311 passed / 0 failed / 515 result
+binaries, EXIT:0 (4,305 + 6). Build clean, no layer.rs warnings. Ground layer.cc
+md5 060c2c68... and layer.h md5 4f02062b... unchanged.
+
+### Deviation
+TunnelInfo.ip_proto is u8 (IpProtocol enum not ported; 255 == PROTO_NOT_SET),
+matching the established IpApi::proto() deviation.
+
+Ground cites: layer.cc:266-284, :522-562, :564-607; layer.h:107-116, :137.
