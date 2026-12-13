@@ -6123,3 +6123,14 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 
 ### Ground build feature deviations
 - Hyperscan OFF (libhs.a defines no hs_scan; 30 U refs; link errors EVP_sha256/HMAC/CRYPTO_memcmp; /usr/local/lib unwritable, no root). LZMA OFF (lzma.h absent; apt-get download + dpkg-deb -x workaround extracted to scratch but the ground build disables the find-package). Both recorded as non-stock oracle caveats.
+
+## Phase 6: PluginManager core plugin registration (6e19fe5)
+
+### register_plugin validation scope — DEVIATION (deferred checks)
+- Ground register_plugin (plugin_manager.cc:227-281) validates: (1) api->type < PT_MAX, (2) api->size vs sym->size, (3) api->api_version vs sym->version, (4) compatible_builds(api->options), (5) plugin_is_reloadable when reload=true. Rust's register_plugin validates ONLY (1) plugin_type < PT_MAX. Checks (2)-(5) are deferred as noted in code comments. The Rust BaseApi does not currently carry size/version fields that match the ground's Symbol table, so those validations cannot be performed without porting the full Symbol infrastructure. This is a documented simplification for the initial plugin registration infrastructure.
+
+### add_plugin / set_module — NOT YET IMPLEMENTED
+- Ground add_plugin (plugin_manager.cc:327-400) dispatches to the appropriate manager's get_interface() based on plugin_type and calls global_init(). Ground set_module (plugin_manager.cc:435-450) calls api->mod_ctor() and registers the module with ModuleManager. These methods are NOT YET IMPLEMENTED in Rust. The current implementation only registers plugins into the plug_map; the interface dispatch and module creation will be added in a future unit once the manager get_interface() methods are ported.
+
+### Plugin struct field naming — DEVIATION
+- Ground Plugin has fields: source, type, handle, api, mod, luapi, pin. Rust Plugin has fields: source, type_, handle, api, mod_, luapi, pin. The underscore suffix on type_ and mod_ avoids Rust keyword conflicts. This is a cosmetic deviation; the semantics are identical.

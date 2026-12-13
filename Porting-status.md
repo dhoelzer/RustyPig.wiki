@@ -3997,3 +3997,15 @@ Build: clean (18.86s), 3 warnings (pre-existing).
 
 Suite p5_pipeline: 4,269 passed / 0 failed / 515 binaries, EXIT:0.
 Build: clean (18.63s), 3 warnings (pre-existing).
+
+### Phase 6: PluginManager core plugin registration (6e19fe5, LOCAL)
+- Implements the foundational plugin registration logic that was previously stubbed.
+- load_plugins(): now accepts &[&BaseApi] slice and registers each API via register_plugin.
+- load_plugin(): now accepts &BaseApi and registers a single plugin.
+- register_plugin(): private helper that validates plugin_type < PT_MAX and creates Plugin entries in the load_set->plug_map with proper initialization.
+- Ground reference: plugin_manager.cc:227-281 (register_plugin), plugin_manager.cc:602-606 (load_plugins array version).
+- Size/version validation and compatible_builds() checks are deferred as noted in code comments.
+- This unblocks the IPSManager/ModuleManager/InspectorManager targets by providing the core plugin loading infrastructure.
+
+Suite p6_pluginmanager: 4,269 passed / 0 failed / 515 binaries, EXIT:0.
+Build: clean (18.79s), 4 warnings (pre-existing + 1 new unsafe_op_in_unsafe_fn warning).
