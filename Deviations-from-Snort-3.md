@@ -5976,3 +5976,13 @@ The ground `ps_detect.h` structs use C `short`/`int`/`size_t`/`unsigned`/`IPSET*
 ## Unit 10 (port_scan campaign unit 5): PortScanModule registration deviations
 
 The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore_scanned` (cc :267-:287) call `ipset_new()` + `ipset_parse()`; the Rust faces return `false` (parse failure) because `ipset_parse` has no Rust seat yet (unit-7 deviation). The ground `end()` reload-handler arm (cc :331-:336) needs `PigPen::snort_is_reloading()` + the reload-handler registry; NOT landed — `end()` rides the `ModuleVirt` default. The ground `get_counts()` bumps the memusage peg then reinterprets `&spstats`; the Rust `counts()` returns the raw thread-local `SPSTATS` fields because `ps_update_memusage_peg()` has no seat. The ground `get_profile()` returns `&psPerfStats` (a non-null pointer); the Rust trait face is `bool`, so it returns `true` (the non-null posture).
+
+### Binder unit-11 deviations (2026-12-13, commit `caf2bd2`)
+
+- `sfip_var_t*` heap pointers -> `Option<Box<SfIpVar>>` (`None` = nullptr).
+- The `snort::Inspector*` seat is omitted: `configure()`'s InspectorManager lookup and
+  `check_inspector`'s `can_decrypt` leg are stubbed (permissive-true).
+- `clear()` resets the port bitsets instead of ground's `std::bitset::set()`-all, because
+  the crate's `FixedBitSet` has no set-all face.
+- `check_vlan_packet` reads vlan 0 — `get_flow_vlan_id()` has no Rust seat.
+- `check_ips_policy_noarg` treats the policy id as 0 — no `get_ips_policy` seat.

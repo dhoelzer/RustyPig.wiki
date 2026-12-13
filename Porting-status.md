@@ -3777,3 +3777,12 @@ Build clean; no census flip (only the new twin names ipobj faces).
 - Twin `port_scan_module_virt_parity_test.rs` 9/9 (ground-reparse class face + behavioural set/begin/alert-conf/get-data/arm-order).
 - Ground cites verified per-line. Live proof still 37 packets / 5 files. No census flip; tripwire CLEAN.
 - Next: port_scan campaign unit 6 — the `PortScanReloadTuner` (h :143-:162) needs `ps_init_hash`/`ps_prune_hash` (hash seats unported); otherwise the ps_detect logic faces, or the next network_inspector cluster (binder / normalize / rna / extractor).
+
+### Phase 3 unit 11 — binder `binding.rs` (2026-12-13)
+
+Commit `caf2bd2` (pushed). Suite out85 = **4,111 passed / 0 failed**, 505 ok test binaries, 0 warnings.
+Landed the full `BindWhen` / `BindUse` / `Binding` faces from ground `binding.h` :36-:155 and
+`binding.cc` :36-:721 into `src/network_inspectors/binder/binding.rs` (+811 lines, replacing the
+11-line stub). 15 Flow-side + 11 Packet-side criterion checks, both `check_all` orderings mirrored
+exactly, the 14 `BWC_*` criteria flags value-verified by mechanical ground re-parse.
+Twin `tests/binding_parity_test.rs` 6/6. Live proof 37 packets / 5 files.
