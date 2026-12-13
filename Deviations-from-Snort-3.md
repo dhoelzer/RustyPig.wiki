@@ -5924,3 +5924,8 @@ Validated against the real corpus: 5 files, 37 packets, all record counts match 
 - **RawData construction**: ground `decode()` takes `daq_msg`/`pkt`/`pktlen` and builds `RawData(p->daq_msg, pkt, pktlen)`; the Rust twin builds a raw-pointer `RawData` over the Packet-owned data buffer (the spine read leg has no daq_msg). DEVIATION.
 - **Compound arm skipped**: ground has a `CODEC_COMPOUND` branch (`packet_manager.cc:261`) writing `compound_layers[]`; 0 sites across the 5 corpus codecs set it, and the Rust `CompoundLayer` (`codec.rs:271`) lacks the nested `Layer` ground carries (`codec.h`). Skipped, not stubbed.
 - **Checksum getter-nullptr guard**: ground `valid_checksum4/6` (`cd_tcp.cc`) deref `snort.ip_api.get_ip4h()/get_ip6h()` unconditionally (ip_api invariant guarantees non-null on the decode path). The Rust twin's `TcpDecodeData.ip4h/ip6h` are `Option` faces never armed by any codec, so the None arm would panic on index. The Rust twin guards `ip4h.len() < 20` / `ip6h.len() < 40` -> returns false (DECODE_ERR_CKSUM_TCP), matching the ground false leg. DEVIATION (guard added), documented inline at `cd_tcp.rs` valid_checksum4/6.
+
+## Phase 3 unit 3 — decode-failure accounting deviations (`c4ed983`)
+
+- `handle_decode_failure`: ground `PacketTracer::log_msg_only` + `DetectionEngine::queue_event(GID_DECODE, DECODE_IP_UNASSIGNED_PROTO)` legs are replaced by a decode event-log push `(116, 449)` — no global tracer/queue_event Rust seat.
+- `pop_teredo`: ground `p->context->conf->tunnel_bypass_enabled(TUNNEL_TEREDO)` leg is null-gated — the corpus `IpsContext.conf` is a null pointer where ground would deref it; the stat + layer-pop legs are faithful.

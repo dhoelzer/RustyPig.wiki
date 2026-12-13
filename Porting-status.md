@@ -3691,3 +3691,12 @@ The decode-chain foundation over the five corpus-path codecs (eth, ipv4, tcp, ud
 - **Twin** `tests/decode_loop_parity_test.rs` 3/3 — every corpus packet decodes to >= 1 layer; total 37/37.
 - **Suite** out76 = 4,075 passed / 0 failed / 500 ok binaries. **Commit** `e80d1ae` (4 files, +365/-4) pushed.
 - **Fidelity follow-up** (`f167239`): decode loop non-fragment IP-layer leg now routes through `convert_protocolid_to_ipprotocol` (ground cc:313-:316) instead of a raw `as u8` cast. Build clean, 37/37, twin 3/3.
+
+## Phase 3 unit 3 — decode-failure accounting (`c4ed983`)
+
+- **`handle_decode_failure` + `pop_teredo`** landed in `src/protocols/packet_manager.rs` (ground `packet_manager.cc:126-:195`, tail call `:416-:418`).
+- Stat enum completed: `OTHER_CODECS=1` / `DISCARDS=2` (`packet_manager.h:164-:165`) join `total_processed`/`depth_exceeded`.
+- Decode tail now calls `handle_decode_failure` (replaces the synthetic `(GID_DECODE, 1)` event): `CODEC_UNSURE_ENCAP` ptrs-restore + ESP trust / TEREDO pop, TEREDO-after-IPv6 pop, then `s_proto_map` lookup → `s_stats[discards]++` vs `s_stats[other_codecs]++` + the `MIN_UNASSIGNED_IP_PROTO..255` range check.
+- DEVIATIONS: ground tracer (`PacketTracer::log_msg_only`) + `DetectionEngine::queue_event` legs have no global Rust seat — the `DECODE_IP_UNASSIGNED_PROTO` event rides the decode event log; `pop_teredo`'s tunnel-bypass leg is null-gated (corpus `IpsContext.conf` is null; ground derefs it).
+- `protocol_id` adds `MIN_UNASSIGNED_IP_PROTO=143` + `TEREDO=0x0101` (`protocol_ids.h:81/:128`).
+- Cites verified; build clean; live corpus 37/37; `decode_loop` twin 3/3; suite out77 4,075/0 (500 binaries).
