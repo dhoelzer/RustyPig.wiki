@@ -4499,3 +4499,49 @@ unchanged.
 Ground cites: inspector_manager.cc:134, :136-151, :152-194, :196-207,
 :365-492. Ground inspector_manager.h md5 babb1997... (existing file cite,
 unchanged).
+
+## Tier 2 lever G: get_protocol_name cluster — libc dep lift + log protocol-translation port (DEV-027 partial unblock)
+
+**Commit:** 2b2fa68 | **Date:** 2026-12-13 | **Law lift:** no-new-deps LIFTED by user directive (option 1).
+
+### What landed
+The no-new-deps law was lifted to unblock `get_protocol_name` — the hard
+blocker on the typed-header Log* cluster (DEV-027). `libc = "0.2.191"`
+added to Cargo.toml (vendored in the registry cache; resolves offline).
+
+`src/log/log.rs` (52 → 229 L) ports the ground log/log.cc:95-146
+protocol-translation section (md5 3d43765b425e6e969fa971ceaa28f2f6, 148 L):
+
+- `PROTOCOL_NAMES` — `OnceLock<Mutex<Option<Vec<Option<CString>>>>>` static
+  table (ground: `static char** protocol_names`, log.cc:99).
+- `InitProtoNames()` (log.cc:107-130) — walks 0..NUM_IP_PROTOS(256),
+  `libc::getprotobynumber(i)` (log.cc:114), uppercases `p_name`
+  (log.cc:120-121), falls back to `"PROTO:%03d"` on miss (log.cc:126).
+- `CleanupProtoNames()` (log.cc:132-147) — RAII drop replaces the manual
+  snort_free loop (deviation, documented).
+- `get_protocol_name(ip_proto)` (log.cc:101-105) — ptr face; returns null
+  pre-init (ground assert is debug-only — documented deviation).
+- Pure helpers `proto_fallback_name` / `upper_proto_name` for libc-free
+  testing; `proto_name_at` + `TEST_LOCK` test-only faces.
+- 5 tests: fallback format, uppercasing, null/live/cleaned ptr contract,
+  TCP/UDP/ICMP roundtrip, table size = NUM_IP_PROTOS.
+
+`src/framework/pig_pen.rs:168` — `PigPen::get_protocol_name` now delegates
+to `crate::log::log::get_protocol_name` (ground pig_pen.cc:136-137 is a
+pure delegation to `::get_protocol_name`). Was a null placeholder.
+
+### Deviations
+- Rust table is owned `CString`s — no manual free; re-init replaces rather
+  than leaks (ground leaks on re-init — strictly safer, same observable
+  end state).
+- `get_protocol_name` returns null rather than asserting pre-init
+  (ground assert is debug-only; NDEBUG in production).
+- Test-only faces (`proto_name_at`, `TEST_LOCK`) have no ground counterpart.
+
+### DEV-027 status: PARTIALLY UNBLOCKED
+The libc blocker (`get_protocol_name` → `getprotobynumber`) is REMOVED.
+The typed-header Log* cluster still needs (per DEV-027): (1) typed-header
+decode surface (p->layers population), (2) Packet pkth/context/flow
+accessors, (3) SnortConfig output_wide_hex / verbose_byte_dump. Ground
+consumers now reachable: log_text.cc:351/:374 (`PigPen::get_protocol_name`
+in the LogIPHeader proto field).

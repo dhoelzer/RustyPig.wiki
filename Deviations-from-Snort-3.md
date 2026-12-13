@@ -6249,8 +6249,22 @@ defers parsing until `SnortConfig` is threaded into the manager layer.
 
 ## DEV-027 — Tier 1 item 4: typed-header Log* cluster blocked on decode surface
 
-**Status:** OPEN (Tier 2 blocker). **Landed:** log_char_data (LogCharData)
-only. **Commit:** 695f7c0. **Date:** 2026-12-13.
+**Status:** PARTIALLY UNBLOCKED (2026-12-13, lever G 2b2fa68). **Landed:**
+log_char_data (LogCharData) + get_protocol_name cluster (InitProtoNames /
+CleanupProtoNames / get_protocol_name, ground log.cc:95-146). **Commits:**
+695f7c0 (log_char_data), 2b2fa68 (protocol-translation + libc dep).
+**Date:** 2026-12-13.
+
+> **Lever G update (2b2fa68):** the no-new-deps law was LIFTED (user directive,
+> option 1) to add `libc = "0.2.191"`, which removes the `get_protocol_name`
+> hard blocker (libc `getprotobynumber`). The protocol-translation section
+> (ground log.cc:95-146) is now ported and unit-tested (5 tests) + live-proved
+> (ICMP/TCP/UDP/GRE/ESP/SCTP resolve through the real binary, matching a
+> ground-equivalent C oracle). `PigPen::get_protocol_name` (pig_pen.rs:168)
+> now delegates to the live face. The typed-header Log* cluster below is STILL
+> blocked on the three remaining prerequisites (decode surface, Packet
+> accessors, SnortConfig output flags) — but the libc blocker is gone and the
+> ground consumers (log_text.cc:351/:374) are now reachable.
 
 The ground log_text.cc (1,369 L) Log* cluster — LogEthHeader, LogIPHeader,
 LogTCPHeader, LogUDPHeader, LogICMPHeader, Log2ndHeader, LogIPPkt,
