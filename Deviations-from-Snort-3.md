@@ -5878,3 +5878,15 @@ the `Normalizer` stub pointer.
 
 **Impact**: factory + init scaffold landed; normalizer cluster unblocked pending 15 concrete classes. No behavioral change yet (factory returns None, so `self.norm` stays None).
 
+
+### 2026-12-13 — normalizer class stub posture (`b653175`)
+
+The 12 newly landed normalizer classes (OldLinux through Missed3whs) are **structural seams, not ground-faithful ports**. Their `validate_rst` and `handle_repeated_syn` bodies return ground-shaped defaults but do not invoke the ground's protected virtuals, which are not yet modeled in the Rust `TcpNormalizer` trait:
+- `is_rst_seq_valid_rfc793` (ground `tcp_normalizer.cc:396-437`)
+- `validate_rst_seq_os_hpux11` (ground `tcp_normalizer.cc:376-395`)
+- `is_rst_seq_valid_rfc5961` (ground `tcp_normalizer.cc:~443+`)
+- `is_paws_ts_checked_required` (ground `tcp_normalizers.cc:454-457`, 572-575)
+
+Additionally, `seq_geq`/`seq_leq` (ground `protocols/tcp.h:70-73`) have no Rust seat; `rsts_*` mutators are absent; `get_stream_window`/`get_zwp_seq`/`get_tcp_timestamp` are unported. These are tracked as Phase 2 prerequisites for the end-to-end spine.
+
+**Factory ownership deviation**: ground returns a borrowed raw pointer into a static array (`tcp_normalizers.cc:665-668`); Rust moves the boxed instance out of a thread-local registry via `Option::take` because a `thread_local` borrow cannot outlive the borrow. The slot stays `None` until the next `initialize_factory()`.

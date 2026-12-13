@@ -3633,3 +3633,13 @@ body, `ecn_tracker`/`ecn_stripper` bodies.
 
 **Next**: land the 15 concrete normalizer classes (TcpNormalizerFirst, TcpNormalizerLast, TcpNormalizerLinux, etc.) to populate the factory.
 
+
+### 2026-12-13 — 15 normalizer classes landed (`b653175`)
+
+All 15 concrete `TcpNormalizer` implementations now exist in `tcp_normalizer_impls.rs`:
+- First, Last, OsLinux (committed earlier `1eefbe8`)
+- OldLinux, BSD, MacOS, Solaris, Irix, Hpux11, Hpux10, Windows, Windows2K3, Vista, Proxy, Missed3whs (this commit)
+
+Factory wiring complete: `initialize_factory()` populates all 15 thread-local slots; `get_normalizer_instance()` takes an instance out; `term_factory()` drops resident instances. New twin test `normalizer_factory_populates_15_slots` exercises the full cycle. Suite 4,056/0 (out71). Twin 27/27.
+
+**Stub posture**: `validate_rst` and `handle_repeated_syn` bodies return ground-shaped defaults (RstStatus::Ok, ACTION_RST) but do NOT yet call the ground's protected virtuals (`is_rst_seq_valid_rfc793`, `validate_rst_seq_os_hpux11`, `is_paws_ts_checked_required`) — those faces are not yet in the Rust `TcpNormalizer` trait. The 12 classes are structural seams, not ground-faithful ports.
