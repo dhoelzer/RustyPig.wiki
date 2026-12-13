@@ -5929,3 +5929,9 @@ Validated against the real corpus: 5 files, 37 packets, all record counts match 
 
 - `handle_decode_failure`: ground `PacketTracer::log_msg_only` + `DetectionEngine::queue_event(GID_DECODE, DECODE_IP_UNASSIGNED_PROTO)` legs are replaced by a decode event-log push `(116, 449)` — no global tracer/queue_event Rust seat.
 - `pop_teredo`: ground `p->context->conf->tunnel_bypass_enabled(TUNNEL_TEREDO)` leg is null-gated — the corpus `IpsContext.conf` is a null pointer where ground would deref it; the stat + layer-pop legs are faithful.
+
+
+## Phase 3 unit 4 — decode-loop fragment leg deviations (`9d339e9`)
+
+- `handle_decode_failure` fragment path: ground reads a typed `IP6Frag*` cast of `raw.data` for `fragh->next()`; the Rust twin reads byte 0 of `raw.data` (the `cd_frag.rs:179` `ip6f_nxt` precedent) — no `IP6Frag` header struct seat exists.
+- The v4 leg reads `p.ptrs.ip_api.get_ip4h()` which is null-gated (`None -> 0`) where ground would deref `get_ip4h()->proto()` unconditionally.

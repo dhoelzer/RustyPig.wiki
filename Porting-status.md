@@ -3700,3 +3700,12 @@ The decode-chain foundation over the five corpus-path codecs (eth, ipv4, tcp, ud
 - DEVIATIONS: ground tracer (`PacketTracer::log_msg_only`) + `DetectionEngine::queue_event` legs have no global Rust seat — the `DECODE_IP_UNASSIGNED_PROTO` event rides the decode event log; `pop_teredo`'s tunnel-bypass leg is null-gated (corpus `IpsContext.conf` is null; ground derefs it).
 - `protocol_id` adds `MIN_UNASSIGNED_IP_PROTO=143` + `TEREDO=0x0101` (`protocol_ids.h:81/:128`).
 - Cites verified; build clean; live corpus 37/37; `decode_loop` twin 3/3; suite out77 4,075/0 (500 binaries).
+
+
+## Phase 3 unit 4 — decode-loop fragment leg (`9d339e9`)
+
+- **Fragment path landed** in `src/protocols/packet_manager.rs` (ground `packet_manager.cc:302-:315`), closing the last documented decode-loop DEVIATION.
+- `p.is_fragment()` branch: `prev_prot_id == FRAGMENT` reads the IP6Frag `next()` — Rust reads byte 0 of `raw.data` (the `cd_frag.rs:179` `ip6f_nxt` precedent; no `IP6Frag` struct seat). Else reads `p.ptrs.ip_api.get_ip4h().protocol()` (ground `ip4h->proto()`, cc:310).
+- Non-fragment leg (cc:312-:315) unchanged: `convert_protocolid_to_ipprotocol`.
+- DEVIATION: the IPv6 `IP6Frag` read is byte-0 of `raw.data` rather than a typed struct field; the `IpApi` seat is null-gated (`None -> 0`) where ground would deref `get_ip4h()`.
+- Cites verified (cc:302/:304/:306/:307/:310/:312-:315); build clean; live corpus 37/37; `decode_loop` twin 3/3; suite out78 4,075/0 (500 binaries).
