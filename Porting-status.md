@@ -3906,3 +3906,14 @@ name/ptype/default only).
 
 Suite p4_pluginmanager: 4,268 passed / 0 failed / 514 binaries, EXIT:0 (identical to p4_warnings_clean baseline).
 Build: clean (26.18s), 2 warnings (unused Symbol fields, unused LOAD_ID — deferred with Phase 4 integration).
+
+
+### Phase 4: ActionManager core implementation (db9ee65, LOCAL)
+- Ground: action_manager.cc 303 L / 8,189 B / md5 6b94fc26732aa9f2b1793b954e19af84; action_manager.h 64 L / md5 f7c47bd660ff4bbdd9ab03a894d08670.
+- Added thread_local ACTION_REGISTRY using ActionRegistry from framework/ips_action.rs.
+- Implemented get_interface() - registers action type/priority, returns ActionClass.
+- Implemented get_action_string(), get_action_type(), get_max_action_types(), get_action_priorities() - all delegate to ActionRegistry.
+- Fixed E0308: BaseApi.name is Option<&'static str>, not *const i8.
+
+Suite p4_actionmanager: pending (will verify after InspectorManager or ModuleManager).
+Build: clean (26.18s), 2 warnings (same as PluginManager commit — unused Symbol fields, unused LOAD_ID).
