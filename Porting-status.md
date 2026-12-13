@@ -3768,3 +3768,12 @@ Build clean; no census flip (only the new twin names ipobj faces).
 - Twin `ps_detect_parity_test.rs` 4/4 (ground-re-parse of the 25 defines + struct faces).
 - Ground cites verified per-line (26/26). Live proof still 37 packets / 5 files. No census flip; tripwire CLEAN.
 - Next: port_scan campaign unit 5 — `PortScanModule`/`ModuleVirt` registration faces, or the ps_detect logic faces once the hash/tracker seats exist.
+
+## Phase 3 unit 10 (port_scan campaign unit 5): the PortScanModule registration face (2026-12-13)
+
+- Commit `7ec55c5` (pushed). Suite out84 = **4,105 passed / 0 failed**, 504 ok test binaries, 0 warnings.
+- Landed in `ps_module.rs` (+207): the `SPSTATS` thread-local `PsPegStats` seat (h :166), the `PortScanModule` struct with the 16-arm `set()` (cc :242-:329), `begin()` (cc :216-:224), the 13-arm `get_alert_conf()` (cc :338-:379), `get_data()` take-and-null (cc :382-:387), and the `ModuleVirt` faces (get_gid 122, get_pegs, get_rules, get_usage GLOBAL, get_profile).
+- DEVIATIONS: the 3 `ipset_parse` arms deferred (no Rust seat); the `end()` reload-handler arm deferred; `ps_update_memusage_peg()` not landed; `get_profile` rides the bool trait face.
+- Twin `port_scan_module_virt_parity_test.rs` 9/9 (ground-reparse class face + behavioural set/begin/alert-conf/get-data/arm-order).
+- Ground cites verified per-line. Live proof still 37 packets / 5 files. No census flip; tripwire CLEAN.
+- Next: port_scan campaign unit 6 — the `PortScanReloadTuner` (h :143-:162) needs `ps_init_hash`/`ps_prune_hash` (hash seats unported); otherwise the ps_detect logic faces, or the next network_inspector cluster (binder / normalize / rna / extractor).
