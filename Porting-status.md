@@ -4278,3 +4278,50 @@ Ground inspector.cc/.h md5 unchanged (f386fc85.../df586e2a...).
 
 Ground cites: inspector.h:245-255 (enum), inspector.cc:157-167 (names),
 inspector.cc:169-175 (get_type), inspector.h:263-280 (struct).
+
+
+## Tier 2 lever B — ProtocolId enum class + tunnel/type helpers landed
+
+**Date:** 2026-12-13. **Commit:** d1e1113 (pushed 6d90e23..d1e1113).
+**Files:** src/protocols/protocol_id.rs (NEW, 329 L), src/protocols/mod.rs (+1).
+
+### Gap
+The ground ProtocolId enum class (protocols/protocol_ids.h:89-162,
+`enum class ProtocolId : std::uint16_t`) was not ported anywhere; only the
+unrelated DAQ link-type PROTO_* constants existed (src/protocols/protocol_ids.rs,
+whose md5 cite is stale — contents are libdaq-derived, not from the ground
+protocol_ids.h). This blocked the pure layer.cc tunnel helpers and the
+is_ip_protocol/convert_protocolid_to_ipprotocol/is_ip6_extension inline
+helpers.
+
+### Landed (portable, ground-faithful, unit-tested)
+- src/protocols/protocol_id.rs (NEW, 329 L) — ProtocolId as a
+  #[repr(transparent)] newtype around u16 with associated constants for all
+  ~60 enumerators.
+- is_ip_protocol (protocol_ids.h:169-172) — the <= UINT8_MAX test.
+- convert_protocolid_to_ipprotocol (protocol_ids.h:174-179) — the u8 cast,
+  ground assert rides as debug_assert.
+- is_ip6_extension (protocol_ids.h:181-200) — the eight IPv6 extension
+  protocols behind the is_ip_protocol guard.
+- get_tunnel_type_name (layer.cc:473-489) — 5-name tunnel table + "unknown".
+- is_tunnel_protocol (layer.cc:492-505) — the five tunnel protocols.
+- tunnel_has_ports (layer.cc:507-519) — all tunnels EXCEPT GRE.
+- Registered in src/protocols/mod.rs (pub mod protocol_id).
+
+### Deviation
+The ground enum class carries ALIASED enumerators (IP=ETHERTYPE_NOT_SET=
+HOPOPTS=0; RESERVED=PORT_SCAN=PROTO_NOT_SET=255). Rust enums cannot carry
+duplicate discriminants, so the newtype + associated-constant face preserves
+the aliases exactly.
+
+### Tests
+8 new unit tests (zero/255 aliases, is_ip_protocol boundary, convert cast,
+the 8 ip6 extensions, tunnel name table, tunnel set, ports-exclude-GRE).
+Suite: 4,305 passed / 0 failed / 515 result binaries, EXIT:0 (was 4,297; +8).
+Build clean. Ground protocol_ids.h md5 260ab3b6... and layer.cc md5 060c2c68...
+unchanged.
+
+Ground cites: protocol_ids.h:89-162 (enum), :169-172 (is_ip_protocol),
+:174-179 (convert), :181-200 (is_ip6_extension); layer.cc:473-489
+(get_tunnel_type_name), :492-505 (is_tunnel_protocol), :507-519
+(tunnel_has_ports).

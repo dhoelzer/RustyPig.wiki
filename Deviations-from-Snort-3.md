@@ -6350,3 +6350,24 @@ InspectApi::get_type (inspector.cc:169-175), InspectApi DATA fields.
 
 Ground cites: inspector.h:263-280 (struct + fn pointers), inspector.cc:157-175
 (names + get_type), inspector.h:71 (struct InspectApi forward decl).
+
+
+## DEV-030 — Tier 2 lever B: ProtocolId newtype modeling (aliased enumerators)
+
+**Status:** LANDED (alias model documented). **Commit:** d1e1113. **Date:** 2026-12-13.
+
+The ground ProtocolId is a C++ `enum class` with ALIASED enumerators:
+IP = ETHERTYPE_NOT_SET = HOPOPTS = 0, and RESERVED = PORT_SCAN =
+PROTO_NOT_SET = 255 (protocols/protocol_ids.h:91-93, :120-122). Rust `enum`
+cannot carry duplicate discriminants, so the Rust face is a
+`#[repr(transparent)]` newtype around u16 with associated constants — the
+same value-type semantics as the C++ enum class, aliases preserved exactly
+(e.g. ProtocolId::IP == ProtocolId::ETHERTYPE_NOT_SET holds by value).
+
+The pure helpers (is_ip_protocol, convert_protocolid_to_ipprotocol,
+is_ip6_extension, get_tunnel_type_name, is_tunnel_protocol, tunnel_has_ports)
+are ported verbatim; the ground convert's assert rides as a debug_assert
+(the only behavioral difference in a release build: no abort on misuse).
+
+Ground cites: protocol_ids.h:89-162 (enum), :169-200 (helpers);
+layer.cc:473-519 (tunnel helpers).
