@@ -4239,3 +4239,42 @@ simulation of the ground algorithm (cc:1056-1088) before landing.
 Suite: 4,293 passed / 0 failed / 515 test-result binaries, EXIT:0 (was 4,287 + 6 new).
 Build: clean, 12 warnings (pre-existing, none from log_text.rs/text_log.rs).
 Ground source READ-ONLY, untouched (log_text.cc md5 8d5573f9475aba8d1b69ebf96e51f1da).
+
+
+## Tier 2 lever A — InspectApi: InspectorType enum + get_type name table landed
+
+**Date:** 2026-12-13. **Commit:** 6d90e23 (pushed 695f7c0..6d90e23).
+**Files:** src/framework/inspector.rs (+152/-10), tests/inspector_parity_test.rs (flip).
+
+### Gap
+src/framework/inspector.rs carried a zero-field `pub struct InspectApi;`
+placeholder with a no-arg `get_type()` returning null, vs ground
+framework/inspector.h:263-280 (struct InspectApi) and framework/inspector.cc:
+157-175 (InspectorTypeNames[IT_MAX] + InspectApi::get_type). This was the
+#1 Tier 2 cross-feature blocker (InspectApi a zero-field placeholder,
+framework/inspector.rs:308).
+
+### Landed (portable, ground-faithful, unit-tested)
+- InspectorType enum (ground inspector.h:245-255) — 8 dispositions + IT_MAX
+  sentinel, #[repr(u32)], ordinals IT_PASSIVE=0 .. IT_PROBE_FIRST=7, IT_MAX=8.
+- INSPECTOR_TYPE_NAMES table (ground inspector.cc:157-167) — 8 ground names.
+- InspectApi::get_type(InspectorType) -> &'static str (ground inspector.cc:
+  169-175) — out-of-range guard collapses to the Max sentinel arm; "" for
+  Max, else the table name.
+- InspectApi struct DATA fields verbatim (base raw-pointer seat,
+  inspector_type, proto_bits, buffers, service); the 8 C fn-pointer slots are
+  *const c_void opaque handles per the KD seam posture (InspectorVector not
+  yet landed — DEV-029).
+
+### Parity-test flip (IN-COMMIT)
+tests/inspector_parity_test.rs:147 called the old no-arg get_type(); updated
+to pass InspectorType::Passive.
+
+### Tests
+4 new unit tests in inspector.rs (all real names, Max->empty, ordinals match
+ground, table length == IT_MAX). Suite: 4,297 passed / 0 failed / 515 result
+binaries, EXIT:0 (was 4,293; +4). Build clean, 12 pre-existing warnings.
+Ground inspector.cc/.h md5 unchanged (f386fc85.../df586e2a...).
+
+Ground cites: inspector.h:245-255 (enum), inspector.cc:157-167 (names),
+inspector.cc:169-175 (get_type), inspector.h:263-280 (struct).

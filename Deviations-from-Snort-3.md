@@ -6323,3 +6323,30 @@ are themselves Lua-JIT stubs). Item 5 is CLOSED-AS-BLOCKED.
 Ground cites: shellp.rs:53-61 (NEVER-LAND law), lua/mod.rs (State<S> opaque),
 script_manager.cc:155-278 (LuaJIT C API), parser.cc:293-306 (parse_file ->
 sh->configure), config_file.cc:37-38/:169-170 (lua_conf/snort_conf_dir).
+
+
+## DEV-029 — Tier 2 lever A: InspectApi fn-pointer slots opaque (InspectorVector not landed)
+
+**Status:** OPEN (Tier 2, partial). **Landed:** InspectorType enum + get_type
+name table + InspectApi DATA fields. **Commit:** 6d90e23. **Date:** 2026-12-13.
+
+The ground InspectApi (framework/inspector.h:263-280) carries eight C
+function-pointer slots (pinit/pterm/tinit/tterm/ctor/dtor/ssn/reset) of types
+InspectFunc/InspectNew/InspectDelFunc/InspectSsnFunc, which reference the
+Inspector/Module/Session/Flow types. Those types are not yet landed in Rust,
+so the eight fn-pointer slots are modelled as `*const c_void` opaque handles
+rather than typed `extern "C"` fn pointers.
+
+The InspectorVector that would dispatch through these slots (the
+inspector_manager seat that instantiates inspectors from InspectApi records)
+is also not yet landed — it is blocked on the Inspector/Module/Session/Flow
+type surface. So the InspectApi DATA fields land now (type/proto_bits/buffers/
+service + the InspectorType enum + get_type name table), but the dispatch
+path stays open until the Inspector type surface lands.
+
+What landed (ground-faithful, unit-tested): InspectorType enum
+(inspector.h:245-255), INSPECTOR_TYPE_NAMES (inspector.cc:157-167),
+InspectApi::get_type (inspector.cc:169-175), InspectApi DATA fields.
+
+Ground cites: inspector.h:263-280 (struct + fn pointers), inspector.cc:157-175
+(names + get_type), inspector.h:71 (struct InspectApi forward decl).
