@@ -4009,3 +4009,16 @@ Build: clean (18.63s), 3 warnings (pre-existing).
 
 Suite p6_pluginmanager: 4,269 passed / 0 failed / 515 binaries, EXIT:0.
 Build: clean (18.79s), 4 warnings (pre-existing + 1 new unsafe_op_in_unsafe_fn warning).
+
+### Phase 6b: PluginManager query/dispatch methods (6294f7d, LOCAL)
+- get_api(): returns BaseApi pointer for plugin by name (ground :890-894).
+- get_interfaces_into(): fills caller buffer with PlugInterface pointers by type (ground :910-923). DEVIATION: ground returns std::vector, Rust uses caller-provided buffer since no vector FFI face exists.
+- add_module(): registers module directly with type "basic" (ground :968-985).
+- get_module(): returns module pointer by name (ground :987-1001).
+- get_all_modules_into(): fills caller buffer with all module pointers (ground :1004-1015); same buffer-fill DEVIATION.
+- for_each(): iterates plugins of given type, calling callback for each (ground :926-943); now functional with real plug_map iteration.
+- set_instantiated(): marks plugin as instantiated by setting pin->instantiated = load_id (ground :583-590).
+- PlugInterface: made `instantiated` field pub; added constructor.
+
+Suite p6b: 4,269 passed / 0 failed / 515 binaries, EXIT:0.
+Build: clean (18.58s), 4 warnings (pre-existing).

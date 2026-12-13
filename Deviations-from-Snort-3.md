@@ -6134,3 +6134,9 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 
 ### Plugin struct field naming — DEVIATION
 - Ground Plugin has fields: source, type, handle, api, mod, luapi, pin. Rust Plugin has fields: source, type_, handle, api, mod_, luapi, pin. The underscore suffix on type_ and mod_ avoids Rust keyword conflicts. This is a cosmetic deviation; the semantics are identical.
+
+### get_interfaces / get_all_modules buffer-fill pattern — DEVIATION (6294f7d)
+- Ground returns std::vector<PlugInterface*> and std::list<Module*> respectively. Rust has no vector/list FFI face across the C boundary, so these land as `get_interfaces_into(plug_type, out_buf, max) -> usize` and `get_all_modules_into(out_buf, max) -> usize` — caller provides the buffer, function fills it and returns count. This is a structural deviation forced by the FFI boundary; the semantics are identical.
+
+### set_instantiated requires PlugInterface::instantiated — DEVIATION (6294f7d)
+- Ground PlugInterface has a private `unsigned instantiated = 0` field with PluginManager as friend. Rust PlugInterface has no friend mechanism, so the field is made `pub` to allow PluginManager::set_instantiated to access it. This is a visibility deviation; the semantics are identical.
