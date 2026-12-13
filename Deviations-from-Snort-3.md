@@ -6143,3 +6143,25 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 
 ### capture_plugins / revert_plugins deferred — DEVIATION (ca239cd)
 - Ground capture_plugins moves load_set into SnortConfig::plug_set; revert_plugins moves it back. Rust SnortConfig::plug_set is `Option<PlugSetFace>` (an empty placeholder record), so these two methods remain documented stubs until the real PlugSet is threaded through SnortConfig. This is a structural deviation forced by the current SnortConfig shape.
+
+### Phase 7: IPSManager/ModuleManager/InspectorManager — DEVIATIONS (66ef3e9)
+
+**IPSManager:**
+- option_begin/set/end: deferred because Module::begin/end/set are on the ModuleVirt trait, not directly callable from raw pointers. Ground uses these for option parsing and validation.
+- delete_option: deferred because it requires IpsOption::get_name and IpsApi::dtor which aren't yet wired.
+- verify: simplified to return true; ground iterates all IPS option plugins and calls their verify callbacks.
+- global_init/global_term: documented as deferred; ground iterates plugins and calls pinit/pterm callbacks.
+
+**ModuleManager:**
+- add_module: deferred because it requires Module::gids and Module::has_dynamic_stats via ModuleVirt trait.
+- set_defaults: deferred because it requires Module::verified_begin/end via ModuleVirt trait.
+- load_params: deferred because it requires Module::params and Module::is_list/is_table via ModuleVirt trait.
+- Static state (P_MAP, G_IDS): uses thread_local RefCell instead of static mut for Rust 2024 safety. Ground uses global statics with mutex protection.
+
+**InspectorManager:**
+- Map operations (new_map/abort_map/update_map/revert_map/restore_map/prepare_map/reconcile_map): deferred because InspectorVector type doesn't exist in Rust. Ground uses this for inspector instance management.
+- Group operations (create/delete TrafficPig/ServicePig/GlobalPig): deferred because those types don't exist in Rust. Ground uses them for inspector grouping.
+- Inspector operations (execute/probe/configure/prepare_inspectors/print_config/thread_*): deferred because they require Inspector instances and Packet infrastructure.
+- get_apis: deferred because it requires caller-provided buffer pattern (like get_interfaces_into). Ground returns std::vector.
+
+All deviations are documented with ground references and are blocked on infrastructure that doesn't yet exist in the Rust codebase (InspectorVector, Module::begin/end/set via ModuleVirt trait, detection option tree, etc.).
