@@ -1,0 +1,9 @@
+wiki: 15 normalizer classes landed (b653175) — stub posture documented
+
+Porting-status.md: all 15 concrete TcpNormalizer impls now exist; factory fully wired;
+twin 27/27; suite 4,056/0 (out71). 12 classes are structural seams pending
+protected-virtual port.
+
+Deviations-from-Snort-3.md: stub posture documented (validate_rst/handle_repeated_syn
+return defaults, not ground logic); factory ownership deviation (Option::take vs
+borrowed raw pointer) documented.
