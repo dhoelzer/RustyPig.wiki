@@ -5986,3 +5986,20 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
   the crate's `FixedBitSet` has no set-all face.
 - `check_vlan_packet` reads vlan 0 — `get_flow_vlan_id()` has no Rust seat.
 - `check_ips_policy_noarg` treats the policy id as 0 — no `get_ips_policy` seat.
+
+### Phase 3 unit 12 — binder `bind_module.rs` deviations (2026-12-13)
+
+- `sfvar_free` / `sfip_var_from_string` have no Rust seat: the `nets`/`src_nets`/`dst_nets`
+  arms (cc :265-:278, via `set_ip_var` cc :221-:226) store nothing — DEVIATION: address-list
+  parsing deferred until the sfip-var seat lands.
+- `Shell` / `PolicyMap::get_shell_by_file` / `add_shell` seats absent: the policy-binding
+  commit path (`end()` cc :424-:461) is deferred — `commit_policy_binding()` is called but
+  the shell lookup is stubbed.
+- Rust `Parameter` is range-less (`name`, `ptype`, `deflt` only): ground PT ranges
+  `"0:max32"` (cc :73), `"4095"` (cc :76), `"65535"` (cc :91-:97) cannot be represented;
+  the arms land with their enum/string payloads only.
+- `Value::get_string()` returns `&[u8]`, not `std::string`: string arms copy via
+  `String::from_utf8_lossy` (cc :176, :246-:254, :375-:379).
+- The proto mask (cc :282-:286) lands as a Rust `[u32; 8]` mirroring ground's
+  `{ ANY_TYPE, IP, ICMP, TCP, UDP, USER, FILE, PDU }` order; row 0 is the composite
+  `ANY_IP|PDU|FILE|USER` — the twin checks rows 1..=7 for the single-bit law only.
