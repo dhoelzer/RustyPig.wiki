@@ -3929,3 +3929,15 @@ Build: clean (26.18s), 2 warnings (same as PluginManager commit — unused Symbo
 
 Suite p4_eventmanager: pending.
 Build: clean (20.83s), 3 warnings (Output fields unused, Symbol fields unused, LOAD_ID unused).
+
+
+### Phase 4: ConnectorManager core implementation (fc11ddc, LOCAL)
+- Ground: connector_manager.cc 216 L / 6,525 B / md5 0e2b095858364f2764570af2aee29a1d.
+- Added thread_local CONNECTOR_INSTANCES HashMap<String, ConnectorCommonElem*>.
+- Implemented get_interface() - creates ConnectorCommonElem wrapper for ConnectorApi.
+- Implemented release_plugins() - clears the connector instances map.
+- Implemented is_instantiated() - returns CONN_UNDEFINED if not found, otherwise 1.
+- Remaining methods (update_thread_connector, thread_reinit, get_connector) remain stubs pending PluginManager/ModuleManager integration.
+
+Suite p4_connectormanager: pending.
+Build: clean (18.34s), 3 warnings (same as EventManager commit).
