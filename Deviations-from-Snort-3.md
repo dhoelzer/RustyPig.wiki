@@ -5918,3 +5918,9 @@ Validated against the real corpus: 5 files, 37 packets, all record counts match 
 5. **`thread_init` hard-codes DLT_EN10MB (1).** The ground reads `SFDAQ::get_base_protocol()` (`cc:223`); the Rust twin defaults the DAQ DLT to 1 (Ethernet) because the corpus is all-Ethernet and SFDAQ is not yet wired. A production wire-up must read the real trough linktype.
 
 6. **`get_codec` returns `Option<&'static CodecDispatch>`, not a raw pointer.** The ground `h:85-:86` returns `snort::Codec*` (nullptr == absent). The Rust twin returns `None` for absent slots. This is a safe-Rust fold of the nullptr face.
+
+## Phase 3 unit 2 — decode loop deviations
+
+- **RawData construction**: ground `decode()` takes `daq_msg`/`pkt`/`pktlen` and builds `RawData(p->daq_msg, pkt, pktlen)`; the Rust twin builds a raw-pointer `RawData` over the Packet-owned data buffer (the spine read leg has no daq_msg). DEVIATION.
+- **Compound arm skipped**: ground has a `CODEC_COMPOUND` branch (`packet_manager.cc:261`) writing `compound_layers[]`; 0 sites across the 5 corpus codecs set it, and the Rust `CompoundLayer` (`codec.rs:271`) lacks the nested `Layer` ground carries (`codec.h`). Skipped, not stubbed.
+- **Checksum getter-nullptr guard**: ground `valid_checksum4/6` (`cd_tcp.cc`) deref `snort.ip_api.get_ip4h()/get_ip6h()` unconditionally (ip_api invariant guarantees non-null on the decode path). The Rust twin's `TcpDecodeData.ip4h/ip6h` are `Option` faces never armed by any codec, so the None arm would panic on index. The Rust twin guards `ip4h.len() < 20` / `ip6h.len() < 40` -> returns false (DECODE_ERR_CKSUM_TCP), matching the ground false leg. DEVIATION (guard added), documented inline at `cd_tcp.rs` valid_checksum4/6.

@@ -3682,3 +3682,11 @@ The decode-chain foundation over the five corpus-path codecs (eth, ipv4, tcp, ud
 **CITE-VERIFY:** all 26 ground cites re-verified against the read-only tree. 7 initial mismatches fixed (instantiate `cc:207`, thread_init `cc:222`, ICMPV4/TCP/UDP `protocol_ids.h:58/61/62`, grinder `packet_manager.cc:230`, s_proto_map lookup `packet_manager.cc:122`).
 
 **Build:** CLEAN, 0 warnings. Suite out75 launched. **316 CLOSED.**
+
+## Phase 3 unit 2 — decode loop (PacketManager::decode) — CLOSED
+
+- **Landed** `PacketManager::decode(&mut Packet, cooked)` in `src/protocols/packet_manager.rs` (ground `packet_manager.cc:222-:420`): S_STATS thread_local stat array, `push_layer` (max_layers gate + CODEC_LAYERS_EXCEEDED latch), the codec-dispatch while-loop with non-compound arm, VLAN caching, s_proto_map advance, tunnel_bypass, CODEC_ETHER_NEXT gate, length guard, volatile reset, final stats. Compound arm SKIPPED (0 CODEC_COMPOUND sites across the 5 corpus codecs).
+- **Wired** into the spine read leg (`spine_world.rs::read_pcap_file`): alloc -> decode -> count. LIVE PROOF: `snort -r corpus` = 37 packets from 5 files, no panics.
+- **Guarded** the latent `valid_checksum4/6` empty-slice panic (`cd_tcp.rs`): the Rust twin's Option ip4h/ip6h faces are never armed by any codec, so the None arm panicked on unconditional index. Ground derefs unconditionally (ip_api invariant); Rust guards the getter-nullptr face -> returns false (DECODE_ERR_CKSUM_TCP). DEVIATION documented inline.
+- **Twin** `tests/decode_loop_parity_test.rs` 3/3 — every corpus packet decodes to >= 1 layer; total 37/37.
+- **Suite** out76 = 4,075 passed / 0 failed / 500 ok binaries. **Commit** `e80d1ae` (4 files, +365/-4) pushed.
