@@ -6274,3 +6274,52 @@ LogPayload wrappers. The typed-header cluster remains blocked.
 
 Ground cites: log_text.cc:1056-1088 (LogCharData), layer.rs:22 (decoder
 not ported), text_log.h:69 (TextLog_NewLine), text_log.rs:279 (putc).
+
+
+## DEV-028 — Tier 1 item 5: Lua / snort.lua config wiring BLOCKED by NEVER-LAND law
+
+**Status:** CLOSED-AS-BLOCKED (no code lands; recon verdict). **Date:** 2026-12-13.
+**Recon commits:** none (no landing). **Verdict recorded:** item 5 cannot land code.
+
+### Finding
+Tier 1 item 5 ("Lua / snort.lua config wiring") cannot be landed because the
+actual config read is gated by an explicit, binding NEVER-LAND law:
+
+- `src/main/shellp.rs:53-61` — "THE NEVER-LAND law: the LuaJIT VM itself
+  (lua_State / luaL_* / the real stack) NEVER enters the Rust tree (the 18a
+  LuaCFunction-token posture...)". The LuaJIT VM, SnortConfig, PolicyMap,
+  ModuleManager, config-output engine, parse-location stack, log engine, and
+  version-string sources ride the seam traits + harness witness mirrors —
+  ZERO bodies land.
+- `src/lua/mod.rs` — the landed `State<S>` is a generic RAII wrapper whose
+  `S` is opaque; the C API itself is opaque here (the mini Lua-subset VM
+  lives in `utils::chunk`, not a real LuaJIT).
+- Ground `script_manager.cc` (278 L) is entirely LuaJIT-C-API dependent:
+  `luaL_loadfile` / `lua_pcall` / `lua_dump` / `lua_getglobal` (cc:155-278).
+- Ground config read is `sh->configure(sc, is_root, ...)` (parser.cc:293-306,
+  `parse_file`), which drives the LuaJIT VM via Shell::configure. The Rust
+  `Shell` has `set_file`/`get_file`/`set_overrides` (shellp.rs:477-490) but
+  NO `configure` — the VM entry point is structurally absent by law.
+
+### What is already landed (portable config plumbing)
+- `src/parser/config_file.rs` — `ConfFiles { lua_conf, snort_conf_dir }`,
+  `get_snort_conf`, `get_snort_conf_dir`, `set_snort_conf_dir`,
+  `config_conf` (6 pub fns). Mirrors ground config_file.cc:37-38, :169-170.
+- `src/main/shellp.rs` — `set_file`/`get_file`/`set_overrides_str`/
+  `set_overrides_shell` (shellp.rs:477-490).
+- `src/main/snort_.rs:84` — `load_scripts` trait seat; `spine_world.rs:313`
+  — seat impl `fn load_scripts(&mut self, _paths: &[String]) {}` (cc:140 seat).
+  The seat exists and returns safely (unlanded-seat safe-default idiom, DEV-025).
+
+### Verdict
+No code lands for item 5. The portable config plumbing (ConfFiles, Shell
+setters, load_scripts seat) is already in place; the LuaJIT VM entry point
+(Shell::configure -> luaL_dofile/lua_pcall) is gated by the NEVER-LAND law
+and must not be landed. The `script_manager.rs` 30-line stub correctly models
+the C integration point as an opaque seam. Landing a `split_scripts` splitter
+alone would be hollow (the only consumers — alert_luajit.rs, ips_luajit.rs —
+are themselves Lua-JIT stubs). Item 5 is CLOSED-AS-BLOCKED.
+
+Ground cites: shellp.rs:53-61 (NEVER-LAND law), lua/mod.rs (State<S> opaque),
+script_manager.cc:155-278 (LuaJIT C API), parser.cc:293-306 (parse_file ->
+sh->configure), config_file.cc:37-38/:169-170 (lua_conf/snort_conf_dir).
