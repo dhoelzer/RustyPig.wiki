@@ -3892,3 +3892,17 @@ name/ptype/default only).
 - New additive module src/policy_selectors/address_space_selector/address_space_selector_module_impls.rs: SELECT_PEGS 2 rows + END (asm_cc:37-:42), SELECTOR_WHEN_PARAMS 1 row + PT_MAX (asm_cc:48-:54), SELECTOR_USE_PARAMS 1 row + PT_MAX (asm_cc:56-:62), ADDRESS_SPACE_SELECTOR_PARAMS 2 rows + PT_MAX (asm_cc:64-:73), begin/set/end (asm_cc:90-:139).
 - Twin tests/address_space_selector_module_parity_test.rs 8/8 (ground reparse: md5 identity x2, params rows, when/use params rows, pegs rows, begin posture, end validation); inline lib asserts 6/6. CITE-VERIFY 24 endpoints / 0 blank / 0 OOB. Tripwire CLEAN; census t15 GREEN (shell holder count 20 -> 21). Live proof 37 packets / 5 files.
 - Suite u22_full: 4,268 passed / 0 failed / 514 binaries, EXIT:0 (+14 tests vs u21, +1 binary).
+
+
+### Phase 4: PluginManager core implementation (cf73da5, LOCAL)
+- Ground: plugin_manager.h 116 L / 3,682 B / md5 a9242b711e2ca0ef9d4418dcc0caa014; plugin_manager.cc 1,063 L / 32,609 B / md5 58f49251f629724e6530687957f58a24.
+- Implemented PlugType constants (PT_CODEC..PT_TRACE, PT_MAX=11) matching ground symbols table order.
+- Added Symbol struct and SYMBOLS table (plugin_manager.cc:85-104) with type names and version/size fields.
+- Implemented PlugSet with HashMap<String, Plugin> for plugin storage.
+- Added thread_local LOAD_SET and LOAD_ID atomic for thread-safe plugin management.
+- Implemented core methods: init(), get_plug_set(), get_plug_map(), get_plugin(), get_interface(), get_type(), get_type_name(), set_close_all_plugins(), get_current_plugin().
+- Fixed E0606: use get_mut() instead of get() for *mut Plugin return.
+- Remaining methods (load_plugins, reload_plugins, unload_plugins, capture_plugins, etc.) remain stubs pending BaseApi/Module/SnortConfig integration.
+
+Suite p4_pluginmanager: 4,268 passed / 0 failed / 514 binaries, EXIT:0 (identical to p4_warnings_clean baseline).
+Build: clean (26.18s), 2 warnings (unused Symbol fields, unused LOAD_ID — deferred with Phase 4 integration).
