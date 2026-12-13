@@ -3808,7 +3808,7 @@ s_params terminator :165→:166, BIND_NAME h:29). Live proof 37 packets / 5 file
 
 ### Phase 3 unit 13 — binder `binder.rs` (2026-12-13)
 
-Commit `df4fcd2` (LOCAL — push pending approval). Suite out87c = **4,130 passed / 0 failed**, 507 ok test binaries, 0 warnings.
+Commit `df4fcd2` (LOCAL — push pending approval). Suite out87c = **4,130 passed / 0 failed**, 507 ok test binaries (2 pre-existing warnings from unit-10 twin, carried from out86).
 Landed the pure-data subset of ground `binder.cc` (1,167 L) into `src/network_inspectors/binder/binder.rs`:
 `to_string_sfip_var` (cc :64-:94), `to_string_bitset` (cc :96-:113), `to_string_set` (cc :115-:133),
 `role_to_string` (cc :135-:147), `proto_to_string` (cc :149-:168), `action_to_string` (cc :170-:183),
