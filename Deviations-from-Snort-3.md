@@ -6073,3 +6073,7 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 - sipPerfStats/sip_stats thread_locals (mcc:151, h:67) DEFERRED — no per-module SimpleStats instance seat.
 - get_pegs/get_counts/get_data (mcc:211-:221) DEFERRED — reinterpret_cast<PegCount*> / ProfileStats seats unported.
 - SipProtoConf::methods (sc:100 SIPMethodlist) DEFERRED — linked-list type; 17 of 18 members landed.
+
+### Phase 3 unit 18 — payload_injector_translate_page deviations
+- PayloadInjector::get_http2_payload (mcc:265-:313) DEFERRED — needs snort_alloc + Packet seat.
+- inject_http_payload / inject_http2_payload / get_err_string DEFERRED — need snort::Packet + EncodeFlags.
