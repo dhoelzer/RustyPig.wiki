@@ -4454,3 +4454,48 @@ doc-block.
 
 Ground cites: ipv4_options.h:30-42, :51-90, :91-124, :126-146;
 ipv4_options.cc:32-73.
+
+
+## Tier 2 lever F — InspectorVector indirection types landed
+
+**Date:** 2026-12-13. **Commit:** 90da5f4 (pushed 88e3720..90da5f4).
+**File:** src/managers/inspector_manager.rs (293 -> 573 L, +280).
+
+### Gap
+managers/inspector_manager.rs carried only the InspectorManager stub facade;
+the InspectorVector registry and its key/index/comparator types
+(inspector_manager.cc:130-207, :365-491) were not ported. This is the type
+surface DEV-029's inspector-dispatch stubs ride.
+
+### Landed (portable core)
+- InspectorIndex = u32 (cc:134).
+- InspectorData (cc:136-151) — np/ip raw policy ptrs, name, pin, and the
+  three NSDMI flags (needs_tinit=true, needs_tterm=false,
+  was_configured=false); ctors cc:138-139 with pin defaulting null.
+- InspectorKey (cc:152-160) — name + np_id + ip_id; from_data (cc:163-167)
+  reads the policy user_policy_id faces (0 on null ptr); explicit-id ctor
+  (cc:189-194). Ord impl folds the IdComp ordering (cc:196-207): np_id,
+  then ip_id, then name.
+- InspectorVector (cc:365-492) — Vec<InspectorData> + BTreeMap key->index;
+  add (cc:370-374), fill_map (cc:376-384), get_pin (cc:480-485, both ground
+  assert faces kept), get_inspector (cc:487-491, miss -> null).
+
+### Cite-only (unlanded machinery)
+- InspectorKey(const char*, Module::Usage) ctor (cc:159, :170-187) — its
+  CONTEXT/INSPECT arms read the unported get_network_policy()/
+  get_inspection_policy() globals (same pinned-absent posture as
+  file_flows.rs:1495).
+- thread_init / pending_tterm flush (cc:386+) — reload-survivor +
+  SnortConfig policy_map machinery unported (DEV-028 seam).
+
+### Tests
+5 new unit tests (add index, fill_map+get_inspector round-trip, from_data
+policy-id reads, IdComp ordering, NSDMI defaults). Full suite 4,324 passed /
+0 failed / 515 result binaries, EXIT:0 (4,319 + 5). Build clean; the one
+inspector_manager.rs warning (:35 unnecessary unsafe) is the pre-existing
+get_interface stub, untouched. Ground inspector_manager.cc md5 ddef4106...
+unchanged.
+
+Ground cites: inspector_manager.cc:134, :136-151, :152-194, :196-207,
+:365-492. Ground inspector_manager.h md5 babb1997... (existing file cite,
+unchanged).
