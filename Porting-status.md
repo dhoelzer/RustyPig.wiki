@@ -3941,3 +3941,13 @@ Build: clean (20.83s), 3 warnings (Output fields unused, Symbol fields unused, L
 
 Suite p4_connectormanager: pending.
 Build: clean (18.34s), 3 warnings (same as EventManager commit).
+
+
+### Phase 4: MPSEManager documentation pass (e30ae08, LOCAL)
+- Ground: mpse_manager.cc 131 L / 3,476 B / md5 9b2a1a08e9f5925c76b39bb8ca75c57d.
+- Added ground citations (mpse_manager.cc:39-121) to all method docblocks.
+- All methods remain stubs pending PluginManager integration.
+- Ground logic documented: get_interface, get_search_api, delete_search_engine, get_search_engine, activate/search_engine, setup_search_engine, start/stop_search_engine, is_async/regex/poll_capable, parallel_compiles, print_mpse_summary.
+
+Suite p4_mpsemanager: pending.
+Build: clean (18.73s), 3 warnings (same as previous commits).
