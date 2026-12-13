@@ -6245,3 +6245,32 @@ historical `"rev:1; priority:3;"` opts, then feeds each string to `parse_rules_s
 **Deviation from ground:** ground sorts modules by gid+name and parses in place; Rust
 preserves PluginManager insertion order (no name reachable through the raw pointer) and
 defers parsing until `SnortConfig` is threaded into the manager layer.
+
+
+## DEV-027 — Tier 1 item 4: typed-header Log* cluster blocked on decode surface
+
+**Status:** OPEN (Tier 2 blocker). **Landed:** log_char_data (LogCharData)
+only. **Commit:** 695f7c0. **Date:** 2026-12-13.
+
+The ground log_text.cc (1,369 L) Log* cluster — LogEthHeader, LogIPHeader,
+LogTCPHeader, LogUDPHeader, LogICMPHeader, Log2ndHeader, LogIPPkt,
+LogPayload, LogTimeStamp, LogPriorityData, LogAppID, LogXrefs, LogNetData —
+reads typed protocol headers (eth::EtherHdr, ip::IP4Hdr, tcp::TCPHdr,
+ICMPHdr) and Packet internals (pkth->ts, context->conf, flow->gadget).
+
+The Rust Packet carries raw `data` + `linktype` + decode layers
+(Layer { start, prot_id, length }), NOT typed header pointers, and the
+decoder that populates p->layers is not yet ported (layer.rs:22). So the
+typed-header Log* functions cannot be ported faithfully until:
+1. the typed-header decode surface lands (p->layers population), AND
+2. Packet gains pkth/context/flow accessors, AND
+3. SnortConfig exposes output_wide_hex / verbose_byte_dump.
+
+What landed instead (portable, ground-faithful, unit-tested): log_char_data
+(LogCharData, ground log_text.cc:1056-1088) — a PURE byte->TextLog
+function needing only TextLog_Putc / TextLog_NewLine, both present in Rust.
+This is the payload character dumper used by the future LogNetData/
+LogPayload wrappers. The typed-header cluster remains blocked.
+
+Ground cites: log_text.cc:1056-1088 (LogCharData), layer.rs:22 (decoder
+not ported), text_log.h:69 (TextLog_NewLine), text_log.rs:279 (putc).

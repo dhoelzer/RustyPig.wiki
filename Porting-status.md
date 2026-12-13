@@ -4189,3 +4189,53 @@ Landed 2026-12-13, commit `aad66b7` (repo `9b58bba..aad66b7` PUSHED).
 Suite: 4,287 passed / 0 failed / 515 test-result binaries, EXIT:0 (was 4,281 + 6 new).
 Build: clean, 12 warnings (pre-existing, none from module_manager.rs).
 Ground source READ-ONLY, untouched (md5 410e410b8b48acaf55f8b4f3b8a7aa83).
+
+
+## Tier 1 item 4 — alert/log output path: log_char_data (LogCharData) landed
+
+**Date:** 2026-12-13. **Commit:** 695f7c0 (pushed aad66b7..695f7c0).
+**Files:** src/log/log_text.rs (14 L stub -> ~175 L), src/log/text_log.rs (+test helpers).
+
+### Gap
+src/log/log_text.rs was a 14-line `LogText` stub vs ground log_text.cc
+(1,369 L) + log_text.h (64 L, md5 b28ac28f90d40fa95c6590b2e609affd). The
+ground Log* cluster renders packet/header/payload fragments into a TextLog
+for the alert loggers (alert_fast/full/csv/json/syslog/talos/unixsock/luajit).
+
+### Why only a slice landed
+The ground Log* functions read typed protocol headers (eth::EtherHdr,
+ip::IP4Hdr, tcp::TCPHdr, ICMPHdr) and Packet internals (pkth->ts,
+context->conf, flow->gadget). The Rust Packet carries raw `data` +
+`linktype` + decode layers (Layer { start, prot_id, length }), NOT typed
+header pointers, and the decoder that populates p->layers is not yet
+ported (layer.rs:22 "the decoder (not yet ported) populates p->layers;
+this returns null until then"). So the typed-header Log* functions
+(LogEthHeader/LogIPHeader/LogTCPHeader/LogUDPHeader/LogICMPHeader/
+Log2ndHeader/LogIPPkt/LogPayload/LogTimeStamp/LogPriorityData/LogAppID/
+LogXrefs/LogNetData) stay BLOCKED until the typed-header decode surface
+lands (Tier 2). See DEV-027.
+
+### Landed (portable, ground-faithful, unit-tested)
+- `log_char_data()` — the payload character dumper (ground log_text.cc:
+  1056-1088, `static`). A PURE byte->TextLog function needing only
+  TextLog_Putc / TextLog_NewLine, both present in Rust (text_log.rs:279
+  putc; newline = putc('\n'), text_log.h:69). Bytes in (0x1F, 0x7F)
+  print as-is, everything else prints as '.'; a space + newline is
+  inserted every 64 bytes (cc:1075-1079); a trailing ' ' + '\n' + ' ' is
+  slammed on the back (cc:1084-1087).
+- `TextLog` test helpers (text_log.rs): #[cfg(test)] for_test(max_buf)
+  (in-memory Stdout-backed TextLog, no file I/O), test_bytes(), test_pos().
+  Production TextLogs still come from text_log_init().
+- The old empty `LogText` struct stub is REMOVED: no Rust code referenced
+  it (the "LogText" in log_stats.rs / stats_dump.rs is the ground
+  log_stats.cc LogText(const char*, FILE*) symbol, a DIFFERENT function).
+
+### Tests
+6 new unit tests in log_text.rs: printable passthrough, nonprintable dot,
+printable boundaries (0x1F/0x20/0x7E/0x7F), 64-byte line break, 128-byte
+two breaks, empty no-op. Expected strings verified against a Python
+simulation of the ground algorithm (cc:1056-1088) before landing.
+
+Suite: 4,293 passed / 0 failed / 515 test-result binaries, EXIT:0 (was 4,287 + 6 new).
+Build: clean, 12 warnings (pre-existing, none from log_text.rs/text_log.rs).
+Ground source READ-ONLY, untouched (log_text.cc md5 8d5573f9475aba8d1b69ebf96e51f1da).
