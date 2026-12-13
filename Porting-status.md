@@ -3733,3 +3733,20 @@ The port_scan campaign opens — the largest remaining network_inspectors gap (6
 **Twin**: `tests/port_scan_module_parity_test.rs` — 7/7, re-parses the ground headers mechanically and compares every face (peg table, stats struct size, name/help/gid, all 27 PSNG ids, all 27 strings, rule-table sid order + terminator, ground wc identity).
 
 Ground: `ps_module.h` 202 L / 6724 B, `ps_pegs.h` 46 L / 1848 B (md5 `e62775c89ec7db3fbca67768db5e43e4`), `ps_module.cc` rule table `:147-:182`. Build clean; no census flip (only the new twin names port_scan faces).
+
+## Phase 3 unit 7 — port_scan ipobj struct faces + ipset list ops (campaign unit 2)
+
+**Commit `0ae9ce0`** (2 files, +287/-6). Suite out81: **4,089 passed / 0 failed / 502 ok** (up from 4,082 — the 7 new twin tests). Live proof: `Read complete: 37 packets from 5 files.`
+
+port_scan campaign unit 2 — the ipobj.h wall-free data structs + the ipset list-op faces. Ground ipobj.h 86 L / 2373 B (md5 `fa720824ff377f0159735ed412bdca22`), ipobj.cc 459 L / 10700 B. Replaces the 11-line `Ipobj` stub.
+
+**Landed**:
+- `PORTRANGE` (`h :37-:41`), `PORTSET` (`h :43-:45`), `IP_PORT` (`h :48-:52`), `IPSET` (`h :55-:57`) — the four ipobj data structs.
+- `ipset_new` (`cc :56-:61`), `ipset_add` (`cc :81-:101`: notflag items → HEAD `cc :95`, normal → TAIL `cc :97`), `ipset_contains` (`cc :103-:145`: `SfCidr::contains` + the PORTRANGE wildcard/range match `cc :136-:137` + the notflag exclusion `cc :139`).
+- `PortSet::add` (the C static `portset_add` `cc :153-:167`) — needed by ipset_add's payload fill.
+
+**DEVIATIONS** (parse faces deferred): `ipset_parse` (`cc :387`) + the port/ip parse helpers (`port_parse` `cc :240`, `ip_parse` `cc :303`) NOT landed — they need the tokenizer/string face. The C heap `IP_PORT*`/`PORTRANGE*` payloads land as raw pointers in the `SfList<*mut _>` slots with the sets owning the values in a Vec arena (Rust SfList is `impl<T: Copy>`, sflsq.rs:34); RAW-POINTER LAWS observed (bind raw fields to locals before any &mut; re-bind after the arena push). `ipset_contains`' `void* port` lands as `Option<u16>` (None = wildcard). `ipset_free` (`cc :63-:78`) is not a face — Rust drop releases the arenas. No Debug derive on structs embedding SfList.
+
+**Twin**: `tests/ipobj_parity_test.rs` — 7/7, re-parses the ground header and compares every face (struct fields, PORTRANGE size/offsets, empty set, head/tail order, wildcard + range + notflag contains).
+
+Build clean; no census flip (only the new twin names ipobj faces).

@@ -5950,3 +5950,17 @@ Validated against the real corpus: 5 files, 37 packets, all record counts match 
 2. **RuleMap alias**: the C `typedef struct RuleMap` alias (`ps_module.h :146`) rides the landed `crate::codecs::codec_module::RuleMap` (`:253`) rather than a port_scan-local copy.
 
 3. **Deferred (not deviations — row scope)**: the registration body (Module/init/get_params/ps_init/ps_free/ps_reload), the `spstats` THREAD_LOCAL seat (`ps_module.h :166`), `PortscanConfig` (`h :168-:199`), `PsTrack`, IPSET, and the Parameter-framework wiring are all deferred with the port_scan row — they need seats not yet landed.
+
+## Phase 3 unit 7 — port_scan ipobj struct faces (DEVIATIONS)
+
+**Commit `0ae9ce0`.** Suite out81 4,089/0/502.
+
+1. **Heap-payload pointers**: the C stores heap `IP_PORT*`/`PORTRANGE*` in the SF_LIST (`ipobj.h :44/:56`); Rust `SfList` is `impl<T: Copy>` (sflsq.rs:34), so the payload slot carries a raw pointer (`*mut IpPort` / `*mut PortRange`) and the set owns the pointed-to values in a `Vec` arena. RAW-POINTER LAWS: raw fields bind to locals before any `&mut` call; pointers re-bound after the arena push (Vec realloc).
+
+2. **ipset_contains port**: the C `void* port` (a raw u16 pointer, `cc :111-:115`) lands as `Option<u16>`; `None` = wildcard (mirrors the C `port == nullptr` → portu = 0).
+
+3. **ipset_free**: not a face — the C `ipset_free` (`cc :63-:78`) frees the heap payloads; Rust drop releases the arenas.
+
+4. **No Debug derive**: the structs embedding `SfList` (PortSet/IpPort/IpSet) carry no Debug derive — the landed SfList does not implement Debug.
+
+5. **Deferred (not deviations — unit scope)**: `ipset_parse` (`cc :387`) + the port/ip parse helpers (`port_parse` `cc :240`, `ip_parse` `cc :303`) and the tokenizer/string face (`check_ipv6` `cc :182`, `check_delimiter` `cc :195`, `search_mask` `cc :170`) are deferred with the port_scan row.
