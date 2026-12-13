@@ -6067,3 +6067,9 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 - asstats/arpPerfStats thread_local stats (mcc:38, sc:92) DEFERRED — no Rust SimpleStats thread_local seat for this module.
 - ArpSpoofModule as Module subclass + get_pegs/get_counts/get_profile (mcc:77-:87, :128-:132) DEFERRED — Module vtable unported; simple_pegs not a Rust constant.
 - to_hex_string takes &[u8] instead of (const uint8_t*, size_t) — slice carries the length; ground format std::hex/setw(2)/setfill('0') preserved (lowercase, zero-padded).
+
+- SipModule::eval/show DEFERRED — needs Packet/Inspector vtable/DetectionEngine::queue_event seats.
+- SIP_AddUserDefinedMethod / SIP_DeleteMethods (sc:125-:129) DEFERRED — SIPMethodNode linked list has no Rust seat.
+- sipPerfStats/sip_stats thread_locals (mcc:151, h:67) DEFERRED — no per-module SimpleStats instance seat.
+- get_pegs/get_counts/get_data (mcc:211-:221) DEFERRED — reinterpret_cast<PegCount*> / ProfileStats seats unported.
+- SipProtoConf::methods (sc:100 SIPMethodlist) DEFERRED — linked-list type; 17 of 18 members landed.
