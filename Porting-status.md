@@ -3750,3 +3750,12 @@ port_scan campaign unit 2 — the ipobj.h wall-free data structs + the ipset lis
 **Twin**: `tests/ipobj_parity_test.rs` — 7/7, re-parses the ground header and compares every face (struct fields, PORTRANGE size/offsets, empty set, head/tail order, wildcard + range + notflag contains).
 
 Build clean; no census flip (only the new twin names ipobj faces).
+
+## Phase 3 unit 8 (port_scan campaign unit 3): the Parameter tables (2026-12-13)
+
+- Commit `54bdc63` (pushed). Suite out82 = **4,092 passed / 0 failed**, 502 ok test binaries, 0 warnings.
+- Landed in `ps_module.rs`: `PS_PROTOS_RANGE`/`PS_SCAN_TYPES_RANGE` (cc :40-:44), `SCAN_PARAMS` (cc :46-:61, 5 entries), `PS_PARAMS` (cc :63-:145, 26 entries).
+- DEVIATION: the Rust `Parameter` seat (parameter.rs :36-:40) carries only name/ptype/deflt — the ground `range` face is omitted ("until the option-validating layer needs it", parameter.rs :38-:39); the PT_MULTI range strings and PT_TABLE sub-table pointers are doc comments, not fields.
+- Twin `port_scan_module_parity_test.rs` extended to 10/10 — the 3 new tests re-parse the GROUND cc param tables and compare name/type/default (the parser joins each 2-line entry across the blank separator).
+- Ground cites verified per-line (cc :40-:41 protos, :43-:44 scan_types, :46/:63/:140/:141 table bounds). Live proof still 37 packets / 5 files. No census flip (IPS_PARAMS is a different seat).
+- Next: port_scan campaign unit 4 — `PortscanConfig`/`PortScanModule` registration faces (`ModuleVirt`), or move to the next network_inspector cluster.

@@ -5964,3 +5964,7 @@ Validated against the real corpus: 5 files, 37 packets, all record counts match 
 4. **No Debug derive**: the structs embedding `SfList` (PortSet/IpPort/IpSet) carry no Debug derive — the landed SfList does not implement Debug.
 
 5. **Deferred (not deviations — unit scope)**: `ipset_parse` (`cc :387`) + the port/ip parse helpers (`port_parse` `cc :240`, `ip_parse` `cc :303`) and the tokenizer/string face (`check_ipv6` `cc :182`, `check_delimiter` `cc :195`, `search_mask` `cc :170`) are deferred with the port_scan row.
+
+## Unit 8 (port_scan campaign unit 3): the Parameter `range` face deviation
+
+The Rust `Parameter` struct (`src/framework/parameter.rs:36-:40`) landed WITHOUT the ground `range` face (the `char*` / `Parameter*` / `RangeQuery*` variant) — the comment at `parameter.rs:38-:39` says "range omitted here … until the option-validating layer needs it". The ground `ps_params`/`scan_params` tables (`ps_module.cc:46-:145`) carry range strings ("0:65535", "1024:maxSZ", "0:max32") and PT_TABLE sub-table pointers; these are recorded as DOC COMMENTS on the landed `PS_PARAMS`/`SCAN_PARAMS` entries, not as table fields. When the option-validating layer lands, the range face will be added to `Parameter` and the tables extended. No runtime behavior change — the tables are data faces only.
