@@ -3643,3 +3643,15 @@ All 15 concrete `TcpNormalizer` implementations now exist in `tcp_normalizer_imp
 Factory wiring complete: `initialize_factory()` populates all 15 thread-local slots; `get_normalizer_instance()` takes an instance out; `term_factory()` drops resident instances. New twin test `normalizer_factory_populates_15_slots` exercises the full cycle. Suite 4,056/0 (out71). Twin 27/27.
 
 **Stub posture**: `validate_rst` and `handle_repeated_syn` bodies return ground-shaped defaults (RstStatus::Ok, ACTION_RST) but do NOT yet call the ground's protected virtuals (`is_rst_seq_valid_rfc793`, `validate_rst_seq_os_hpux11`, `is_paws_ts_checked_required`) — those faces are not yet in the Rust `TcpNormalizer` trait. The 12 classes are structural seams, not ground-faithful ports.
+
+### pcap reader landed (55ceb60)
+
+Phase 2 first unit: `src/packet_io/pcap_read.rs` (~370 L) — pure-Rust classic pcap reader (magic 0xa1b2c3d4 LE / 0xd4c3b2a1 BE, versions 2.0/2.4). Ground reads pcap via libdaq's pcap module (daq_pcap.c:661-681, libpcap pcap_open_offline/pcap_next_ex); this crate has no libpcap dependency and adds none. The on-disk format is fixed and the Rust tree already pins the record layout on the WRITE side (loggers/log_pcap.rs::PcapPktHdr, ground log_pcap.cc:120-122); this module is the READ-side mirror.
+
+Walls (honest, not fabricated): pcapng (0x0a0d0d0a) rejected; non-2.x versions rejected; mid-record truncation is an error; caplen bounded by snaplen AND 256 KiB hard ceiling.
+
+5 lib unit tests + NEW tests/pcap_read_parity_test.rs (3 tests): reads all 5 corpus pcaps, verifies manifest counts (37 total; syn_scan 30 packets all SYNs, icmp_control 1 record protocol=1), header sanity (linktype 1, LE, snaplen 65535). Twin validates against the real deterministic corpus, not synthetic data.
+
+Suite out72: 4,064 passed / 0 failed (+8 from 4,056: 5 lib + 3 twin).
+
+**Next**: wire the pcap reader into the spine packet loop (main_loop() currently breaks after one iteration); connect PacketManager::alloc to the reader output; then the decode chain.

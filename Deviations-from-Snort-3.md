@@ -5890,3 +5890,17 @@ The 12 newly landed normalizer classes (OldLinux through Missed3whs) are **struc
 Additionally, `seq_geq`/`seq_leq` (ground `protocols/tcp.h:70-73`) have no Rust seat; `rsts_*` mutators are absent; `get_stream_window`/`get_zwp_seq`/`get_tcp_timestamp` are unported. These are tracked as Phase 2 prerequisites for the end-to-end spine.
 
 **Factory ownership deviation**: ground returns a borrowed raw pointer into a static array (`tcp_normalizers.cc:665-668`); Rust moves the boxed instance out of a thread-local registry via `Option::take` because a `thread_local` borrow cannot outlive the borrow. The slot stays `None` until the next `initialize_factory()`.
+
+### pcap reader: pure-Rust, no libpcap dependency (55ceb60)
+
+Ground reads pcap files through libdaq's pcap module (`/opt/data/libdaq/modules/pcap/daq_pcap.c:661-681`), which wraps libpcap's `pcap_open_offline()` / `pcap_next_ex()` loop. The Rust crate has no libpcap dependency and adds none (no-new-deps law).
+
+`src/packet_io/pcap_read.rs` is a pure-Rust reader for the classic pcap on-disk format. The format is fixed and public; the Rust tree already pins the record layout on the WRITE side (`loggers/log_pcap.rs::PcapPktHdr`, ground `log_pcap.cc:120-122`). This module is the READ-side mirror.
+
+Honest walls (not fabricated):
+* pcapng (magic 0x0a0d0d0a) rejected: `PcapError::NotClassicPcap`. libpcap reads it transparently; this reader does not.
+* Non-2.x versions rejected: `PcapError::BadVersion`.
+* Mid-record truncation is an error; clean boundary EOF is `None`.
+* caplen bounded by snaplen AND 256 KiB hard ceiling (never allocate on attacker data).
+
+Validated against the real corpus: 5 files, 37 packets, all record counts match the manifest; syn_scan has 30 SYNs; icmp_control is 1 record with protocol=1.
