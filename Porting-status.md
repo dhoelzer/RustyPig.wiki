@@ -3655,3 +3655,11 @@ Walls (honest, not fabricated): pcapng (0x0a0d0d0a) rejected; non-2.x versions r
 Suite out72: 4,064 passed / 0 failed (+8 from 4,056: 5 lib + 3 twin).
 
 **Next**: wire the pcap reader into the spine packet loop (main_loop() currently breaks after one iteration); connect PacketManager::alloc to the reader output; then the decode chain.
+
+### spine read leg wired into binary (f0e88e2)
+
+`src/bin/snort.rs` now reads pcap files when `-r` is passed: iterates the trough queue, dispatches to `SpineWorld::read_pcap_file` (single file) or `SpineWorld::read_pcap_dir` (directory), reports per-source packet counts + total.
+
+Live test: `snort -r tools/capture_host/corpus/pcaps` → **37 packets from 5 files** (manifest total confirmed). The spine now reads pcap files end-to-end: CLI parse → trough queue → PcapReader → PacketManager::alloc → count.
+
+Suite out74 pending.
