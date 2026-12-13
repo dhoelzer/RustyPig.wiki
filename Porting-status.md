@@ -4412,3 +4412,45 @@ TunnelInfo.ip_proto is u8 (IpProtocol enum not ported; 255 == PROTO_NOT_SET),
 matching the established IpApi::proto() deviation.
 
 Ground cites: layer.cc:266-284, :522-562, :564-607; layer.h:107-116, :137.
+
+
+## Tier 2 lever E — IPv4 options iterator landed
+
+**Date:** 2026-12-13. **Commit:** 88e3720 (pushed 694af7e..88e3720).
+**File:** src/protocols/ipv4_options.rs (38 -> 310 L, +273).
+
+### Gap
+protocols/ipv4_options.rs carried only the IpoOptionCodes enum; the IpOptions
+struct and IpOptionIterator (ipv4_options.h:51-146, ipv4_options.cc:32-73) were
+not ported. These are the option-walk primitives the IPv4 option logging
+(LogIpOptions) and the ips_ipopts / cd_ipv4 option-range-for legs ride.
+
+### Landed (portable, ground-faithful)
+- IpOptionsWindow — a single IPv4 option modelled as a raw byte window over the
+  IP header buffer. get_len()/get_data()/next() mirror ground verbatim
+  (ipv4_options.h:57-88): code<=1 -> len 1; get_data null for code<=1 or len<2;
+  next advances by get_len().
+- IpOptionIterator — two constructors mirroring ground:
+  * new_with_len (ipv4_options.cc:55-63): options start after the fixed 20-byte
+    header, bounded by valid_hdr_len; < IP4_HEADER_LEN -> empty.
+  * new_from_packet (ipv4_options.cc:32-53): bounds the walk to the IP layer's
+    recorded length by scanning pkt.layers for the matching start; honours the
+    has_options() gate (hlen() > 20).
+- IpOptionIter — ranged-for adapter (ground IpOptionIteratorIter,
+  ipv4_options.h:91-124), ends at end_ptr, guards a zero-length step.
+
+### Tests
+8 new unit tests (get_len EOL/NOP/RR, get_data null/valid, iterator
+empty-when-short, iterator walks RR, option-code discriminants). Full suite
+4,319 passed / 0 failed / 515 result binaries, EXIT:0 (4,311 + 8). Build clean,
+no ipv4_options.rs warnings. Ground ipv4_options.h md5 cc4f7b4a... and
+ipv4_options.cc md5 e1ec0c02... unchanged.
+
+### Deviation
+Ground IpOptions carries an inline data[40] array; the Rust landing models a
+single option as a raw byte window (code/len/ptr) and walks it by offset,
+because options live inline in the IP header buffer. Recorded in the module
+doc-block.
+
+Ground cites: ipv4_options.h:30-42, :51-90, :91-124, :126-146;
+ipv4_options.cc:32-73.
