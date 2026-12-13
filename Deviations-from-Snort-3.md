@@ -6082,3 +6082,7 @@ The ground `PortScanModule::set()` arms for `watch_ip`/`ignore_scanners`/`ignore
 - StdConnectorCommon / StdConnector (sc_h:84-:108) DEFERRED — runtime connector faces need Ring2, TextLog, Buffer seats.
 - get_counts reinterpret_cast (sc_cc:157-:158) DEFERRED — layout-alias face, unported (unit-12 posture).
 - std_connector_api / std_connector[] (sc_cc:291-:322) DEFERRED — api-export tables.
+
+### Phase 3 unit 20 — tcp_connector_module deviations
+- get_counts reinterpret_cast (tcm_cc:147-:148) DEFERRED — layout-alias face, unported (unit-12 posture).
+- TcpConnector runtime faces (tcp_connector.cc) DEFERRED — socket I/O, message read/write; deferred to a later unit.

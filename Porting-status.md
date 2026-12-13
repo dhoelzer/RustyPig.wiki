@@ -3874,3 +3874,9 @@ name/ptype/default only).
 - New additive module src/connectors/std_connector/std_connector_impls.rs: S_NAME/S_HELP (sc_h:33-:34), ConnectorDirection enum, StdConnectorConfig (sc_h:40-:45), STD_CONNECTOR_PARAMS 4 rows + PT_MAX (sc_cc:53-:68), STD_CONNECTOR_PEGS 3 rows + END (sc_cc:70-:76), std_connector_begin/set/end (sc_cc:85-:149).
 - Twin tests/std_connector_parity_test.rs 10/10 (ground reparse: md5 identity x2, S_NAME/S_HELP, params rows, pegs rows, begin defaults, end posture, ConnectorDirection values, StdConnectorConfig default); inline lib asserts 6/6. CITE-VERIFY 24 endpoints / 0 blank / 0 OOB. Tripwire CLEAN; census t15 GREEN. Live proof 37 packets / 5 files.
 - Suite u19_full: 4,236 passed / 0 failed / 508 binaries, EXIT:0 (+12 tests vs u18).
+
+### Phase 3 unit 20 — tcp_connector_module pure-config subset (9a18efc, LOCAL)
+- Ground: tcp_connector_module.cc 148 L / 4,278 B / md5 30782851423a7dd7b88a4719043ca452; tcp_connector_module.h 59 L / 2,031 B / md5 6bf5ec8294270415dc0a44ffa6e8aa6d (identity asserted in twin).
+- New additive module src/connectors/tcp_connector/tcp_connector_module_impls.rs: TCP_CONNECTOR_PARAMS 4 rows + PT_MAX (tcm_cc:36-:51), TCP_CONNECTOR_PEGS 1 row + END (tcm_cc:53-:57), fill_ports (tcm_cc:73-:80), tcp_connector_module_set/begin/end (tcm_cc:82-:142).
+- Twin tests/tcp_connector_module_parity_test.rs 7/7 (ground reparse: md5 identity x2, params rows, pegs rows, begin defaults, end posture, fill_ports whitespace split); inline lib asserts 5/5. CITE-VERIFY 14 endpoints / 0 blank / 0 OOB. Tripwire CLEAN; census t15 GREEN. Live proof 37 packets / 5 files.
+- Suite u20_full: 4,244 passed / 0 failed / 508 binaries, EXIT:0 (+8 tests vs u19).
