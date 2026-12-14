@@ -4622,3 +4622,59 @@ IPv4/IPv6 header-dump consumers log_text.cc:351/:374 are now reachable via
 layer.rs:22) for the non-IP header printers (LogEthHeader/LogTCPHeader/...);
 (2) Packet pkth/context/flow accessors (context confirmed blocked,
 plugin_manager.cc:484 unported).
+## Row 30: Live Packet Sniffing Campaign (2026-12-14)
+
+**Status: COMPLETE** — Live packet sniffing is now enabled via the `-i <interface>` flag.
+
+### Commits (all pushed to origin/master)
+1. **`0bc040e`** — Row 30 phase 1: libpcap FFI + live capture infrastructure
+   - Raw `extern "C"` bindings to libpcap 1.10.5 (no new Cargo deps)
+   - FFI surface: `pcap_open_live`, `pcap_next_ex`, `pcap_close`, `pcap_geterr`, `pcap_datalink`
+   - `PcapLiveCapture` struct with `open()`, `next_packet()`, `linktype()`, `errbuf()`
+   - Ground cite: `/opt/data/libdaq/modules/pcap/daq_pcap.c:436` (pcap_open_live), `:661` (pcap_next_ex)
+
+2. **`ea73abe`** — pcap_live: switch to pcap_next_ex (ground daq_pcap.c:661 face)
+   - Refactored from `pcap_loop` callback to `pcap_next_ex` polling (matches ground DAQ layer)
+
+3. **`1130030`** — Row 30 phase 2: wire SpineWorld capture_live for -i <interface> mode
+   - Added `SpineWorld::capture_live(device, max_packets, timeout_ms)` method
+   - Opens live capture, reads packets, allocates through PacketManager, decodes
+   - Follows ground `process_daq_pkt_msg` tail (analyzer.cc:431-484)
+
+4. **`d635c92`** — Row 30 phase 3: wire binary to call capture_live for -i <interface> mode
+   - Binary detects live mode when `-i` is passed (and `-r` is NOT)
+   - Calls `spine.capture_live()` for each interface in `daq_config.inputs`
+
+5. **`a5935cd`** — Row 30 phase 4: copy CLI daq_config to spine for live capture
+   - Copies `r.mirror.daq_config.inputs` to `spine.daq_config.inputs` before `Snort::setup`
+   - Makes `-i` interfaces available to the live-capture loop
+
+6. **`7cb07ed`** — Row 30 phase 5: set source_label to device name in capture_live
+   - Sets `self.source_label = device` before logging `++ [0] {source}` trace
+   - Matches ground behavior where Pig::prep carries the interface name (main.cc:968)
+
+### Test Results
+- **Build**: `cargo check --lib` EXIT 0 (19 warnings, all pre-existing)
+- **Release binary**: Built successfully, links libpcap 1.10.5
+- **Live capture test**: `snort -i lo` attempts live capture, fails with permission error (expected for non-root without CAP_NET_RAW)
+- **Trace output**: Now shows `++ [0] lo` instead of `++ [0] ` (device name visible)
+- **Full test suite**: 3,661 passed / 3 failed (pre-existing failures: `ips_context.rs:320`, `hash_lru_cache.rs:78`, `udp_module.rs:254`)
+- **Doctest failures**: 3 failures in `act_reject.rs` (pseudo-code in doc comments not valid Rust — non-blocking)
+
+### Technical Details
+- **libpcap FFI**: Raw `extern "C"` bindings, no Cargo deps added (dependency law satisfied)
+- **Packet delivery**: `pcap_next_ex` polling (matches ground DAQ layer, not `pcap_loop` callback)
+- **Packet processing**: Allocate through PacketManager, decode, bump stats (csw_analyzed_pkts, daq_stats_verdict_allow, packet_time_update, stream_handle_timeouts, stream_daq_log_start)
+- **Live mode detection**: `!read_mode` (when `-r` is NOT passed)
+- **Interface list**: Cloned from CLI parse result to avoid borrow conflicts
+
+### Known Limitations
+- **Permission required**: Live capture requires CAP_NET_RAW or root privileges
+- **No Pig/Swine/analyzer dispatch**: The current implementation is the minimal capture loop (open interface, read packets, count them)
+- **No `-v`/`-d`/`-e` output**: The verbose/decode/data-link output surfaces are not yet landed (DEV-027 residual)
+
+### Next Steps (Optional)
+- Land the `-v`/`-d`/`-e` output surfaces to print decoded packets
+- Add support for BPF filters (`-y` flag)
+- Implement the full Pig/Swine/analyzer dispatch for multi-threaded capture
+

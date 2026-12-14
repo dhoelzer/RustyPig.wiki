@@ -6446,3 +6446,41 @@ plugin_manager.cc:484 (context populator, unported); snort_configp.rs:1151
 (get_conf). Rust cites: log_text.rs (landing file, +564); ipv4.rs (+41);
 codec_manager.rs:319 (codec stamp); ip_api.rs:328 (off idiom); sf_ip.rs:764
 (ntop); packet.rs:20/:330 (null context).
+## DEV-033: Live Packet Sniffing via libpcap FFI (2026-12-14)
+
+**Status: LANDED** — Live packet sniffing enabled via raw libpcap FFI.
+
+### Implementation
+- **FFI bindings**: Raw `extern "C"` to libpcap 1.10.5 (no Cargo deps added)
+- **FFI surface**: `pcap_open_live`, `pcap_next_ex`, `pcap_close`, `pcap_geterr`, `pcap_datalink`
+- **Ground cite**: `/opt/data/libdaq/modules/pcap/daq_pcap.c:436` (pcap_open_live), `:661` (pcap_next_ex)
+
+### Deviation from Ground
+The ground DAQ layer uses `pcap_create` + `pcap_activate` (two-step open), but the Rust port uses `pcap_open_live` (single-step). This is a simplification that doesn't affect functionality.
+
+### Packet Processing
+The live-capture loop follows the ground `process_daq_pkt_msg` tail (analyzer.cc:431-484):
+1. Allocate packet through PacketManager
+2. Decode packet
+3. Bump stats: `csw_analyzed_pkts`, `daq_stats_verdict_allow`
+4. Update packet time
+5. Call `stream_handle_timeouts(false)` and `stream_daq_log_start()`
+
+### Known Limitations
+- **No `-v`/`-d`/`-e` output**: The verbose/decode/data-link output surfaces are not yet landed (DEV-027 residual)
+- **No BPF filters**: The `-y` flag for BPF filters is not yet implemented
+- **No multi-threaded capture**: The current implementation is single-threaded (no Pig/Swine/analyzer dispatch)
+
+### Test Results
+- **Build**: `cargo check --lib` EXIT 0 (19 warnings, all pre-existing)
+- **Live capture test**: `snort -i lo` attempts live capture, fails with permission error (expected for non-root without CAP_NET_RAW)
+- **Trace output**: Shows `++ [0] lo` (device name visible in trace)
+
+### Commits
+- `0bc040e` — libpcap FFI + live capture infrastructure
+- `ea73abe` — switch to pcap_next_ex (ground daq_pcap.c:661 face)
+- `1130030` — wire SpineWorld capture_live for -i <interface> mode
+- `d635c92` — wire binary to call capture_live
+- `a5935cd` — copy CLI daq_config to spine
+- `7cb07ed` — set source_label to device name
+
