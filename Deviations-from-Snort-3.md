@@ -6709,3 +6709,26 @@ test_dce2_iface_option_hash). Ground source tree untouched.## DEV-033 layer 8: e
    wall-clock Summary values still diverge environmentally (ground's 277MB
    binary starts in 0.078s vs the Rust debug build's 0.0009s) — documented,
    not a parity gap.
+
+---
+
+## 2026-12-14 — DEV-034 Phase 1 unit 2 deviations (6ad614d)
+
+5. **Codec-log obfuscation is THREADED, not global.** Ground `Ipv4Codec::log`
+   reads the global `SnortConfig::get_conf()->obfuscate()` (cd_ipv4.cc:563).
+   Rust has no global conf seat, so `obfuscate: bool` is threaded through
+   `CodecDispatch.log` + `PacketManager::log_protocols` (the cd_icmp4_ip.rs
+   param-seam pattern). Only IPv4 has an obfuscate arm in the dispatch table
+   (sp[0..5]); TCP/UDP/ICMP4 print ports only, matching ground. Result:
+   `-B 255.255.0.0` address lines byte-match ground.
+
+6. **Alert() header printers are PRIMITIVES, not wired.** Ground
+   `FullLogger::alert` (alert_full.cc:150-230) calls LogTimeStamp /
+   LogIPHeader / LogTCPHeader / LogUDPHeader / LogICMPHeader / LogXrefs off
+   the decoded `Packet* p`. The Rust alert path (act_alert::exec →
+   IpsAction::alert → alert_full::alert) threads only raw `pkt_data` + Event,
+   NOT the Packet. The four header printers (log_time_stamp, log_tcp_header,
+   log_udp_header, log_icmp_header) are landed in log_text.rs as ground-cited
+   reusable primitives but are NOT wired into alert() until the Packet-
+   threading refactor lands. This is a Phase-2-scale action→logger interface
+   change, deliberately not attempted inside Phase 1.

@@ -5015,3 +5015,37 @@ LogICMPHeader, LogXrefs).
 - no_flow_no_inspector → Phase 2 stream scope (stats_dump.rs has no stream section).
 - CodecLogger registry → ALREADY COMPLETE (loggers/log_codecs.rs, 258 L).
 - alert() formatting → IN PROGRESS (this unit lands LogPriorityData; 8 printers remain).
+
+---
+
+## 2026-12-14 — DEV-034 Phase 1 unit 2: CodecManager obfuscate() COMPLETED + alert() header printers (6ad614d)
+
+REVERSES the prior "obfuscate() → BLOCKED (out of Phase 1)" triage entry. User directive: "Complete the CodecManager so that obfuscate() can be completed. Also complete what is needed for the alert() portion."
+
+### CodecManager / obfuscate() — DONE (-B dump path)
+- Threaded `obfuscate: bool` through `CodecDispatch.log` fn-pointer + `PacketManager::log_protocols`. All 6 dispatch closures updated (UNKNOWN/ETH/IPV4/TCP/UDP/ICMP4). Ground reads global `SnortConfig::get_conf()->obfuscate()`; Rust has no global conf seat → flag threaded (cd_icmp4_ip.rs param-seam pattern).
+- `Ipv4Codec::log` gained ground cd_ipv4.cc:563-568 obfuscate arm: true → `xxx.xxx.xxx.xxx -> xxx.xxx.xxx.xxx` skeleton; false → real dotted src/dst. TCP/UDP/ICMP4 print ports only (no obfuscate arm).
+- Call sites: spine_world.rs + log_codecs.rs pass `conf.obfuscate()`; spine test passes `false`.
+- Removed temporary SNORT_OBF_PROBE instrumentation (it disproved the log_ip_addrs theory; real printer is cd_ipv4.rs::log).
+- **Verify**: `-B 255.255.0.0` address lines now byte-match ground (`ipv4(0x0800):  xxx.xxx.xxx.xxx -> xxx.xxx.xxx.xxx`); only wall-clock Summary differs. Non-B corpus2 dump body parity INTACT.
+
+### alert() portion — printer primitives landed, wiring BLOCKED
+- Landed 4 ground-cited reusable printers in log/log_text.rs:
+  - `log_time_stamp` (log_text.cc:60) — `%lu.%06lu` from DAQ ts_sec/ts_usec.
+  - `log_tcp_header` (:581) — stringify_flags `12UAPRSF`, Seq/Ack/Win/TcpLen, UrgPtr, options leg via log_tcp_options_from_hdr.
+  - `log_udp_header` (:626) — `Len: %d` = ntohs(uh_len) - 8.
+  - `log_icmp_header` (:786) — Type/Code head + ECHOREPLY/ECHO ID/Seq legs (idseq.id/seq = first 4 union bytes). Embedded-IP arms deferred.
+- **Wiring into alert_full::alert() BLOCKED**: Rust alert path (act_alert::exec → IpsAction::alert → alert_full::alert) threads only raw `pkt_data` + Event, NOT the decoded Packet. Ground FullLogger::alert reads p->ptrs.tcph/udph/icmph + p->pkth. The Packet-threading refactor (action→logger Packet seat) is the blocker. Printers stay primitives until it lands. Documented in alert_full.rs.
+- Log2ndHeader + LogXrefs remain deferred (link-layer / event-xrefs seats not landed). LogAppID remains blocked (no AppID API).
+
+### Verification
+- cargo build GREEN.
+- cargo test --lib: 667 passed / 1 failed (pre-existing test_dce2_iface_option_hash baseline).
+- cargo test --test snort_bin_parity_test: 8/8.
+- -B 255.255.0.0 parity: address lines byte-match ground. Non-B dump-body parity INTACT.
+
+### Phase 1 triage ledger (updated)
+- obfuscate() → **DONE** (this unit, CodecManager + cd_ipv4 obfuscate arm).
+- alert() header printers → **PRIMITIVES LANDED**; wiring blocked on Packet-threading refactor.
+- no_flow_no_inspector → Phase 2 stream scope (unchanged).
+- CodecLogger registry → ALREADY COMPLETE (unchanged).
