@@ -6534,3 +6534,56 @@ Per user decision (option "a"), the CITE-NEVER-LAND scope decision is REVERSED f
 
 #### Commits
 - f2289ca — DEV-033 layer 5: land LogNetData
+
+
+## DEV-033 Layer 6+6b: End-to-End -L Dump Wiring — Byte-Exact Parity (2026-12-14, commits 5b9335b + d9c9ead)
+
+The -L dump path is now fully wired end-to-end and produces byte-identical
+output to the ground oracle on the 5-file / 37-packet corpus.
+
+### Wiring chain
+
+```
+snort_module.rs :1254   (-L arm stores raw value on mirror.log_mode)
+bin/snort.rs    :150    (replays mirror.log_mode onto spine's real
+                         SnortConfig via set_log_mode after parse)
+snort_configp.rs :2340  (SnortConfig::set_log_mode sets output=LOG_CODECS
+                         + analyzer_set_main_hook(MainHook::SnortLog))
+spine_world.rs  :679    (analyzer_set_main_hook override stores the hook)
+spine_world.rs  :234    (dispatch_main_hook: gate on SnortLog + output==
+                         LOG_CODECS, then print pkt header + log_protocols)
+spine_world.rs  :212/308 (read_pcap_file + capture_live call the hook
+                         per packet)
+```
+
+### Formatting fixes for byte-exact parity
+
+1. **Fragment buffering (spine_world.rs):** accumulate log_protocols
+   fragments into a line buffer and flush on the leading "\n" fragment.
+   Ground's TextLog buffers fragments into one line per layer; the old
+   sink println!'d each fragment separately. Trailing newline per packet
+   matches log_codecs.cc:142/:147.
+
+2. **MAC address order (cd_eth.rs):** print ether_src first, then
+   ether_dst (ground log_text.cc:114-:117 LogEthAddrs argument order;
+   eth.h:41-:42 puts ether_dst at bytes 0..6 and ether_src at 6..12).
+
+### Verification
+
+```
+$ diff <(grep '^pkt:\|^eth(\|^ipv4(\|^tcp(\|^udp(\|^icmp4(\|^\t' ground_L_dump_fresh.txt) \
+        <(grep '^pkt:\|^eth(\|^ipv4(\|^tcp(\|^udp(\|^icmp4(\|^\t' rust_L_dump_full.txt)
+(clean — no output)
+```
+
+All 37 packets byte-identical between Rust and ground oracle.
+
+### Deferred (not yet landed)
+
+- LogNetData payload dump (needs non-#[cfg(test)] TextLog constructor)
+- LogTcpOptions, LogIpOptions, obfuscate arms, Log2ndHeader
+- Full CodecLogger::log wiring (EventManager s_loggers.outputs registry)
+
+### Suite
+
+667 passed, 1 failed (pre-existing test_dce2_iface_option_hash).

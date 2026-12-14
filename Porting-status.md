@@ -4732,3 +4732,67 @@ Per user decision (option "a"), the CITE-NEVER-LAND scope decision is REVERSED f
 
 #### Commits
 - f2289ca — DEV-033 layer 5: land LogNetData — payload hex/ASCII dump parity
+
+
+## DEV-033 Layer 6+6b: End-to-End -L Dump Wiring — BYTE-EXACT PARITY ACHIEVED (2026-12-14, commits 5b9335b + d9c9ead)
+
+### Layer 6: End-to-end dispatch wiring (commit 5b9335b)
+
+The -L dump path is now fully wired end-to-end:
+
+```
+snort_module.rs :1254   (-L arm stores raw value on mirror.log_mode)
+bin/snort.rs    :150    (replays mirror.log_mode onto spine's real
+                         SnortConfig via set_log_mode after parse)
+snort_configp.rs :2340  (SnortConfig::set_log_mode sets output=LOG_CODECS
+                         + analyzer_set_main_hook(MainHook::SnortLog))
+spine_world.rs  :679    (analyzer_set_main_hook override stores the hook)
+spine_world.rs  :234    (dispatch_main_hook: gate on SnortLog + output==
+                         LOG_CODECS, then print pkt header + log_protocols)
+spine_world.rs  :212/308 (read_pcap_file + capture_live call the hook
+                         per packet)
+```
+
+**Result:** `./target/debug/snort -L dump --pcap-dir <corpus>` emits 37
+packet dumps (eth/ipv4/tcp/udp/icmp4 layers) matching the ground -L dump
+shape.
+
+**Files changed:**
+- `src/main/snort_module.rs` — mirror.log_mode field + -L arm stores it
+- `src/bin/snort.rs` — replay log_mode onto spine's SnortConfig
+- `src/main/spine_world.rs` — main_hook field, analyzer_set_main_hook
+  override, dispatch_main_hook method, hook calls in read_pcap_file +
+  capture_live
+
+**Deferred (layer 5+):**
+- LogNetData payload dump (needs non-#[cfg(test)] TextLog constructor)
+- LogTcpOptions, LogIpOptions, obfuscate arms, Log2ndHeader
+- Full CodecLogger::log wiring (EventManager s_loggers.outputs registry)
+
+### Layer 6b: Byte-exact parity (commit d9c9ead)
+
+Two formatting fixes bring the Rust -L dump output to byte-identity with
+the ground oracle (Snort++ 3.13.2.0) on the 5-file / 37-packet corpus:
+
+1. **spine_world.rs dispatch_main_hook:** accumulate log_protocols
+   fragments into a line buffer and flush on the leading "\n" fragment
+   (ground's TextLog buffers fragments into one line per layer; the old
+   sink println!'d each fragment separately). Trailing newline per
+   packet matches log_codecs.cc:142/:147.
+
+2. **cd_eth.rs log:** print ether_src first, then ether_dst (ground
+   log_text.cc:114-:117 LogEthAddrs argument order; eth.h:41-:42 puts
+   ether_dst at bytes 0..6 and ether_src at 6..12).
+
+**VERIFIED:** diff of dump lines (pkt:/eth/ipv4/tcp/udp/icmp4 + tab
+continuations) between Rust output and the ground oracle capture is
+CLEAN — all 37 packets byte-identical.
+
+**Suite:** 667 passed, 1 failed (pre-existing test_dce2_iface_option_hash).
+
+### Commit chain (newest first)
+
+- d9c9ead DEV-033 layer 6b: -L dump output byte-exact vs ground oracle
+- 5b9335b DEV-033 layer 6: end-to-end -L dump dispatch wiring
+- f2289ca DEV-033 layer 5: land LogNetData — payload hex/ASCII dump parity
+- 1562393 DEV-033 layers 1-4: codec log bodies + CodecDispatch.log seam
