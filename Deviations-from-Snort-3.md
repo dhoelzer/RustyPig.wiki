@@ -6661,4 +6661,17 @@ NOP WS: 8 NOP SackOK `, and `TCP Options (1) => TS: 12345 0`.
 
 corpus2 -L dump body byte-identical vs the ground oracle (25/25
 codec-log lines). Suite: 667 passed, 1 failed (pre-existing
-test_dce2_iface_option_hash). Ground source tree untouched.
+test_dce2_iface_option_hash). Ground source tree untouched.## DEV-033 layer 8: envelope banner ordering + post-walk newline (dfb7d36)
+
+**Commit:** `dfb7d36` (pushed 2026-12-14).
+
+**What landed:**
+- `SpineWorld::stream_stdout` (opt-in, bin read/live path only). Both `log_message` faces write envelope bytes straight to stdout when set, so the per-file `Retry queue` → `++ [0]` → packets → `-- [0]` banners interleave live the way ground's `LogMessage` does (`main.cc:202`/`:220`, `analyzer.cc:111`). `LogEngine.out` buffering is NOT changed globally — many parity tests consume it.
+- Post-walk trailing newline in `spine_world.rs`, citing ground `/opt/data/snort3-src/src/loggers/log_codecs.cc:152` (`TextLog_NewLine` after `PacketManager::log_protocols`). This is a ground citation, not a Rust-specific hack.
+
+**Parity (dump body = per-packet codec-log lines, banner-anchored):**
+- corpus2 `-L dump`: 27/27 BYTE-IDENTICAL.
+- corpus1 `-L dump`: 221/221 BYTE-IDENTICAL.
+- `cargo test --lib` 667/1 (pre-existing `test_dce2_iface_option_hash`); `snort_bin_parity_test` 8/8.
+
+**Known deviation (documented, not fixed in this lever):** the corpus2 full-output envelope still differs on CLI debug leakage + stats: `argv tokens`/`quiet`/`read mode`/`config`/`daq inputs`/`trough sources`, `CLI leg complete`, `-> N packets`, `Read complete`, `DAQ stats`, `Decode stats`, `Codec slots`, `Packet spine complete`, timing (`seconds`/`pkts/sec`/`Mbits/sec`), and the missing `logged:` stat. The bin's doc comment declares the read-path `println!` lines as WALLED structural-stub audit scaffolding. Ground's `logged` detection peg (`pc_names[]`, `stats.cc:150`) increment site was not located in `src` — repeated targeted queries returned 0 exact matches; only case-insensitive hints, none the detection peg writer. Tracked as the existing "Detection/DAG log path not landed" deviation.

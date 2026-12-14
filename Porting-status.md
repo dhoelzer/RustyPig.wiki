@@ -4912,4 +4912,30 @@ test_dce2_iface_option_hash). Ground source tree untouched.
 - d9c9ead DEV-033 layer 6b: -L dump output byte-exact vs ground oracle
 - 5b9335b DEV-033 layer 6: end-to-end -L dump dispatch wiring
 - f2289ca DEV-033 layer 5: land LogNetData — payload hex/ASCII dump parity
-- 1562393 DEV-033 layers 1-4: codec log bodies + CodecDispatch.log seam
+- 1562393 DEV-033 layers 1-4: codec log bodies + CodecDispatch.log seam## DEV-033 layer 8: stream envelope banners live + post-walk newline (dfb7d36)
+
+**Commit:** `dfb7d36` (pushed 2026-12-14). Chain: `48b879a` (layer 7) → `dfb7d36` (layer 8).
+
+**Lever:** two envelope fixes so `-L dump` output interleaves the way ground does. Ground's `LogMessage` writes live to stdout (`main.cc:202`/`:220`, `analyzer.cc:111`), while the Rust read/live path buffered envelope text into `LogEngine.out` and drained it once at end-of-run via `transcript()` near `src/bin/snort.rs:300`. That deferred drain broke the per-file banner ordering (`Retry queue` → `++ [0]` → packets → `-- [0]`).
+
+### 1. stream_stdout (opt-in, bin read/live path only)
+- `SpineWorld` gains `pub stream_stdout: bool`, `Default` false.
+- Both `log_message` faces (`SnortWorld` + `AnalyzerWorld`) write msg bytes straight to stdout when `stream_stdout` is set, falling back to `log_message_stdout` otherwise.
+- `src/bin/snort.rs` sets `spine.stream_stdout = true` after `Snort::setup` for the read/live path.
+- `LogEngine.out` buffering is NOT changed globally: many parity tests consume `LogEngine.out`, so the fix is scoped to the bin's read/live leg. Per-file banner ordering now matches ground.
+
+### 2. post-walk trailing newline (ground citation, not a Rust hack)
+- Ground `CodecLogger::log` emits `TextLog_NewLine(test_file)` at `/opt/data/snort3-src/src/loggers/log_codecs.cc:152` AFTER `PacketManager::log_protocols`. The `spine_world.rs` per-packet walk called `log_protocols` but did not append that newline, so the blank line before `-- [0]` was missing.
+- Fixed by appending `b"\n"` to the shared sink after the protocol walk, before the `TextLog` flush/drain.
+
+### Parity (dump body = per-packet codec-log lines, banner-anchored)
+- corpus2 `-L dump`: **27/27 BYTE-IDENTICAL** (`ground2_L_dump.txt` vs `rust2_L_dump_FINAL.txt`).
+- corpus1 `-L dump`: **221/221 BYTE-IDENTICAL** (`ground_L_dump_REGR.txt` vs `rust_L_dump_FINAL.txt`).
+- No regression on the layer-7 proven baselines.
+
+### Tests
+- `cargo test --lib --no-fail-fast` → **667 passed / 1 failed** (`test_dce2_iface_option_hash`, pre-existing).
+- `cargo test --test snort_bin_parity_test --no-fail-fast` → **8/8 pass**.
+
+### Remaining corpus2 full-output differences (out of scope for this lever)
+CLI debug leakage + stats envelope only: `argv tokens`, `quiet/read mode/config/daq inputs/trough sources`, `CLI leg complete`, `-> N packets`, `Read complete`, `DAQ stats`, `Decode stats`, `Codec slots`, `Packet spine complete`, timing (`seconds`/`pkts/sec`/`Mbits/sec`), and the missing `logged:` stat. The bin's own doc comment declares the read-path `println!` lines as WALLED structural-stub audit scaffolding, and the wiki already documents the `logged:` stats gap as a known deviation (see Deviations-from-Snort-3.md, "Detection/DAg log path not landed"). Ground's `logged` detection peg (`pc_names[]`, `stats.cc:150`) increment site was not located in `src` — repeated targeted queries returned 0 exact matches; only case-insensitive hints, none of which are the detection peg writer.
