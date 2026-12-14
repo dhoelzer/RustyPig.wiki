@@ -4986,3 +4986,32 @@ audit scaffolding to remove the wall. Finish this surface end-to-end."
   cost). Ground suppresses Mbits/sec only because its slow clock rounds
   0.032→0; the Rust guard is correct and would suppress identically at
   ground's speed.
+
+
+## DEV-034 Phase 1 — Actions + Loggers: first landing (b5f7b55)
+
+Phase 1 opened after Phase 0 closed (f6cdb6d). Four recon windows established
+the surface: Actions ~84%, Loggers ~58% ported. The alert loggers' alert()
+legs were blocked on the log_text.rs Log* printers (LogPriorityData, LogAppID,
+LogTimeStamp, Log2ndHeader, LogIPHeader, LogTCPHeader, LogUDPHeader,
+LogICMPHeader, LogXrefs).
+
+### Landed this unit
+- **log/log_text.rs**: NEW `pub fn log_priority_data` (ground log_text.cc:75-83).
+  Prints `[Classification: %s] ` when event has class_type, then `[Priority: %d] `.
+  Rust Event twin already carries get_class_type()/get_priority() (event.rs :178/:194).
+- **loggers/alert_full.rs**: alert() signature extended with txt/now/engine threading.
+  Wired full prefix: `[**] ` banner, `[%u:%u:%u] ` gid/sid/rev, optional `<iface> `,
+  msg + `[**]\n`. has_ip-gated LogPriorityData leg now fires (alert_full.cc:167).
+  Remaining 8 Log* legs stay deferred with ground cites.
+
+### Verification
+- cargo build GREEN.
+- cargo test --lib: 667 passed / 1 failed (pre-existing test_dce2_iface_option_hash).
+- -L dump parity bar intact: corpus2 dump body byte-identical.
+
+### Phase 1 triage ledger (carry)
+- obfuscate() (log_text.cc:1122-1158) → BLOCKED on CodecManager proto_idx seat (out of Phase 1).
+- no_flow_no_inspector → Phase 2 stream scope (stats_dump.rs has no stream section).
+- CodecLogger registry → ALREADY COMPLETE (loggers/log_codecs.rs, 258 L).
+- alert() formatting → IN PROGRESS (this unit lands LogPriorityData; 8 printers remain).
