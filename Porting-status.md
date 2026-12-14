@@ -4939,3 +4939,50 @@ test_dce2_iface_option_hash). Ground source tree untouched.
 
 ### Remaining corpus2 full-output differences (out of scope for this lever)
 CLI debug leakage + stats envelope only: `argv tokens`, `quiet/read mode/config/daq inputs/trough sources`, `CLI leg complete`, `-> N packets`, `Read complete`, `DAQ stats`, `Decode stats`, `Codec slots`, `Packet spine complete`, timing (`seconds`/`pkts/sec`/`Mbits/sec`), and the missing `logged:` stat. The bin's own doc comment declares the read-path `println!` lines as WALLED structural-stub audit scaffolding, and the wiki already documents the `logged:` stats gap as a known deviation (see Deviations-from-Snort-3.md, "Detection/DAg log path not landed"). Ground's `logged` detection peg (`pc_names[]`, `stats.cc:150`) increment site was not located in `src` — repeated targeted queries returned 0 exact matches; only case-insensitive hints, none of which are the detection peg writer.
+## DEV-033 Phase 0 — parity envelope CLOSED end-to-end (f6cdb6d, pushed 2026-12-14)
+
+**Directive:** "Begin Phase 0. Autocontinue as necessary. Complete the needed
+audit scaffolding to remove the wall. Finish this surface end-to-end."
+
+### Landed (6 files, 147+/113-)
+- **bin/snort.rs** — audit scaffolding REMOVED: `report()` CLI-debug face
+  (argv tokens/quiet/read mode/config/daq inputs/trough sources), "CLI leg
+  complete", live/read-leg audit printlns ("Capturing live", "Reading
+  trough[i]", "-> N packets", "Read complete", DAQ/Decode/Codec stats,
+  "Packet spine complete") → honest `let _ =` seats. `stream_stdout` armed
+  BEFORE `Snort::setup` (ordering fix). LogEngine-level stream flag armed
+  too (direct `log_message_stdout` callers — sfdaq.rs:637 "DAQ configured
+  to read-file.", stats_dump sections — now emit live in ground order).
+  `set_mode` seat wired (main.cc:1310): Commencing/Paused emitted ONCE per
+  process from the ground face.
+- **detection/context_switcher.rs** — `CSW_LOG_PKTS` Cell +
+  `csw_log_pkts()`/`csw_log_pkts_bump()` (the `pc.log_pkts` seat; ground
+  detect.cc snort_log writer, stats.cc:150 `logged` SUM peg). The
+  pc_names[] PegInfo TABLE stays NEVER-LAND (snort_module.rs:185-215).
+- **main/spine_world.rs** — `dispatch_main_hook` bumps `csw_log_pkts_bump()`
+  before the `pkt:N` marker; read_pcap_dir's per-directory "Commencing
+  packet processing" REMOVED (ground emits once from set_mode, main.cc:1058).
+- **main/stats_dump.rs** — `add_module_section` emits `logged` beside
+  `analyzed`; `add_summary_section` gates pkts/sec AND Mbits/sec on the
+  non-zero guard (ground stats.cc:128-132 llround guards).
+- **log/messages.rs** — `LogEngine.stream_stdout` flag + `emit()` direct-
+  stdout branch (default false keeps the buffered transcript() face for all
+  parity tests).
+- **main/main.cc.rs** — `set_mode(world, paused)` generic over SnortWorld;
+  the structural reference main() face logs intent only.
+
+### Verification
+- corpus2 `-L dump`: full output byte-diff vs ground EXCEPT the wall-clock
+  Summary block (seconds/pkts/sec/Mbits/sec — ground's 277MB binary starts
+  in 0.078s, the Rust debug build in 0.0009s; same formula, different
+  clock). Dump body 32/32 byte-identical. `logged: 4` now present.
+- corpus1: 258/258 dump-body lines byte-identical vs prior reference.
+- `cargo test --lib`: 667 passed / 1 failed (pre-existing
+  test_dce2_iface_option_hash — unchanged baseline).
+- `cargo test --test snort_bin_parity_test`: 8/8.
+
+### Residual (documented, NOT a gap)
+- Wall-clock Summary values diverge (environmental: binary size/startup
+  cost). Ground suppresses Mbits/sec only because its slow clock rounds
+  0.032→0; the Rust guard is correct and would suppress identically at
+  ground's speed.

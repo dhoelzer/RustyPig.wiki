@@ -6675,3 +6675,37 @@ test_dce2_iface_option_hash). Ground source tree untouched.## DEV-033 layer 8: e
 - `cargo test --lib` 667/1 (pre-existing `test_dce2_iface_option_hash`); `snort_bin_parity_test` 8/8.
 
 **Known deviation (documented, not fixed in this lever):** the corpus2 full-output envelope still differs on CLI debug leakage + stats: `argv tokens`/`quiet`/`read mode`/`config`/`daq inputs`/`trough sources`, `CLI leg complete`, `-> N packets`, `Read complete`, `DAQ stats`, `Decode stats`, `Codec slots`, `Packet spine complete`, timing (`seconds`/`pkts/sec`/`Mbits/sec`), and the missing `logged:` stat. The bin's doc comment declares the read-path `println!` lines as WALLED structural-stub audit scaffolding. Ground's `logged` detection peg (`pc_names[]`, `stats.cc:150`) increment site was not located in `src` — repeated targeted queries returned 0 exact matches; only case-insensitive hints, none the detection peg writer. Tracked as the existing "Detection/DAG log path not landed" deviation.
+## DEV-033 Phase 0 — envelope ordering + `logged` peg + rate guards (f6cdb6d)
+
+1. **Envelope ordering = LogEngine-level stream flag.** Ground's LogMessage
+   writes to stdout live. The Rust bin arms TWO flags before `Snort::setup`:
+   `SpineWorld::stream_stdout` (the trait log_message branch) AND
+   `LogEngine::stream_stdout` (the emit() branch). The second is required
+   because direct `log_message_stdout` callers (sfdaq.rs:637 "DAQ configured
+   to read-file.", stats_dump.rs the statistics sections) bypass
+   `SpineWorld::log_message` entirely; without the LogEngine flag they
+   buffered into `LogEngine.out` and the tail `transcript()` drain replayed
+   them AFTER cleanup's "Snort exiting" (the observed mis-order). Default
+   false keeps the buffered transcript() face for every parity test.
+
+2. **`logged` = `pc.log_pkts` counter, NOT the PegInfo table.** Ground's
+   writer is `pc.log_pkts++` in detect.cc snort_log (the -L dump main hook,
+   snort_config.cc:978); the emitter is stats.cc:150 `{ CountType::SUM,
+   "logged", "logged packets" }`. The pc_names[] PegInfo TABLE stays
+   NEVER-LAND (snort_module.rs:185-215). Rust face: `CSW_LOG_PKTS` Cell +
+   `csw_log_pkts()`/`csw_log_pkts_bump()` (context_switcher.rs), bumped in
+   `dispatch_main_hook`, emitted in stats_dump `add_module_section`.
+
+3. **`Commencing packet processing` is ONCE-PER-PROCESS.** Ground emits it
+   from set_mode (main.cc:1058, the else arm of the RUN_FLAG__PAUSE leg),
+   NOT per directory. Rust: the per-directory emission in read_pcap_dir was
+   REMOVED; the landed `set_mode(world, paused)` face (main.cc.rs, generic
+   over SnortWorld) is the single emission point, wired in bin/snort.rs
+   after `Snort::setup` (the main.cc:1310 `if ( set_mode() ) snort_main()`
+   seat).
+
+4. **Rate guards.** Ground stats.cc:128-132 gates BOTH pkts/sec AND
+   Mbits/sec on a non-zero llround. The Rust twin mirrors the guard; the
+   wall-clock Summary values still diverge environmentally (ground's 277MB
+   binary starts in 0.078s vs the Rust debug build's 0.0009s) — documented,
+   not a parity gap.
