@@ -5049,3 +5049,25 @@ REVERSES the prior "obfuscate() → BLOCKED (out of Phase 1)" triage entry. User
 - alert() header printers → **PRIMITIVES LANDED**; wiring blocked on Packet-threading refactor.
 - no_flow_no_inspector → Phase 2 stream scope (unchanged).
 - CodecLogger registry → ALREADY COMPLETE (unchanged).
+
+## 2026-12-14 — Phase 2 unit 1: add_dynamic_sections leg landed (repo `068ed22`)
+
+- `stats_dump.rs::print_statistics` now walks the four ground sections in
+  ground order (stats.cc :356-364 collect_stats_snapshot): packet → module
+  → dynamic → summary. The dynamic leg (ground `add_dynamic_sections`,
+  stats.cc :336-353) was previously skipped in the Rust port.
+- `add_dynamic_sections` walks `PluginManager::get_all_modules_into`
+  (plugin_manager.rs :300, caller-buffer twin of ground's
+  `PluginManager::get_all_modules()`), null-guards per the ground range-for,
+  and documents the `is_dynamic_stats_module` filter (module_manager.cc
+  :72-78 → `Module::has_dynamic_stats()`, Rust trait face
+  framework/module.rs :254).
+- Runtime behavior unchanged: the plug_map is empty at runtime
+  (`PluginManager::add_module` has zero callers), count == 0, no section
+  header emitted — matches the ground oracle corpus output (no dynamic
+  lines in ground2_L_dump.txt). Landed for structural parity so future
+  module registration flows through without a second change.
+- Verification: build GREEN; corpus2 `-L dump` parity INTACT vs
+  rust_c2_nobf baseline (diff clean modulo wall-clock summary); lib
+  667 passed / 1 failed (baseline `test_dce2_iface_option_hash`);
+  `snort_bin_parity_test` 8/8. Pushed `6ad614d..068ed22`.

@@ -6732,3 +6732,13 @@ test_dce2_iface_option_hash). Ground source tree untouched.## DEV-033 layer 8: e
    reusable primitives but are NOT wired into alert() until the Packet-
    threading refactor lands. This is a Phase-2-scale action→logger interface
    change, deliberately not attempted inside Phase 1.
+
+## Deviation 7 (2026-12-14) — dynamic-stats section structural-only
+
+`add_dynamic_sections` (stats.cc :336-353) is landed in `stats_dump.rs`
+but renders nothing today: the Rust `PluginManager` plug_map is empty at
+runtime (`add_module` has zero callers), whereas ground's plugin registry
+holds the compiled-in modules (file_id, appid, etc.). The section header
+and rows will appear only once module registration lands. Ground-cited,
+byte-parity-safe against the corpus oracle (no dynamic lines in
+ground2_L_dump.txt). Repo `068ed22`.
