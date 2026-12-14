@@ -4708,3 +4708,27 @@ Per user decision (option "a"), the CITE-NEVER-LAND scope decision is REVERSED f
 #### Commits
 - 1562393 — DEV-033: land -L dump parity — codec log() faces + log_protocols dispatch
 
+
+### DEV-033 Layer 5 Update: LogNetData Payload Hex/ASCII Dump (2026-12-14, commit f2289ca)
+
+#### Landed
+- **log_text.rs**: `log_net_data()` — the full LogNetData port (ground log_text.cc:1160-1238):
+  * `HexAsciiLayout` struct + `HAL_STD`/`HAL_WIDE` constants with byte-exact separator/padding literals (verified against ground via `in` checks).
+  * `get_pseudo_type()` — ground packet.cc:200-229 twin: returns "raw" for non-cooked packets, "stream_ip"/"stream_tcp"/etc for cooked packets.
+  * Frame loop: hex bytes with `%02X ` format, break space at `frame_break`, padding past end of frame, ASCII chars with break space, optional offset column under `verbose_byte_dump`.
+  * Documented deviations: obfuscation range always (-1,-1) (the `obfuscate()` arm is not ported); `ins_name` is an explicit parameter (ground reads `p->flow->gadget->get_name()` which has no Rust equivalent yet).
+- **log_text.rs tests**: two new parity tests:
+  * `log_net_data_matches_ground_hex_dump_shape` — verifies the "GET / HTTP/1.1\r\n" payload dumps with the exact ground shape: header `\nsnort.raw[16]:\n`, separator, hex frame with double space at break, ASCII with break space, closing separator.
+  * `log_net_data_verbose_byte_dump_offset` — verifies the offset column appears under `OUTPUT_FLAG__VERBOSE_DUMP`.
+- **log_codecs.rs**: `CodecLogger::log` now takes `txt: &mut TextLog`, `conf: &SnortConfig`, `now: &mut Clock`, `engine: &mut LogEngine` and wires the `output_app_data()` arm: when `pkt.dsize != 0 && conf.output_app_data()`, it computes the payload slice as `&pkt.data[frame_len - dsize..]` (ground packet_manager.cc:422 `p->data = raw.data` where `raw` is the post-decode cursor) and calls `log_net_data`.
+
+#### Test Results
+- **Build**: cargo check --lib green (19 pre-existing warnings)
+- **Suite**: cargo test --lib 667 passed / 1 failed (test_dce2_iface_option_hash, pre-existing). The two new LogNetData tests are the 666th and 667th.
+
+#### Not Yet Landed
+- LogTcpOptions, IP-options walk, obfuscate arms, link-layer printers (Log2ndHeader)
+- CodecLogger is still not instantiated by any binary/plugin — the parity tests are the only callers of log_net_data today
+
+#### Commits
+- f2289ca — DEV-033 layer 5: land LogNetData — payload hex/ASCII dump parity

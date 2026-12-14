@@ -6512,3 +6512,25 @@ Per user decision (option "a"), the CITE-NEVER-LAND scope decision is REVERSED f
 #### Commits
 - 1562393 — DEV-033: land -L dump parity
 
+
+### DEV-033 Layer 5 Update: LogNetData Payload Hex/ASCII Dump (2026-12-14, commit f2289ca)
+
+#### Landed
+- **log_text.rs**: `log_net_data()` — the full LogNetData port (ground log_text.cc:1160-1238) with byte-exact HexAsciiLayout literals, get_pseudo_type() twin, frame loop with break spaces and padding, optional offset column.
+- **log_text.rs tests**: two parity tests verifying the ground dump shape for "GET / HTTP/1.1\r\n" and the verbose_byte_dump offset column.
+- **log_codecs.rs**: CodecLogger::log now takes txt/conf/now/engine and wires the output_app_data() arm, computing the payload slice as &pkt.data[frame_len - dsize..].
+
+#### Deviations
+- Obfuscation range always (-1,-1) — the `obfuscate()` arm (log_text.cc:1122-1158) is not ported.
+- `ins_name` is an explicit parameter — ground reads `p->flow->gadget->get_name()` which has no Rust equivalent yet (no GlobalPig/ServicePig).
+- CONF SOURCE: `log_net_data` takes an explicit `&SnortConfig` (the house idiom, same as lever H); ground reads `SnortConfig::get_conf()->output_wide_hex()` and `p->context->conf->verbose_byte_dump()`.
+
+#### Test Results
+- Build green; suite 667 passed / 1 pre-existing failure.
+
+#### Not Yet Landed
+- LogTcpOptions, IP-options walk, obfuscate arms, Log2ndHeader.
+- CodecLogger not yet instantiated by any binary/plugin.
+
+#### Commits
+- f2289ca — DEV-033 layer 5: land LogNetData
