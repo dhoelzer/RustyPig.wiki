@@ -4796,3 +4796,46 @@ CLEAN — all 37 packets byte-identical.
 - 5b9335b DEV-033 layer 6: end-to-end -L dump dispatch wiring
 - f2289ca DEV-033 layer 5: land LogNetData — payload hex/ASCII dump parity
 - 1562393 DEV-033 layers 1-4: codec log bodies + CodecDispatch.log seam
+
+
+## DEV-033 Layer 5 dispatch: LogNetData wired into -L dump -d (2026-12-14, commit ec85fec)
+
+The deferred layer-5 arm now fires from dispatch_main_hook: with -d
+(OUTPUT_FLAG__APP_DATA) + -L dump, the payload hex/ASCII dump
+(snort.raw[N]: ...) prints after the layer walk, matching ground
+log_codecs.cc:144-145.
+
+### Changes
+
+1. **src/bin/snort.rs:** replay mirror.output_flags onto the spine's
+   SnortConfig (the -d/-X/-C CLI arms in snort_module.rs can only touch
+   the mirror because the parse leg runs against NullWorld).
+
+2. **src/main/spine_world.rs dispatch_main_hook:** after the
+   log_protocols walk, when sc.output_app_data() && pkt.dsize != 0,
+   build a production TextLog via text_log_init over the stdout sink
+   (ThreadState::default + NamingConfig::default + LogEngine::default +
+   a trivial clock closure), call log_net_data with the trailing-dsize
+   payload slice, flush, and drain the shared sink to stdout.
+
+   - payload slice: &pkt.data[len.saturating_sub(dsize)..] (ground's
+     p->data points at the payload, packet_manager.cc:422-423).
+   - buf_name: None => get_pseudo_type(p) (log_text.rs:608).
+   - ins_name: "snort" (ground uses p->flow->gadget->get_name(); no Rust
+     GlobalPig/ServicePig exists yet).
+   - obfuscate arms stay deferred (ip_ob_start/ip_ob_end = (-1,-1)).
+
+### Verification
+
+diff of -L dump -d output vs the ground oracle capture (Snort++
+3.13.2.0) is CLEAN — all 37 packets + all 4 payload dumps byte-identical.
+
+Suite: 667 passed, 1 failed (pre-existing test_dce2_iface_option_hash).
+
+### Commit chain (newest first)
+
+- ec85fec DEV-033 layer 5 dispatch: LogNetData payload dump wired into -L dump -d
+- d9c9ead DEV-033 layer 6b: -L dump output byte-exact vs ground oracle
+- 5b9335b DEV-033 layer 6: end-to-end -L dump dispatch wiring
+- f2289ca DEV-033 layer 5: land LogNetData — payload hex/ASCII dump parity
+- 1562393 DEV-033 layers 1-4: codec log bodies + CodecDispatch.log seam

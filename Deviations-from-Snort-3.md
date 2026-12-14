@@ -6587,3 +6587,30 @@ All 37 packets byte-identical between Rust and ground oracle.
 ### Suite
 
 667 passed, 1 failed (pre-existing test_dce2_iface_option_hash).
+
+
+## DEV-033 Layer 5 dispatch: LogNetData wired into -L dump -d (2026-12-14, commit ec85fec)
+
+The deferred layer-5 arm now fires from dispatch_main_hook: with -d
+(OUTPUT_FLAG__APP_DATA) + -L dump, the payload hex/ASCII dump
+(snort.raw[N]: ...) prints after the layer walk, matching ground
+log_codecs.cc:144-145.
+
+### Wiring
+
+1. src/bin/snort.rs replays mirror.output_flags onto the spine's
+   SnortConfig (the -d/-X/-C CLI arms can only touch the mirror because
+   the parse leg runs against NullWorld).
+
+2. src/main/spine_world.rs dispatch_main_hook builds a production
+   TextLog via text_log_init over the stdout sink
+   (ThreadState::default + NamingConfig::default + LogEngine::default +
+   a trivial clock closure), calls log_net_data with the trailing-dsize
+   payload slice, flushes, and drains the shared sink to stdout.
+
+### Verification
+
+diff of -L dump -d output vs the ground oracle capture is CLEAN — all
+37 packets + all 4 payload dumps byte-identical.
+
+Suite: 667 passed, 1 failed (pre-existing test_dce2_iface_option_hash).
