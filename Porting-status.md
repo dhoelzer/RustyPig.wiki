@@ -4544,4 +4544,81 @@ The typed-header Log* cluster still needs (per DEV-027): (1) typed-header
 decode surface (p->layers population), (2) Packet pkth/context/flow
 accessors, (3) SnortConfig output_wide_hex / verbose_byte_dump. Ground
 consumers now reachable: log_text.cc:351/:374 (`PigPen::get_protocol_name`
-in the LogIPHeader proto field).
+in the LogIPHeader proto field).## Tier 2 lever H (2026-12-14) — LogIpAddrs/LogIPHeader/LogIpOptions (IPv4/IPv6 header dump cluster)
+
+Commit (repo): 7485588 (baseline 2b2fa68 = lever G). Suite: log_text module 11/11 green (5 new lever-H tests); full run 3,661/3 with
+3 PRE-EXISTING failures (static_lookup_folds, allowlist_on_excess,
+config_lifecycle — reproduce on clean HEAD 2b2fa68 with changes stashed, in
+untouched files). Wiki: this append + DEV-031.
+
+### Scope (ground log_text.cc)
+- `LogIpAddrs`   :267-313  -> `log_ip_addrs()`
+- `LogIPHeader`  :319-406  -> `log_ip_header()`
+- `LogIpOptions` :170-250  -> `log_ip_options()`
+
+These read the typed protocol headers from the `IpApi` seat
+(`p.ptrs.ip_api`, stamped by the codec adapter at codec_manager.rs:319 with
+raw wire bytes), NOT from `p->layers`. That is what unblocks them while the
+typed-header decode surface (DEV-027 item 1) is still absent.
+
+### New IPv4 flag/offset accessors (src/protocols/ipv4.rs, ground ipv4.h:77-110)
+- `rb()`          ipv4.h:80   `ntohs(ip_off) & 0x8000`
+- `df()`          ipv4.h:83   `ntohs(ip_off) & 0x4000`
+- `mf()`          ipv4.h:86   `ntohs(ip_off) & 0x2000`
+- `off()`         ipv4.h:89   `(ntohs(ip_off) & 0x1FFF) << 3`
+- `off_w_flags()` ipv4.h:77   `ntohs(ip_off)`
+- `has_options()` ipv4.h:109  `hlen() > 20`
+
+All read the RAW wire `frag_off` seat via `.to_be()` (the `IpApi::off()`
+idiom, ip_api.rs:328); no double-swap — codec_manager.rs:319 stamps raw wire
+bytes into the seat, so `.to_be()` == `ntohs` on LE. `off()` is distinct from
+the pre-divergent `fragment_offset()` (ipv4.rs:48, raw unmasked word).
+
+### log_text.rs (+564)
+`log_ip_addrs` / `log_ip_header` / `log_ip_options` + three helpers:
+- `inetbuf_to_str` — NUL-terminated `[u8;46]` -> `Cow<str>` (obfuscate path).
+- `sfip_ntop_str`  — `Option<&SfIp>` -> String (ntop adapter, see deviation 3).
+- `proto_name_str` — NUL-safe `get_protocol_name` wrapper (see below).
+
+`log_ip_header` prints proto/TTL/TOS/ID/IpLen/DgmLen + RB/DF/MF flags, then
+calls `log_ip_options` for IPv4 with options, then the fragment line. Proto
+names uppercase via the lever-G table (ground `toupper`, log.cc:121).
+
+### NUL-guard on get_protocol_name (correctness fix, not test scaffolding)
+`get_protocol_name` returns null pre-`InitProtoNames` (the port's documented
+deviation vs ground's debug-only assert — log.rs :103-109), and a null slot
+also yields null. `CStr::from_ptr(null)` is UB -> SIGSEGV. `proto_name_str`
+falls back to the `"PROTO:???"` marker on null. Ground's table is always live
+at call time (snort.cc:117 inits before any log), so this is defensive only.
+
+### Tests (5 new, src/log/log_text.rs)
+- `log_ip_addrs_tcp_ports`      — "10.0.0.1:1234 -> 10.0.0.2:80".
+- `log_ip_addrs_bare_form`      — "192.168.1.1 -> 192.168.1.2" (non-TCP/UDP).
+- `log_ip_header_ipv4_df`       — inits proto table; asserts "TCP TTL:64 ... DF".
+- `log_ip_header_truncated`     — "IP header truncated" (no ip_api seat).
+- `ipv4_flag_accessors_wire_order` — rb/df/mf/off/off_w_flags/has_options.
+
+Wire-order test helper stores `saddr`/`daddr`/`id` via `from_ne_bytes` (the
+seat holds wire bytes; accessors convert to host order) — mirrors the live
+codec path exactly. Module doc :8-33 updated: the IPv4/IPv6 header cluster is
+no longer BLOCKED.
+
+### Deviations (recorded in Deviations-from-Snort-3.md, see DEV-031)
+1. **conf source**: ground reads `p->context->conf->`; Rust `Packet::context`
+   is null (no populator; ground plugin_manager.cc:484 unported). The log_*
+   fns take an explicit `&SnortConfig`; the caller resolves it from
+   `SnortConfig::get_conf()` (snort_configp.rs:1151).
+2. **IPv6 fragment line**: no `IP6Frag` seat / no `get_inner_ip6_frag` ->
+   emit `ID:0`, skip RB/MF, `frag_off = 0`. Precedents packet_manager.rs:356-
+   361, cd_frag.rs:179.
+3. **sfip_ntop adapter**: ground writes into `InetBuf`; Rust `SfIp::ntop(bool)`
+   allocates a String. Bridged via `sfip_ntop_str`.
+
+### DEV-027 status after lever H
+PARTIALLY UNBLOCKED (further). Item (3) SnortConfig output flags are now
+consumed (`output_datalink`, `obfuscate`, `homenet`, `obfuscation_net`). The
+IPv4/IPv6 header-dump consumers log_text.cc:351/:374 are now reachable via
+`log_ip_header`. Remaining: (1) typed-header decode surface (p->layers,
+layer.rs:22) for the non-IP header printers (LogEthHeader/LogTCPHeader/...);
+(2) Packet pkth/context/flow accessors (context confirmed blocked,
+plugin_manager.cc:484 unported).

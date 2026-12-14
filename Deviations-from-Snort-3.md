@@ -6385,3 +6385,64 @@ are ported verbatim; the ground convert's assert rides as a debug_assert
 
 Ground cites: protocol_ids.h:89-162 (enum), :169-200 (helpers);
 layer.cc:473-519 (tunnel helpers).
+## DEV-031 — Tier 2 lever H: LogIpAddrs/LogIPHeader/LogIpOptions (conf-threading + IPv6 fragment + ntop adapter)
+
+**Status:** LANDED. **Commit:** 7485588 (baseline 2b2fa68). **Date:** 2026-12-14.
+
+The ground log_text.cc IPv4/IPv6 header-dump cluster (LogIpAddrs :267-313,
+LogIPHeader :319-406, LogIpOptions :170-250) is ported as log_ip_addrs /
+log_ip_header / log_ip_options (src/log/log_text.rs). They read the typed
+headers from the IpApi seat (p.ptrs.ip_api, codec-stamped at
+codec_manager.rs:319 with raw wire bytes), NOT from p->layers — that is what
+unblocks them while the typed-header decode surface (DEV-027 item 1) is absent.
+Three deviations from ground, each forced by an unported Rust face:
+
+**(1) conf-threading (explicit &SnortConfig parameter).** Ground reads
+`p->context->conf->obfuscate()` / `->output_datalink()` etc. The Rust Packet's
+`context` field (packet.rs:20) is never assigned — the ground populator
+(`p->context = c;` at plugin_manager.cc:484) is unported, so `p->context` is
+null and `p->context->conf` would segfault. The ported functions therefore take
+an explicit `&SnortConfig` parameter; the caller resolves it from
+`SnortConfig::get_conf()` (snort_configp.rs:1151), the thread-local that
+snort_configp.rs:1148-1150 itself documents as the fallback when
+`packet->context->conf` is unavailable. This matches the house idiom (the
+landed log_char_data likewise takes explicit now/engine params). Behavioral
+note: if get_conf() returns None at runtime, the caller falls back to a
+default SnortConfig (obfuscate=false, output_datalink=false) — the same
+values ground's unset flags would yield.
+
+**(2) IPv6 fragment line (no IP6Frag seat).** Ground log_text.cc:347-370 reads
+`layer::get_inner_ip6_frag()` to print the IPv6 fragment id and RB/MF flags.
+Rust has no IP6Frag seat and no get_inner_ip6_frag (layer.rs exposes neither;
+greps EMPTY). The ported IPv6 arm emits `ID:0`, skips the RB/MF puts, and
+sets `frag_off = 0` — matching ground's own `if (!ip6_frag)` branch
+(log_text.cc:363-369), which is exactly what ground prints when there is no
+fragment layer. Precedents for the no-frag-seat modeling: packet_manager.rs:356-
+361, cd_frag.rs:179, ip_api.rs:322/:335.
+
+**(3) sfip_ntop adapter (allocating ntop).** Ground's ObfuscateIpToText and
+sfip_ntop write into a fixed `InetBuf` (char[46]). Rust `SfIp::ntop(bool)`
+returns `Option<String>` (sf_ip.rs:764, allocating). The port bridges via
+`sfip_ntop_str(ip) -> String` (empty for a None seat) and `inetbuf_to_str`
+for the obfuscate path's NUL-terminated buffer. Same observable output; the
+only difference is the allocation, which ground avoids via the stack buffer.
+
+**NUL-guard (correctness, not a deviation).** get_protocol_name returns null
+pre-InitProtoNames (log.rs:103-109, the port's documented null-vs-assert
+deviation). CStr::from_ptr(null) is UB -> SIGSEGV. The ported log_ip_header
+routes both proto-name reads through `proto_name_str`, which falls back to the
+"PROTO:???" marker on null. Ground's table is always live at call time
+(snort.cc:117 inits before any log), so the guard is defensive only.
+
+New IPv4 accessors (src/protocols/ipv4.rs, ground ipv4.h:77-110): rb/df/mf/
+off/off_w_flags/has_options, all reading the raw wire frag_off seat via
+.to_be() (the IpApi::off() idiom, ip_api.rs:328). off() is distinct from the
+pre-divergent fragment_offset() (raw unmasked word).
+
+Ground cites: log_text.cc:170-250 (LogIpOptions), :267-313 (LogIpAddrs),
+:319-406 (LogIPHeader), :425/:433 (callers); ipv4.h:77-110 (accessors);
+util_net.cc:31-64 (ObfuscateIpToText); ipv6.h:35-36/:217/:220 (IP6F masks);
+plugin_manager.cc:484 (context populator, unported); snort_configp.rs:1151
+(get_conf). Rust cites: log_text.rs (landing file, +564); ipv4.rs (+41);
+codec_manager.rs:319 (codec stamp); ip_api.rs:328 (off idiom); sf_ip.rs:764
+(ntop); packet.rs:20/:330 (null context).
