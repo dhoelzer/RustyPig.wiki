@@ -6614,3 +6614,51 @@ diff of -L dump -d output vs the ground oracle capture is CLEAN — all
 37 packets + all 4 payload dumps byte-identical.
 
 Suite: 667 passed, 1 failed (pre-existing test_dce2_iface_option_hash).
+## DEV-033 Layer 7: IPv4/TCP option printers threaded through the codec-log seam (2026-12-14, commit 48b879a)
+
+Closes the corpus2 option-parity gap. The IPv4/TCP option printers
+(LogIpOptions / LogTcpOptions) now fire from the codec log() faces and
+interleave inline with the per-layer codec lines, matching ground's
+single-TextLog stream (log_codecs.cc:141). The corpus2 -L dump body is
+byte-identical vs the ground oracle (Snort++ 3.13.2.0): all 25 codec-log
+lines, including `IP Options (1) => RR `, `TCP Options (5) => MSS: 1460
+NOP WS: 8 NOP SackOK `, and `TCP Options (1) => TS: 12345 0`.
+
+### What changed
+
+- **tcp_options.rs** rewritten as a ground-faithful safe window walker
+  (TcpOption packed wire overlay; get_len()/get_data()/is_null();
+  new_with_len bounded by the layer length; Edition-2024 explicit unsafe
+  blocks in from_raw).
+- **log_text.rs**: log_ip_options / log_tcp_options / log_tcp_options_from_hdr
+  twins; the five ECHO/ECHOREPLY/CC/CCNEW/CCECHO arms corrected to
+  extract_32_bits (ground log_text.cc:524/528/537/541/545) — the twin's
+  extract_16_bits + len>=2 guard was a parity bug and is removed.
+- **codec_manager.rs**: CodecDispatch.log seam extended to a 4-arg fn
+  pointer with `txt: Option<&mut TextLog>` (ground codec.h:310). IPV4/TCP
+  adapters thread txt; DEFAULT/ETH/UDP/ICMP4 bind _txt.
+- **packet_manager.rs**: log_protocols takes `mut txt:
+  Option<&mut TextLog>` and flushes the TextLog after each layer's log()
+  call, so the option bytes land in the shared stdout sink right after
+  that layer's body (ground's interleaving).
+- **cd_ipv4.rs / cd_tcp.rs**: log() faces gained the txt param; IP-option
+  arm (cd_ipv4.cc:610-:614) and TCP-option arm (cd_tcp.cc:593-:596) emit
+  the printers gated on hlen/tcplen > the min header len.
+- **spine_world.rs**: dispatch_main_hook builds ONE TextLog via
+  text_log_init over a shared StdoutSink, reused for the payload dump;
+  walk fragments write into the same sink buffer so a single drain
+  reproduces ground's interleaving. Fixed a RefCell double-borrow panic
+  (mem::take instead of borrow+borrow_mut).
+
+### Remaining corpus2 envelope gaps (NOT option parity)
+
+- Per-file envelope: ground interleaves `Retry queue interval` / `++ [0]`
+  / `-- [0]` banners per pcap file; Rust emits them after all packets.
+- Stats block: ground prints `detection ... logged: 4`; Rust prints no
+  `logged:` line.
+
+### Verification
+
+corpus2 -L dump body byte-identical vs the ground oracle (25/25
+codec-log lines). Suite: 667 passed, 1 failed (pre-existing
+test_dce2_iface_option_hash). Ground source tree untouched.

@@ -4839,3 +4839,77 @@ Suite: 667 passed, 1 failed (pre-existing test_dce2_iface_option_hash).
 - 5b9335b DEV-033 layer 6: end-to-end -L dump dispatch wiring
 - f2289ca DEV-033 layer 5: land LogNetData — payload hex/ASCII dump parity
 - 1562393 DEV-033 layers 1-4: codec log bodies + CodecDispatch.log seam
+## DEV-033 Layer 7: IPv4/TCP option printers threaded through the codec-log seam (2026-12-14, commit 48b879a)
+
+Closes the corpus2 option-parity gap. The IPv4/TCP option printers
+(LogIpOptions / LogTcpOptions) now fire from the codec log() faces and
+interleave inline with the per-layer codec lines, matching ground's
+single-TextLog stream (log_codecs.cc:141). The corpus2 -L dump body is
+byte-identical vs the ground oracle (Snort++ 3.13.2.0): all 25 codec-log
+lines, including `IP Options (1) => RR `, `TCP Options (5) => MSS: 1460
+NOP WS: 8 NOP SackOK `, and `TCP Options (1) => TS: 12345 0`.
+
+### Changes
+
+1. **src/protocols/tcp_options.rs:** rewrote as a ground-faithful safe
+   window walker (TcpOption packed wire overlay; get_len()/get_data()/
+   is_null(); new_with_len bounded by the layer length). Edition-2024
+   explicit unsafe blocks in from_raw. begin()/end() return TcpOption by
+   value.
+
+2. **src/log/log_text.rs:** log_ip_options (:423) + log_tcp_options (:524)
+   + log_tcp_options_from_hdr (:707) twins. Fixed the five
+   ECHO/ECHOREPLY/CC/CCNEW/CCECHO arms to extract_32_bits (ground
+   log_text.cc:524/528/537/541/545) — the twin's extract_16_bits + len>=2
+   guard was a parity bug and is removed.
+
+3. **src/managers/codec_manager.rs:** extended the CodecDispatch.log seam
+   to a 4-arg fn pointer with `txt: Option<&mut TextLog>` (ground
+   codec.h:310 passes TextLog* to every codec log()). IPV4/TCP adapters
+   thread txt through; DEFAULT/ETH/UDP/ICMP4 bind _txt (their ground log
+   arms have no option printer).
+
+4. **src/protocols/packet_manager.rs:** log_protocols takes `mut txt:
+   Option<&mut TextLog>` and flushes the TextLog after each layer's log()
+   call, so the option bytes the printer buffers land in the shared stdout
+   sink right after that layer's body (ground's interleaving).
+
+5. **src/codecs/cd_ipv4.rs / cd_tcp.rs:** log() faces gained the txt
+   param; the IP-option arm (cd_ipv4.cc:610-:614) emits "\t" + newline +
+   log_ip_options gated on hlen > IP4_HEADER_LEN; the TCP-option arm
+   (cd_tcp.cc:593-:596) emits "\n\t" + log_tcp_options_from_hdr gated on
+   tcplen > TCP_MIN_HEADER_LEN.
+
+6. **src/main/spine_world.rs:** dispatch_main_hook builds ONE TextLog via
+   text_log_init over a shared StdoutSink and reuses it for the payload
+   dump (log_net_data); the walk fragments write into the same sink buffer
+   so a single drain reproduces ground's interleaving. Fixed a RefCell
+   double-borrow panic (mem::take instead of borrow+borrow_mut).
+
+7. **src/loggers/log_codecs.rs:** CodecLogger::log passes Some(txt) into
+   log_protocols.
+
+8. **src/stream/stream_log_impl.rs:** stringify_tcp_options matches on the
+   raw opt.code() u8 (the rewritten walker no longer exposes TcpOptCode).
+
+### Verification
+
+corpus2 -L dump body byte-identical vs the ground oracle (25/25
+codec-log lines). Suite: 667 passed, 1 failed (pre-existing
+test_dce2_iface_option_hash). Ground source tree untouched.
+
+### Remaining corpus2 envelope gaps (NOT option parity)
+
+- Per-file envelope: ground interleaves `Retry queue interval` / `++ [0]`
+  / `-- [0]` banners per pcap file; Rust emits them after all packets.
+- Stats block: ground prints `detection ... logged: 4`; Rust prints no
+  `logged:` line.
+
+### Commit chain (newest first)
+
+- 48b879a DEV-033 layer 7: IPv4/TCP option printers threaded through the codec-log seam
+- ec85fec DEV-033 layer 5 dispatch: LogNetData payload dump wired into -L dump -d
+- d9c9ead DEV-033 layer 6b: -L dump output byte-exact vs ground oracle
+- 5b9335b DEV-033 layer 6: end-to-end -L dump dispatch wiring
+- f2289ca DEV-033 layer 5: land LogNetData — payload hex/ASCII dump parity
+- 1562393 DEV-033 layers 1-4: codec log bodies + CodecDispatch.log seam
