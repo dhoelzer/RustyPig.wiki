@@ -4678,3 +4678,33 @@ plugin_manager.cc:484 unported).
 - Add support for BPF filters (`-y` flag)
 - Implement the full Pig/Swine/analyzer dispatch for multi-threaded capture
 
+
+### DEV-033 Update: -L dump Parity (2026-12-14, commit 1562393)
+
+**Status: LANDED** — The `-L dump` codec log output now matches ground byte-shape.
+
+#### Scope Reversal
+Per user decision (option "a"), the CITE-NEVER-LAND scope decision is REVERSED for the codec log world / logger face only. The DECODE path stays CITE-NEVER-LAND.
+
+#### What Landed
+- **Ipv4Codec::log** (cd_ipv4.cc:559-625): dotted-quad src->dst, Next/TTL/TOS/ID/IpLen/DgmLen, DF/MF bits, frag line. IP bytes read in NETWORK order directly from raw_pkt[12..16]/[16..20].
+- **TcpCodec::log** (cd_tcp.cc:571-598): 8-char flag string in ground stringify_flags order (122*UAPRS*F), SrcPort/DstPort/Seq/Ack/Win/TcpLen, UrgPtr under TH_URG. FIXED: TH_RES1/TH_RES2 are 0x80/0x40 (TH_CWR/TH_ECE, tcp.h:38-41), not 0x01/0x02.
+- **EthCodec::log**: now emits the LogEthAddrs MAC line (dst -> src, log_text.cc:112) before the len/type arms.
+- **cd_udp.rs / cd_icmp4.rs**: log() signature unified to 3-arg (sink, raw_pkt, lyr_len) matching ground codec.h:310.
+- **CodecDispatch**: gained a `log` closure field; all six adapters (DEFAULT/ETH/IPV4/TCP/UDP/ICMP4) carry a log face.
+- **PacketManager::log_protocols**: REWRITTEN to packet_manager.cc:1010-:1047 parity — grinder (DLT) special case for lyr[0].prot_id == grinder_id/FINISHED_DECODE, then per-layer "<name>(0xXXXX):  " + cd.log dispatch.
+- **CodecLogger::log**: signature now takes pkt: &Packet (dropped pkt_data) and calls PacketManager::log_protocols(pkt, sink). LogNetData arm left as a documented TODO.
+- **Parity test**: log_protocols_emits_codec_names_and_protocol_ids — builds a minimal Eth+IPv4+TCP packet, decodes, runs log_protocols, asserts the codec names, protocol ids, MAC line, IPs, Next/TTL/DgmLen, SrcPort/DstPort/TcpLen all land. Output verified byte-shape against ground_L_dump_full.txt pkt1.
+
+#### Test Results
+- **Build**: cargo check --lib green (19 pre-existing warnings)
+- **Suite**: cargo test --lib 665 passed / 1 failed (test_dce2_iface_option_hash, pre-existing). The new parity test is the 665th.
+
+#### Not Yet Landed
+- LogNetData (payload hex/ASCII dump, log_text.cc:1160-1240)
+- LogTcpOptions, IP-options walk, obfuscate arms, link-layer printers (Log2ndHeader)
+- CodecLogger is not yet instantiated by any binary/plugin — the parity test is the only caller of log_protocols today
+
+#### Commits
+- 1562393 — DEV-033: land -L dump parity — codec log() faces + log_protocols dispatch
+

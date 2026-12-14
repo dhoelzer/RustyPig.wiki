@@ -6484,3 +6484,31 @@ The live-capture loop follows the ground `process_daq_pkt_msg` tail (analyzer.cc
 - `a5935cd` — copy CLI daq_config to spine
 - `7cb07ed` — set source_label to device name
 
+
+### DEV-033 Update: -L dump Parity (2026-12-14, commit 1562393)
+
+**Status: LANDED** — The `-L dump` codec log output now matches ground byte-shape.
+
+#### Scope Reversal
+Per user decision (option "a"), the CITE-NEVER-LAND scope decision is REVERSED for the codec log world / logger face only. The DECODE path stays CITE-NEVER-LAND.
+
+#### What Landed
+- **Ipv4Codec::log** (cd_ipv4.cc:559-625): dotted-quad src->dst, Next/TTL/TOS/ID/IpLen/DgmLen, DF/MF bits, frag line.
+- **TcpCodec::log** (cd_tcp.cc:571-598): 8-char flag string, ports, seq/ack/win/TcpLen, UrgPtr. FIXED: TH_RES1/TH_RES2 are 0x80/0x40 (TH_CWR/TH_ECE), not 0x01/0x02.
+- **EthCodec::log**: LogEthAddrs MAC line (dst -> src).
+- **cd_udp.rs / cd_icmp4.rs**: 3-arg log() unified.
+- **CodecDispatch**: `log` closure field; all six adapters carry a log face.
+- **PacketManager::log_protocols**: ground parity rewrite (grinder (DLT) special case + per-layer dispatch).
+- **CodecLogger::log**: takes pkt: &Packet, calls log_protocols. LogNetData left as TODO.
+- **Parity test**: log_protocols_emits_codec_names_and_protocol_ids — verified against ground_L_dump_full.txt pkt1.
+
+#### Test Results
+- Build green; suite 665 passed / 1 pre-existing failure.
+
+#### Not Yet Landed
+- LogNetData, LogTcpOptions, IP-options walk, obfuscate arms, Log2ndHeader.
+- CodecLogger not yet instantiated by any binary/plugin.
+
+#### Commits
+- 1562393 — DEV-033: land -L dump parity
+
